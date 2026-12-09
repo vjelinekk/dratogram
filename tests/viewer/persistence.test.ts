@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createEmptyLayout, serializeLayoutJson } from '../../src/layout/schema.js';
 import type { Diagram, LayoutFile } from '../../src/model/types.js';
 import {
+  advanceDraftSession,
   canUseFileSystemAccess,
   makeDraftStorageKey,
   pruneLayoutForExport,
@@ -9,6 +10,7 @@ import {
   safeReadDraft,
   safeWriteDraft,
   saveLayoutExport,
+  shouldPersistDraft,
 } from '../../viewer/src/persistence.js';
 
 function createMemoryStorage(): Storage {
@@ -396,5 +398,36 @@ describe('persistence (file:// safety — Review Focus #3)', () => {
       'list->detail#row-click',
     ]);
     expect(pruned.views.default.hiddenNodes).toEqual(['detail']);
+  });
+
+  it('draft session preserves pendingDraft on viewport-only navigation until structural edit or resolution', () => {
+    const draft = createEmptyLayout();
+    draft.views.default.nodes.A = { x: 250, y: 120 };
+
+    const initial = { pendingDraft: draft, hasStructuralEdit: false };
+    expect(shouldPersistDraft(initial)).toBe(false);
+
+    // Pan / zoom / Fit while recovery banner is open must preserve pendingDraft and block draft writes
+    const afterViewport = advanceDraftSession(initial, 'viewport');
+    expect(afterViewport.pendingDraft).toBe(draft);
+    expect(afterViewport.hasStructuralEdit).toBe(false);
+    expect(shouldPersistDraft(afterViewport)).toBe(false);
+
+    // Structural edit resolves banner and enables draft persistence
+    const afterStructural = advanceDraftSession(afterViewport, 'structural');
+    expect(afterStructural.pendingDraft).toBeNull();
+    expect(afterStructural.hasStructuralEdit).toBe(true);
+    expect(shouldPersistDraft(afterStructural)).toBe(true);
+
+    // Discard or explicit save resets persistence flag until next structural edit
+    const afterDiscard = advanceDraftSession(initial, 'discard');
+    expect(afterDiscard.pendingDraft).toBeNull();
+    expect(afterDiscard.hasStructuralEdit).toBe(false);
+    expect(shouldPersistDraft(afterDiscard)).toBe(false);
+
+    const afterSaved = advanceDraftSession(afterStructural, 'saved');
+    expect(afterSaved.pendingDraft).toBeNull();
+    expect(afterSaved.hasStructuralEdit).toBe(false);
+    expect(shouldPersistDraft(afterSaved)).toBe(false);
   });
 });

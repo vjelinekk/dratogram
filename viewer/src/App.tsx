@@ -14,6 +14,8 @@ import { PageLightbox } from './components/PageLightbox.js';
 import { SearchModal } from './components/SearchModal.js';
 import { TopBar } from './components/TopBar.js';
 import {
+  type DraftSessionState,
+  advanceDraftSession,
   canUseFileSystemAccess,
   getSafeStorage,
   makeDraftStorageKey,
@@ -22,6 +24,7 @@ import {
   safeReadDraft,
   safeWriteDraft,
   saveLayoutExport,
+  shouldPersistDraft,
 } from './persistence.js';
 import {
   createView,
@@ -175,11 +178,16 @@ export function App(): React.ReactElement {
     () => payload.newNodesByView ?? {},
   );
   const [baselineJson, setBaselineJson] = useState<string>(() => bakedSerialized);
-  const [pendingDraft, setPendingDraft] = useState<LayoutFile | null>(() => {
+  const [draftSession, setDraftSession] = useState<DraftSessionState>(() => {
     const draft = safeReadDraft(getSafeStorage(), draftKey);
-    if (!draft) return null;
-    return serializeLayoutJson(draft) !== bakedSerialized ? draft : null;
+    const pendingDraft =
+      draft && serializeLayoutJson(draft) !== bakedSerialized ? draft : null;
+    return {
+      pendingDraft,
+      hasStructuralEdit: false,
+    };
   });
+  const pendingDraft = draftSession.pendingDraft;
 
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [focusTarget, setFocusTarget] = useState<{ id: string; nonce: number } | null>(
@@ -193,7 +201,6 @@ export function App(): React.ReactElement {
 
   const statusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const draftTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const hasInteractedRef = useRef(false);
 
   const canUseFsaa = useMemo(
     () => typeof window !== 'undefined' && canUseFileSystemAccess(window),
@@ -237,7 +244,7 @@ export function App(): React.ReactElement {
 
   // Persist local draft best-effort (debounced so 60fps drag stays smooth)
   useEffect(() => {
-    if (!hasInteractedRef.current || pendingDraft !== null) {
+    if (!shouldPersistDraft(draftSession)) {
       return;
     }
     if (draftTimerRef.current) {
@@ -252,20 +259,17 @@ export function App(): React.ReactElement {
       }
       draftTimerRef.current = null;
     }, 250);
-  }, [layout, baselineJson, draftKey, pendingDraft]);
+  }, [layout, baselineJson, draftKey, draftSession]);
 
-  const mutateLayout = useCallback(
-    (updater: (prev: LayoutFile) => LayoutFile) => {
-      hasInteractedRef.current = true;
-      setPendingDraft(null);
-      setLayout(updater);
-    },
-    [],
-  );
-
-  const updateActiveView = useCallback(
-    (updater: (prev: LayoutFile['views'][string]) => LayoutFile['views'][string]) => {
-      mutateLayout((prev) => {
+  const applyActiveViewUpdate = useCallback(
+    (
+      updater: (prev: LayoutFile['views'][string]) => LayoutFile['views'][string],
+      markStructuralEdit: boolean,
+    ) => {
+      if (markStructuralEdit) {
+        setDraftSession((prev) => advanceDraftSession(prev, 'structural'));
+      }
+      setLayout((prev) => {
         const key = prev.views[prev.currentView]
           ? prev.currentView
           : Object.keys(prev.views)[0];
@@ -280,7 +284,22 @@ export function App(): React.ReactElement {
         };
       });
     },
-    [mutateLayout],
+    [],
+  );
+
+  const mutateLayout = useCallback(
+    (updater: (prev: LayoutFile) => LayoutFile) => {
+      setDraftSession((prev) => advanceDraftSession(prev, 'structural'));
+      setLayout(updater);
+    },
+    [],
+  );
+
+  const updateActiveView = useCallback(
+    (updater: (prev: LayoutFile['views'][string]) => LayoutFile['views'][string]) => {
+      applyActiveViewUpdate(updater, true);
+    },
+    [applyActiveViewUpdate],
   );
 
   const handleMoveNode = useCallback(
@@ -364,9 +383,9 @@ export function App(): React.ReactElement {
 
   const handleChangeViewport = useCallback(
     (viewport: LayoutFile['views'][string]['viewport']) => {
-      updateActiveView((v) => ({ ...v, viewport }));
+      applyActiveViewUpdate((v) => ({ ...v, viewport }), false);
     },
-    [updateActiveView],
+    [applyActiveViewUpdate],
   );
 
   const handleHideNode = useCallback(
@@ -396,6 +415,7 @@ export function App(): React.ReactElement {
             draftTimerRef.current = null;
           }
           safeClearDraft(getSafeStorage(), draftKey);
+          setDraftSession((prev) => advanceDraftSession(prev, 'saved'));
           setLayout(pruned);
           setBaselineJson(serializeLayoutJson(pruned));
           showToast(outcome === 'saved' ? 'Layout uložen' : 'Layout stažen');
@@ -441,22 +461,21 @@ export function App(): React.ReactElement {
     if (!pendingDraft) return;
     try {
       const merged = await mergeLayout(payload.diagram, pendingDraft);
-      hasInteractedRef.current = true;
+      setDraftSession((prev) => advanceDraftSession(prev, 'structural'));
       setLayout(merged.layout);
       setNewNodesByView((prev) => ({ ...prev, ...merged.newNodesByView }));
-      setPendingDraft(null);
       setSelectedNodeId(null);
       showToast('Lokální úpravy obnoveny');
     } catch {
-      setPendingDraft(null);
       safeClearDraft(getSafeStorage(), draftKey);
+      setDraftSession((prev) => advanceDraftSession(prev, 'discard'));
       showToast('Koncept nebylo možné obnovit');
     }
   }, [pendingDraft, payload.diagram, draftKey, showToast]);
 
   const handleDiscardDraft = useCallback(() => {
     safeClearDraft(getSafeStorage(), draftKey);
-    setPendingDraft(null);
+    setDraftSession((prev) => advanceDraftSession(prev, 'discard'));
     showToast('Lokální úpravy zahozeny');
   }, [draftKey, showToast]);
 
@@ -466,8 +485,7 @@ export function App(): React.ReactElement {
         const text = await file.text();
         const parsed = parseLayoutJson(text);
         const merged = await mergeLayout(payload.diagram, parsed);
-        hasInteractedRef.current = true;
-        setPendingDraft(null);
+        setDraftSession((prev) => advanceDraftSession(prev, 'structural'));
         setLayout(merged.layout);
         setNewNodesByView(merged.newNodesByView);
         setSelectedNodeId(null);

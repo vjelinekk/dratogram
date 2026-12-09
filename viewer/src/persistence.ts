@@ -102,6 +102,36 @@ export function safeClearDraft(storage: Storage | null, key: string): boolean {
   }
 }
 
+export interface DraftSessionState {
+  pendingDraft: LayoutFile | null;
+  hasStructuralEdit: boolean;
+}
+
+export type DraftSessionEvent = 'viewport' | 'structural' | 'discard' | 'saved';
+
+export function advanceDraftSession(
+  state: DraftSessionState,
+  event: DraftSessionEvent,
+): DraftSessionState {
+  if (event === 'viewport') {
+    return state;
+  }
+  if (event === 'discard' || event === 'saved') {
+    return {
+      pendingDraft: null,
+      hasStructuralEdit: false,
+    };
+  }
+  return {
+    pendingDraft: null,
+    hasStructuralEdit: true,
+  };
+}
+
+export function shouldPersistDraft(state: DraftSessionState): boolean {
+  return state.hasStructuralEdit && state.pendingDraft === null;
+}
+
 export function pruneLayoutForExport(layout: LayoutFile, diagram: Diagram): LayoutFile {
   const validNodeIds = new Set<string>([
     ...diagram.classes.map((cls) => cls.id),
