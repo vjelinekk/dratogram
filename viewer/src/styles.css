@@ -532,25 +532,20 @@ body,
 .dg-vis {
   display: inline-block;
   width: 10px;
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
   flex-shrink: 0;
+  color: var(--dg-text-subtle);
 }
 
 .dg-vis-public {
-  color: #34d399;
+  color: var(--dg-text-muted);
 }
 
-.dg-vis-private {
-  color: #f87171;
-}
-
-.dg-vis-protected {
-  color: #fbbf24;
-}
-
+.dg-vis-private,
+.dg-vis-protected,
 .dg-vis-internal {
-  color: #60a5fa;
+  color: var(--dg-text-subtle);
 }
 
 .dg-method-name {

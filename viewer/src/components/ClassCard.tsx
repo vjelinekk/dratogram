@@ -24,6 +24,21 @@ export interface ClassCardProps {
   onMeasure: (nodeId: string, measurement: ClassCardMeasurement) => void;
 }
 
+function visibilityLabel(vis: Visibility): string | undefined {
+  switch (vis) {
+    case '+':
+      return 'public';
+    case '-':
+      return 'private';
+    case '#':
+      return 'protected';
+    case '~':
+      return 'internal';
+    default:
+      return undefined;
+  }
+}
+
 function visibilityClass(vis: Visibility): string {
   switch (vis) {
     case '+':
@@ -179,7 +194,12 @@ export const ClassCard = React.memo(function ClassCard(props: ClassCardProps) {
           {node.props.map((prop, index) => (
             <div key={`${prop.name}-${index}`} className="dg-prop-row">
               {prop.visibility ? (
-                <span className={visibilityClass(prop.visibility)}>{prop.visibility}</span>
+                <span
+                  className={visibilityClass(prop.visibility)}
+                  title={visibilityLabel(prop.visibility)}
+                >
+                  {prop.visibility}
+                </span>
               ) : null}
               <span>{prop.name}</span>
               {prop.type ? <span className="dg-method-return">: {prop.type}</span> : null}
@@ -225,7 +245,12 @@ export const ClassCard = React.memo(function ClassCard(props: ClassCardProps) {
 
                 <div className="dg-method-sig">
                   {method.visibility ? (
-                    <span className={visibilityClass(method.visibility)}>{method.visibility}</span>
+                    <span
+                      className={visibilityClass(method.visibility)}
+                      title={visibilityLabel(method.visibility)}
+                    >
+                      {method.visibility}
+                    </span>
                   ) : null}
                   <span className="dg-method-name">{method.name}</span>
                   {detailLevel === 'all' ? (
