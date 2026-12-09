@@ -1,0 +1,88 @@
+Diagram pages "Tok objednávek — obrazovky" {
+  note: '''Ukázkový diagram stránek kombinující externí HTML+CSS mockup a inline náhledy pro desktop i mobil.'''
+}
+
+Page order_list "Seznam objednávek" [route: "/orders", status: unchanged, viewport: desktop] {
+  src: "./mockups/order-list.html"
+  note: "Vstupní přehled objednávek s externím HTML a tranzitivním CSS."
+}
+
+Page order_detail "Detail objednávky" [route: "/orders/:id", status: changed, viewport: desktop] {
+  html: '''
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; padding: 24px; background: #f8fafc; color: #0f172a; }
+      .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+      .panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+      .actions { display: flex; gap: 8px; }
+      .btn { padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; font-weight: 600; }
+      .btn-danger { background: #b91c1c; color: #fff; border-color: #b91c1c; }
+    </style>
+    <div class="header">
+      <h1 style="margin: 0; font-size: 20px;">Objednávka #ORD-1042</h1>
+      <div class="actions">
+        <button class="btn">Náhled faktury</button>
+        <button class="btn btn-danger">Stornovat</button>
+      </div>
+    </div>
+    <div class="panel">
+      <strong>Zákazník:</strong> Novák s.r.o. · <strong>Stav:</strong> Potvrzeno
+    </div>
+    <div class="panel">
+      <strong>Položky:</strong> 2× Konstrukční profil · 1× Doprava — <strong>14 800 Kč</strong>
+    </div>
+  '''
+  note: "Přidáno tlačítko Stornovat a odkaz na zálohovou fakturu."
+}
+
+Page order_confirm "Mobilní potvrzení" [route: "/orders/:id/confirm", status: new, viewport: mobile] {
+  html: '''
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; padding: 20px; background: #f0fdf4; color: #0f172a; }
+      .card { background: #fff; border: 1px solid #bbf7d0; border-radius: 12px; padding: 18px; text-align: center; }
+      .ok { font-size: 28px; color: #16a34a; margin-bottom: 8px; }
+    </style>
+    <div class="card">
+      <div class="ok">✓</div>
+      <h2 style="margin: 0 0 8px;">Objednávka potvrzena</h2>
+      <p style="margin: 0; color: #475569; font-size: 14px;">Potvrzení bylo odesláno e-mailem.</p>
+    </div>
+  '''
+  note: "Nový mobilní krok po potvrzení objednávky."
+}
+
+Page invoice_preview "Náhled faktury" [route: "/invoices/:id", status: proposed, viewport: tablet] {
+  html: '''
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; padding: 24px; background: #ffffff; color: #1e293b; }
+      .doc { border: 1px solid #cbd5e1; border-radius: 8px; padding: 20px; }
+      .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e2e8f0; }
+    </style>
+    <div class="doc">
+      <h2 style="margin-top: 0;">Zálohová faktura #INV-2026-08</h2>
+      <div class="row"><span>Objednávka</span><strong>#ORD-1042</strong></div>
+      <div class="row"><span>Částka k úhradě</span><strong>14 800 Kč</strong></div>
+    </div>
+  '''
+  note: "Navrhovaný náhled vygenerovaného PDF/HTML dokladu."
+}
+
+order_list -> order_detail : "klik na řádek"
+order_detail -> invoice_preview : "tlačítko Faktura" [status: new]
+order_detail -> order_confirm : "potvrzení na mobilu" [status: new]
+order_detail -> order_list : "zpět na přehled" [style: dashed]
+
+Group objednavky_flow "Objednávkový tok" [color: #3B4761] {
+  order_list
+  order_detail
+  order_confirm
+}
+
+Note legenda "Legenda" {
+  '''
+  **Stavy obrazovek**
+  - břidlicová: beze změny
+  - oranžová: upravená obrazovka
+  - zelená: nová obrazovka
+  - fialová: návrh nové obrazovky
+  '''
+}

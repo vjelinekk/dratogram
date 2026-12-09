@@ -11,7 +11,7 @@
   },
   "scripts": {
     "build:viewer": "vite build --config viewer/vite.config.ts",
-    "build:cli": "tsc -p tsconfig.json",
+    "build:cli": "tsc -p tsconfig.json && node -e \"import('node:fs').then(f=>f.chmodSync('dist/cli/index.js',0o755))\"",
     "build": "npm run build:viewer && npm run build:cli",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"

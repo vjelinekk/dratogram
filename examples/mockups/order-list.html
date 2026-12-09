@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Seznam objednávek</title>
+    <link rel="stylesheet" href="./shared.css" />
+    <style>
+      .btn-primary {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 8px 14px;
+        font-weight: 600;
+      }
+      .row-highlight {
+        background: #f0fdf4;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <div>
+        <h1 style="margin: 0; font-size: 20px;">Objednávky</h1>
+        <span style="color: var(--muted); font-size: 13px;">Přehled aktuálních zakázek</span>
+      </div>
+      <button class="btn-primary" type="button">+ Nová objednávka</button>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Číslo</th>
+            <th>Zákazník</th>
+            <th>Stav</th>
+            <th>Celkem</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-highlight">
+            <td>#ORD-1042</td>
+            <td>Novák s.r.o.</td>
+            <td><span class="badge">Potvrzeno</span></td>
+            <td>14 800 Kč</td>
+          </tr>
+          <tr>
+            <td>#ORD-1041</td>
+            <td>Kovovýroba Jih</td>
+            <td>Čeká na platbu</td>
+            <td>6 250 Kč</td>
+          </tr>
+          <tr>
+            <td>#ORD-1040</td>
+            <td>Alfa Logistika</td>
+            <td>Odesláno</td>
+            <td>21 400 Kč</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </body>
+</html>

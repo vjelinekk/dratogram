@@ -1,0 +1,79 @@
+Diagram classes "Správa objednávek" {
+  note: '''Ukázkový třídní diagram zachycující návrh a code-review změn v objednávkovém modulu.'''
+}
+
+Class App.Order.OrderFacade "OrderFacade" [kind: service, status: changed, file: "src/Order/OrderFacade.php", namespace: "App\\Order"] {
+  props {
+    - orderRepo: OrderRepository
+    - invoiceService: InvoiceService
+  }
+  + createOrder(customerId: string, items: OrderItem[]): OrderStatus [status: changed, tag: ZMĚNA, note: "Přidáno vystavení zálohové faktury."]
+  + cancelOrder(orderId: int): void [status: new, tag: NOVÁ, note: "Nová metoda pro storno objednávky."]
+  - validateItems(items: OrderItem[]): bool
+  note: "Hlavní aplikační fasáda pro životní cyklus objednávky."
+}
+
+Interface App.Order.OrderRepository "OrderRepository" [status: unchanged, file: "src/Order/OrderRepository.php", namespace: "App\\Order"] {
+  + save(order: object): void
+  + findById(orderId: int): ?object
+}
+
+Enum App.Order.OrderStatus "OrderStatus" [status: reference, file: "src/Order/OrderStatus.php", namespace: "App\\Order"] {
+  props {
+    Pending: 'pending'
+    Confirmed: 'confirmed'
+    Cancelled: 'cancelled'
+  }
+  + label(): string
+}
+
+Class App.Billing.InvoiceService "InvoiceService" [kind: service, status: new, file: "src/Billing/InvoiceService.php", namespace: "App\\Billing"] {
+  props {
+    - orderRepo: OrderRepository
+  }
+  + issueAdvanceInvoice(orderId: int): string [status: new, tag: NOVÁ]
+  + voidInvoice(orderId: int): void [status: new, tag: NOVÁ]
+  note: "Nová služba pro návaznost fakturace na stav objednávky."
+}
+
+Class App.Order.OrderCancelledEvent "OrderCancelledEvent" [kind: event, status: proposed, file: "src/Order/OrderCancelledEvent.php", namespace: "App\\Order"] {
+  props {
+    + orderId: int
+    + reason: string
+  }
+}
+
+Class App.Legacy.LegacyOrderHelper "LegacyOrderHelper" [status: removed, file: "src/Legacy/LegacyOrderHelper.php", namespace: "App\\Legacy"] {
+  + cleanupDrafts(): void [status: removed, tag: ODEBRÁNA]
+}
+
+App.Order.OrderFacade.createOrder -> App.Order.OrderRepository.save : "uloží objednávku"
+App.Order.OrderFacade.createOrder -> App.Billing.InvoiceService.issueAdvanceInvoice : "vystaví zálohu" [status: new]
+App.Order.OrderFacade.cancelOrder -> App.Billing.InvoiceService.voidInvoice : "stornuje fakturu" [status: new]
+App.Order.OrderFacade.cancelOrder ..> App.Order.OrderCancelledEvent : "publikuje událost" [status: proposed]
+App.Order.OrderFacade ..> App.Order.OrderRepository : "DI" [kind: di]
+App.Order.OrderFacade ..> App.Order.OrderStatus : "používá" [kind: uses]
+App.Billing.InvoiceService ..> App.Order.OrderRepository : "DI" [kind: di, status: new]
+
+Group order_module "Order modul" [color: #3B4761] {
+  App.Order.OrderFacade
+  App.Order.OrderRepository
+  App.Order.OrderStatus
+  App.Order.OrderCancelledEvent
+}
+
+Group billing_module "Fakturace" {
+  App.Billing.InvoiceService
+}
+
+Note legenda "Legenda" {
+  '''
+  **Stavy prvků**
+  - břidlicová (`unchanged`): beze změny
+  - oranžová (`changed`): upraveno
+  - zelená (`new`): nově přidáno
+  - fialová (`proposed`): návrh
+  - červená (`removed`): odstraněno
+  - šedá (`reference`): číselník / pomocná třída
+  '''
+}
