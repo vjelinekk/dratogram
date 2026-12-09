@@ -18,8 +18,16 @@ import type {
 import { setSafeProp } from './schema.js';
 
 export const NOTE_DEFAULT_WIDTH = 250;
-const PLACEMENT_GAP = 80;
-const NOTE_VERTICAL_GAP = 24;
+const PLACEMENT_GAP = 120;
+const NOTE_VERTICAL_GAP = 32;
+const NODE_VERTICAL_SPACING = 84;
+const BASE_LAYER_SPACING = 180;
+const MAX_LAYER_SPACING = 260;
+
+export interface NodeDimensions {
+  width: number;
+  height: number;
+}
 
 type ElkConstructor = new (args?: ELKConstructorArguments) => ElkInstance;
 
@@ -57,10 +65,12 @@ export function estimateNoteSize(
 export function estimateNodeSize(
   node: ClassNode | PageNode,
   detailLevel: DetailLevel,
-): { width: number; height: number } {
+): NodeDimensions {
   if (isPageNode(node)) {
-    const width = 280;
-    const header = 36;
+    const scale =
+      detailLevel === 'methods' ? 1.4 : detailLevel === 'classes' ? 0.72 : 1;
+    const width = Math.round(280 * scale);
+    const header = 38;
     const routeBar = 28;
     let previewHeight: number;
     switch (node.viewport) {
@@ -75,33 +85,42 @@ export function estimateNodeSize(
         previewHeight = Math.round(width * (800 / 1280));
         break;
     }
-    const noteHeight = node.note
-      ? 36 + Math.max(0, Math.ceil(node.note.length / 38) - 1) * 16
+    const charsPerLine = Math.max(24, Math.floor((width - 24) / 6.8));
+    const noteLines = node.note
+      ? node.note
+          .split('\n')
+          .reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / charsPerLine)), 0)
       : 0;
+    const noteHeight = noteLines > 0 ? 18 + noteLines * 17 : 0;
     return {
       width,
       height: header + routeBar + previewHeight + noteHeight,
     };
   }
 
-  const header = 40;
-  const titleChars = node.title.length + (node.kind ? node.kind.length + 4 : 0);
+  const header = 42;
+  const titleChars = node.title.length + (node.kind ? node.kind.length + 5 : 0);
 
   if (detailLevel === 'classes') {
     return {
-      width: clamp(Math.round(titleChars * 8.5 + 56), 200, 420),
-      height: 44,
+      width: clamp(Math.round(titleChars * 8.8 + 72), 220, 440),
+      height: 46,
     };
   }
 
   if (detailLevel === 'methods') {
     const longestMethod = node.methods.reduce((max, method) => {
-      const len = (method.visibility ? 2 : 0) + method.name.length + 2;
+      const len =
+        (method.visibility ? 3 : 0) +
+        method.name.length +
+        2 +
+        (method.tag ? method.tag.length + 4 : 0) +
+        (method.note ? 4 : 0);
       return Math.max(max, len);
     }, titleChars);
     return {
-      width: clamp(Math.round(longestMethod * 7.8 + 56), 220, 440),
-      height: header + (node.methods.length > 0 ? node.methods.length * 24 + 12 : 8),
+      width: clamp(Math.round(longestMethod * 8.0 + 72), 240, 460),
+      height: header + (node.methods.length > 0 ? node.methods.length * 28 + 14 : 10),
     };
   }
 
@@ -110,31 +129,71 @@ export function estimateNodeSize(
 
   for (const prop of node.props) {
     const len =
-      (prop.visibility ? 2 : 0) + prop.name.length + (prop.type ? prop.type.length + 2 : 0);
+      (prop.visibility ? 3 : 0) + prop.name.length + (prop.type ? prop.type.length + 2 : 0);
     longestLine = Math.max(longestLine, len);
   }
   for (const method of node.methods) {
     const len =
-      (method.visibility ? 2 : 0) +
+      (method.visibility ? 3 : 0) +
       method.name.length +
       2 +
       method.params.length +
       (method.returnType ? method.returnType.length + 2 : 0) +
-      (method.tag ? method.tag.length + 3 : 0);
+      (method.tag ? method.tag.length + 5 : 0) +
+      (method.note ? 4 : 0);
     longestLine = Math.max(longestLine, len);
   }
 
-  const width = clamp(Math.round(longestLine * 7.4 + 64), 240, 480);
-  const propsHeight = node.props.length > 0 ? 22 + node.props.length * 22 + 8 : 0;
-  const methodsHeight = node.methods.length > 0 ? node.methods.length * 26 + 10 : 0;
-  const noteHeight = node.note ? 32 + Math.ceil(node.note.length / 42) * 16 : 0;
+  // Matches `.dg-class-card` CSS (`min-width: 240px; max-width: 520px`).
+  const width = clamp(Math.round(longestLine * 7.8 + 80), 250, 520);
+  const propsHeight = node.props.length > 0 ? 28 + node.props.length * 24 + 12 : 0;
+  const methodsHeight = node.methods.length > 0 ? node.methods.length * 30 + 14 : 0;
+  const noteCharsPerLine = Math.max(24, Math.floor((width - 24) / 6.8));
+  const noteLines = node.note
+    ? node.note
+        .split('\n')
+        .reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / noteCharsPerLine)), 0)
+    : 0;
+  const noteHeight = noteLines > 0 ? 20 + noteLines * 17 : 0;
   const emptyBodyPad =
     !fileLine && node.props.length === 0 && node.methods.length === 0 && !node.note ? 16 : 0;
 
   return {
     width,
-    height: header + (fileLine ? 24 : 0) + propsHeight + methodsHeight + noteHeight + emptyBodyPad,
+    height: header + (fileLine ? 28 : 0) + propsHeight + methodsHeight + noteHeight + emptyBodyPad,
   };
+}
+
+function computeLayerSpacing(edges: Edge[]): number {
+  let maxLabelLen = 0;
+  for (const edge of edges) {
+    if (edge.label) {
+      maxLabelLen = Math.max(maxLabelLen, edge.label.length);
+    }
+  }
+  if (maxLabelLen === 0) {
+    return BASE_LAYER_SPACING;
+  }
+  return clamp(Math.round(maxLabelLen * 7.2 + 90), BASE_LAYER_SPACING, MAX_LAYER_SPACING);
+}
+
+function resolveNodeDimensions(
+  node: ClassNode | PageNode,
+  detailLevel: DetailLevel,
+  measuredSizes?: Record<string, NodeDimensions>,
+): NodeDimensions {
+  const measured =
+    measuredSizes && Object.hasOwn(measuredSizes, node.id) ? measuredSizes[node.id] : undefined;
+  if (
+    measured &&
+    Number.isFinite(measured.width) &&
+    measured.width > 0 &&
+    Number.isFinite(measured.height) &&
+    measured.height > 0
+  ) {
+    return { width: Math.ceil(measured.width), height: Math.ceil(measured.height) };
+  }
+  return estimateNodeSize(node, detailLevel);
 }
 
 interface SubgraphLayoutResult {
@@ -147,11 +206,13 @@ async function runElkSubgraph(
   groups: Group[],
   edges: Edge[],
   detailLevel: DetailLevel,
+  measuredSizes?: Record<string, NodeDimensions>,
 ): Promise<SubgraphLayoutResult> {
   if (nodesToLayout.length === 0) {
     return { positions: {}, bounds: null };
   }
 
+  const layerSpacing = computeLayerSpacing(edges);
   const nodeById = new Map<string, ClassNode | PageNode>();
   const nodeIdToElkId = new Map<string, string>();
   const elkIdToNodeId = new Map<string, string>();
@@ -181,14 +242,18 @@ async function runElkSubgraph(
     rootChildren.push({
       id: `g_${groupIdx}`,
       layoutOptions: {
-        'elk.padding': '[top=48,left=24,bottom=24,right=24]',
+        'elk.padding': '[top=60,left=36,bottom=36,right=36]',
         'elk.algorithm': 'layered',
         'elk.direction': 'RIGHT',
-        'elk.spacing.nodeNode': '40',
-        'elk.layered.spacing.nodeNodeBetweenLayers': '60',
+        'elk.spacing.nodeNode': String(NODE_VERTICAL_SPACING),
+        'elk.spacing.edgeNode': '48',
+        'elk.spacing.edgeEdge': '28',
+        'elk.layered.spacing.nodeNodeBetweenLayers': String(layerSpacing),
+        'elk.layered.spacing.edgeNodeBetweenLayers': '56',
+        'elk.layered.spacing.edgeEdgeBetweenLayers': '32',
       },
       children: memberIds.map((memberId) => {
-        const size = estimateNodeSize(nodeById.get(memberId)!, detailLevel);
+        const size = resolveNodeDimensions(nodeById.get(memberId)!, detailLevel, measuredSizes);
         return {
           id: nodeIdToElkId.get(memberId)!,
           width: size.width,
@@ -202,7 +267,7 @@ async function runElkSubgraph(
     if (groupedNodeIds.has(node.id)) {
       continue;
     }
-    const size = estimateNodeSize(node, detailLevel);
+    const size = resolveNodeDimensions(node, detailLevel, measuredSizes);
     rootChildren.push({
       id: nodeIdToElkId.get(node.id)!,
       width: size.width,
@@ -231,8 +296,15 @@ async function runElkSubgraph(
       'elk.algorithm': 'layered',
       'elk.direction': 'RIGHT',
       'elk.hierarchyHandling': 'INCLUDE_CHILDREN',
-      'elk.spacing.nodeNode': '48',
-      'elk.layered.spacing.nodeNodeBetweenLayers': '80',
+      'elk.layered.crossingMinimization.strategy': 'LAYER_SWEEP',
+      'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX',
+      'elk.spacing.nodeNode': String(NODE_VERTICAL_SPACING),
+      'elk.spacing.edgeNode': '48',
+      'elk.spacing.edgeEdge': '28',
+      'elk.spacing.componentComponent': '100',
+      'elk.layered.spacing.nodeNodeBetweenLayers': String(layerSpacing),
+      'elk.layered.spacing.edgeNodeBetweenLayers': '56',
+      'elk.layered.spacing.edgeEdgeBetweenLayers': '32',
     },
     children: rootChildren,
     edges: elkEdges,
@@ -278,6 +350,7 @@ async function runElkSubgraph(
 export async function computeInitialLayout(
   diagram: Diagram,
   detailLevel: DetailLevel = 'all',
+  measuredSizes?: Record<string, NodeDimensions>,
 ): Promise<Pick<ViewLayout, 'nodes' | 'notes'>> {
   const allNodes: Array<ClassNode | PageNode> = [...diagram.classes, ...diagram.pages];
   const { positions, bounds } = await runElkSubgraph(
@@ -285,6 +358,7 @@ export async function computeInitialLayout(
     diagram.groups,
     diagram.edges,
     detailLevel,
+    measuredSizes,
   );
 
   const nodes: Record<string, Point> = {};

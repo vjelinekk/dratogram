@@ -460,4 +460,90 @@ describe('placeNewNodes', () => {
     const placed = await placeNewNodes(diagram, { A: { x: 10, y: 20 } }, []);
     expect(placed).toEqual({});
   });
+
+  it('keeps generous horizontal and vertical spacing for labeled class diagrams and honors measuredSizes', async () => {
+    const facade = makeClass('OrderFacade', 'OrderFacade', {
+      file: 'src/Order/OrderFacade.php',
+      kind: 'service',
+      props: [
+        { visibility: '-', name: 'orderRepo', type: 'OrderRepository' },
+        { visibility: '-', name: 'invoiceService', type: 'InvoiceService' },
+      ],
+      methods: [
+        {
+          id: 'createOrder',
+          visibility: '+',
+          name: 'createOrder',
+          params: 'customerId: string, items: OrderItem[]',
+          returnType: 'OrderStatus',
+          tag: 'ZMĚNA',
+          note: 'Přidáno vystavení zálohové faktury.',
+        },
+        {
+          id: 'cancelOrder',
+          visibility: '+',
+          name: 'cancelOrder',
+          params: 'orderId: int',
+          returnType: 'void',
+          tag: 'NOVÁ',
+        },
+      ],
+      note: 'Hlavní aplikační fasáda pro životní cyklus objednávky.',
+    });
+    const repo = makeClass('OrderRepository', 'OrderRepository', {
+      file: 'src/Order/OrderRepository.php',
+      methods: [{ id: 'save', visibility: '+', name: 'save', params: 'order: object', returnType: 'void' }],
+    });
+    const status = makeClass('OrderStatus', 'OrderStatus', {
+      file: 'src/Order/OrderStatus.php',
+      props: [
+        { visibility: '', name: 'Pending', type: "'pending'" },
+        { visibility: '', name: 'Confirmed', type: "'confirmed'" },
+      ],
+      methods: [{ id: 'label', visibility: '+', name: 'label', params: '', returnType: 'string' }],
+    });
+
+    const diagram: Diagram = {
+      kind: 'classes',
+      title: 'Spacing check',
+      classes: [facade, repo, status],
+      pages: [],
+      edges: [
+        {
+          from: { nodeId: 'OrderFacade', memberId: 'createOrder' },
+          to: { nodeId: 'OrderRepository', memberId: 'save' },
+          style: 'solid',
+          direction: 'forward',
+          label: 'uloží objednávku',
+        },
+        {
+          from: { nodeId: 'OrderFacade' },
+          to: { nodeId: 'OrderStatus' },
+          style: 'dashed',
+          direction: 'forward',
+          label: 'používá stav',
+        },
+      ],
+      groups: [{ id: 'g', title: 'Order modul', members: ['OrderFacade', 'OrderRepository', 'OrderStatus'] }],
+      notes: [],
+    };
+
+    const measured = {
+      OrderFacade: { width: 520, height: 295 },
+      OrderRepository: { width: 320, height: 150 },
+      OrderStatus: { width: 270, height: 215 },
+    };
+
+    const { nodes } = await computeInitialLayout(diagram, 'all', measured);
+    const facadeBox = { id: 'OrderFacade', ...nodes.OrderFacade, ...measured.OrderFacade };
+    const repoBox = { id: 'OrderRepository', ...nodes.OrderRepository, ...measured.OrderRepository };
+    const statusBox = { id: 'OrderStatus', ...nodes.OrderStatus, ...measured.OrderStatus };
+
+    assertNoOverlaps([facadeBox, repoBox, statusBox]);
+    // Generous horizontal gap for edge labels (>= 160px between layers)
+    expect(Math.min(repoBox.x, statusBox.x) - (facadeBox.x + facadeBox.width)).toBeGreaterThanOrEqual(160);
+    // Generous vertical gap between stacked siblings in the same layer (>= 70px)
+    const [topBox, bottomBox] = repoBox.y < statusBox.y ? [repoBox, statusBox] : [statusBox, repoBox];
+    expect(bottomBox.y - (topBox.y + topBox.height)).toBeGreaterThanOrEqual(70);
+  });
 });

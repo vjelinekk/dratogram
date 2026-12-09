@@ -5,6 +5,7 @@ export {
   estimateNoteSize,
   placeNewNodes,
 } from './autoLayout.js';
+export type { NodeDimensions } from './autoLayout.js';
 export { mergeLayout } from './merge.js';
 export type { MergeResult } from './merge.js';
 export {

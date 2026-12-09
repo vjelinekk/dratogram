@@ -9,7 +9,7 @@ import type {
   Point,
   ViewerPayload,
 } from '../../src/model/types.js';
-import { Canvas } from './components/Canvas.js';
+import { Canvas, type CanvasHandle } from './components/Canvas.js';
 import { PageLightbox } from './components/PageLightbox.js';
 import { SearchModal } from './components/SearchModal.js';
 import { TopBar } from './components/TopBar.js';
@@ -199,6 +199,7 @@ export function App(): React.ReactElement {
   const [isAutoLayoutRunning, setIsAutoLayoutRunning] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
+  const canvasRef = useRef<CanvasHandle | null>(null);
   const statusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const draftTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -503,9 +504,11 @@ export function App(): React.ReactElement {
     if (isAutoLayoutRunning) return;
     setIsAutoLayoutRunning(true);
     try {
+      const measuredSizes = canvasRef.current?.getMeasuredSizes();
       const computed = await computeInitialLayout(
         payload.diagram,
         activeView.detailLevel,
+        measuredSizes,
       );
       updateActiveView((v) => ({
         ...v,
@@ -686,6 +689,7 @@ export function App(): React.ReactElement {
       ) : null}
 
       <Canvas
+        ref={canvasRef}
         diagram={payload.diagram}
         view={activeView}
         darkMode={layout.darkMode}

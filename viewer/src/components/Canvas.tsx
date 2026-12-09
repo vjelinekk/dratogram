@@ -49,6 +49,7 @@ export interface CanvasHandle {
   zoomIn: () => void;
   zoomOut: () => void;
   focusNode: (nodeId: string) => void;
+  getMeasuredSizes: () => Record<string, { width: number; height: number }>;
 }
 
 export interface CanvasProps {
@@ -833,6 +834,16 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
     ],
   );
 
+  const getMeasuredSizes = useCallback((): Record<string, { width: number; height: number }> => {
+    const out: Record<string, { width: number; height: number }> = {};
+    for (const [id, rect] of Object.entries(nodeRects)) {
+      if (rect.width > 0 && rect.height > 0) {
+        out[id] = { width: rect.width, height: rect.height };
+      }
+    }
+    return out;
+  }, [nodeRects]);
+
   useImperativeHandle(
     ref,
     () => ({
@@ -840,8 +851,9 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
       zoomIn: () => zoomBy(1.2),
       zoomOut: () => zoomBy(1 / 1.2),
       focusNode,
+      getMeasuredSizes,
     }),
-    [fitToScreen, zoomBy, focusNode],
+    [fitToScreen, zoomBy, focusNode, getMeasuredSizes],
   );
 
   const lastFocusRef = useRef<{ id: string | null | undefined; nonce: number | undefined }>({
