@@ -256,4 +256,27 @@ describe('renderNoteMarkdown', () => {
     expect(html).not.toMatch(/<script/i);
     expect(html).toContain('&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;');
   });
+
+  it('renders color swatches for built-in status codes and hex colors in legends', () => {
+    const legend = [
+      '**Stavy prvků**',
+      '- oranžová (`changed`): upraveno',
+      '- zelená (`new`): nově přidáno',
+      '- vlastní (`#E67E22`): speciální',
+      '- bez barvy: poznámka',
+      '',
+      'Pozor na `#6D28D9` návrh.',
+    ].join('\n');
+
+    const darkHtml = renderNoteMarkdown(legend, true);
+    expect(darkHtml).toContain('<ul class="dg-md-swatch-list">');
+    expect(darkHtml).toContain('class="dg-md-swatch" style="background-color:#B45309"');
+    expect(darkHtml).toContain('class="dg-md-swatch" style="background-color:#1E8E5A"');
+    expect(darkHtml).toContain('class="dg-md-swatch" style="background-color:#E67E22"');
+    expect(darkHtml).toContain('class="dg-md-bullet-dot"');
+    expect(darkHtml).toContain('class="dg-md-swatch-inline" style="background-color:#6D28D9"');
+
+    const lightHtml = renderNoteMarkdown('- břidlicová (`unchanged`): beze změny', false);
+    expect(lightHtml).toContain('class="dg-md-swatch" style="background-color:#334155"');
+  });
 });

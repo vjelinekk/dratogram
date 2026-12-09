@@ -1304,6 +1304,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
               note={note}
               position={{ x: np.x, y: np.y }}
               width={np.width}
+              darkMode={darkMode}
               onDragStart={handleNotePointerDown}
               onResizeStart={handleNoteResizePointerDown}
               onMeasure={handleMeasureNote}

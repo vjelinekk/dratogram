@@ -761,6 +761,59 @@ body,
   margin-bottom: 2px;
 }
 
+.dg-note-body ul.dg-md-swatch-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 6px 0;
+}
+
+.dg-note-body li.dg-md-swatch-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.dg-note-body li.dg-md-swatch-item:last-child {
+  margin-bottom: 0;
+}
+
+.dg-md-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-top: 3px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+[data-theme='light'] .dg-md-swatch,
+[data-theme='light'] .dg-md-swatch-inline {
+  border-color: rgba(15, 23, 42, 0.2);
+}
+
+.dg-md-bullet-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 7px 3.5px 0;
+  border-radius: 50%;
+  background: var(--dg-text-muted);
+  flex-shrink: 0;
+}
+
+.dg-md-swatch-inline {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: 2px;
+  vertical-align: -1px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
 .dg-note-body code {
   font-family: var(--dg-font-mono);
   font-size: 11px;

@@ -6,19 +6,23 @@ export interface NoteCardProps {
   note: Note;
   position: Point;
   width: number;
+  darkMode?: boolean;
   onDragStart: (e: React.PointerEvent, noteId: string) => void;
   onResizeStart: (e: React.PointerEvent, noteId: string, initialWidth: number) => void;
   onMeasure?: (noteId: string, size: { width: number; height: number }) => void;
 }
 
 export const NoteCard = React.memo(function NoteCard(props: NoteCardProps) {
-  const { note, position, width, onDragStart, onResizeStart, onMeasure } = props;
+  const { note, position, width, darkMode = true, onDragStart, onResizeStart, onMeasure } = props;
 
   const cardRef = useRef<HTMLDivElement | null>(null);
   const onMeasureRef = useRef(onMeasure);
   onMeasureRef.current = onMeasure;
 
-  const renderedHtml = useMemo(() => renderNoteMarkdown(note.content), [note.content]);
+  const renderedHtml = useMemo(
+    () => renderNoteMarkdown(note.content, darkMode),
+    [note.content, darkMode],
+  );
 
   useLayoutEffect(() => {
     const el = cardRef.current;
