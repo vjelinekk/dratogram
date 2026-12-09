@@ -48,12 +48,12 @@ const VALID_STATUSES = new Set<StatusKind>([
 
 const VALID_VIEWPORTS = new Set<ViewportPreset>(['desktop', 'tablet', 'mobile']);
 
-const CLASS_KEYWORDS: Record<string, string | undefined> = {
-  Class: undefined,
-  Interface: 'interface',
-  Trait: 'trait',
-  Enum: 'enum',
-};
+const CLASS_KEYWORDS = new Map<string, string | undefined>([
+  ['Class', undefined],
+  ['Interface', 'interface'],
+  ['Trait', 'trait'],
+  ['Enum', 'enum'],
+]);
 
 const CLASS_ATTRS = new Set(['kind', 'status', 'color', 'file', 'namespace', 'note']);
 const METHOD_ATTRS = new Set(['id', 'status', 'tag', 'note']);
@@ -226,7 +226,7 @@ class Parser {
 
   private parseAttributes(allowedKeys: Set<string>, context: string): AttrMap {
     const lbracket = this.expect('lbracket', `Expected '[' to start ${context} attributes`);
-    const attrs: AttrMap = {};
+    const attrs: AttrMap = Object.create(null);
 
     while (!this.check('rbracket')) {
       if (this.check('eof')) {
@@ -681,8 +681,8 @@ class Parser {
         pendingEdges.push(this.parseEdge());
         continue;
       }
-      if (tok.kind === 'ident' && tok.value in CLASS_KEYWORDS) {
-        classes.push(this.parseClass(CLASS_KEYWORDS[tok.value]));
+      if (tok.kind === 'ident' && CLASS_KEYWORDS.has(tok.value)) {
+        classes.push(this.parseClass(CLASS_KEYWORDS.get(tok.value)));
         continue;
       }
       if (tok.kind === 'ident' && tok.value === 'Page') {

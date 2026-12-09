@@ -391,6 +391,8 @@ describe('parseDiagram', () => {
       { src: 'Diagram classes "Ok"\nNote n {\n  \'\'\'\n  unclosed\n}', line: 3, col: 3 },
       { src: 'Diagram classes "Ok"\nA ->', line: 2, col: 5 },
       { src: 'Diagram classes "Ok"\nBogus Foo', line: 2, col: 1 },
+      { src: 'Diagram classes "Ok"\ntoString Foo', line: 2, col: 1 },
+      { src: 'Diagram classes "Ok"\nconstructor() {}', line: 2, col: 1 },
       { src: 'Diagram classes "Ok"\nClass A {\n  + noParens\n}', line: 4, col: 1 },
       { src: 'Diagram classes "Ok"\nClass A {\n  props {\n    - repo OrderRepository\n  }\n}', line: 4, col: 12 },
       { src: 'Diagram classes "Ok"\n@invalid', line: 2, col: 1 },
