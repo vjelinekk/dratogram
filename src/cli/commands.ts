@@ -452,29 +452,51 @@ export async function runGenerate(options: GenerateCommandOptions): Promise<numb
       const rawPaths = options.paths && options.paths.length > 0 ? options.paths : undefined;
       const absInputPaths = rawPaths?.map((p) => path.resolve(cwd, p));
       let repoDir = await findGitTopLevel(cwd);
-      if (
-        absInputPaths &&
-        absInputPaths.length > 0 &&
-        (!repoDir || !absInputPaths.every((p) => isInsideDir(p, repoDir!)))
-      ) {
-        repoDir = await findGitTopLevel(absInputPaths[0]);
+      if (absInputPaths && absInputPaths.length > 0) {
+        if (!repoDir || !absInputPaths.every((p) => isInsideDir(p, repoDir!))) {
+          const targetRepo = await findGitTopLevel(absInputPaths[0]);
+          if (targetRepo && absInputPaths.every((p) => isInsideDir(p, targetRepo))) {
+            repoDir = targetRepo;
+          } else {
+            const boundary = repoDir ?? targetRepo ?? cwd;
+            const badPath = rawPaths!.find(
+              (_raw, idx) => !isInsideDir(absInputPaths[idx], boundary),
+            );
+            throw new Error(
+              `Path "${badPath ?? rawPaths![0]}" is outside git repository "${boundary}".`,
+            );
+          }
+        }
       }
       if (!repoDir) {
         throw new Error(`Not inside a git repository: ${cwd}`);
       }
 
       const realRepoDir = fs.realpathSync(repoDir);
-      const scopedPaths = absInputPaths
-        ?.map((p) => {
-          const target = realpathPreservingLeaf(p);
-          return path.relative(realRepoDir, target).replace(/\\/g, '/');
-        })
-        .filter((rel) => rel !== '' && rel !== '.' && !rel.startsWith('..'));
+      let coversRepoRoot = false;
+      const scopedPaths: string[] = [];
+      for (let i = 0; i < (absInputPaths?.length ?? 0); i += 1) {
+        const target = realpathPreservingLeaf(absInputPaths![i]);
+        const rel = path
+          .relative(realRepoDir, target)
+          .replace(/\\/g, '/')
+          .replace(/\/+$/, '');
+        if (rel === '..' || rel.startsWith('../') || path.isAbsolute(rel)) {
+          throw new Error(
+            `Path "${rawPaths![i]}" resolves outside git repository "${realRepoDir}".`,
+          );
+        }
+        if (rel === '' || rel === '.') {
+          coversRepoRoot = true;
+        } else {
+          scopedPaths.push(rel);
+        }
+      }
 
       diagram = await generateDiffDiagram({
         repoDir: realRepoDir,
         diffRef: options.diffRef,
-        paths: scopedPaths && scopedPaths.length > 0 ? scopedPaths : undefined,
+        paths: !coversRepoRoot && scopedPaths.length > 0 ? scopedPaths : undefined,
         langs,
         contextDepth,
         title: options.title,

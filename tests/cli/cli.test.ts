@@ -227,6 +227,22 @@ export class OrderService {
     expect(svc?.status).toBe('changed');
     expect(svc?.methods.find((m) => m.name === 'cancel')?.status).toBe('new');
 
+    // 3. Out-of-repo path in --diff mode must fail instead of widening to full repo
+    const outsideDir = makeTempDir('dratogram-outside-');
+    const ioOut = createCaptureStreams();
+    const outErrCode = await runGenerate({
+      paths: [outsideDir],
+      outPath: outDg,
+      langs: ['ts'],
+      diffRef: 'HEAD',
+      contextDepth: 1,
+      cwd: repoDir,
+      stdout: ioOut.stdout,
+      stderr: ioOut.stderr,
+    });
+    expect(outErrCode).toBe(1);
+    expect(ioOut.getStderr()).toMatch(/outside git repository/i);
+
     const builtHtmlPath = path.join(repoDir, 'docs/arch.html');
     expect(fs.existsSync(builtHtmlPath)).toBe(true);
     const builtHtml = fs.readFileSync(builtHtmlPath, 'utf8');

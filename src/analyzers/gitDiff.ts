@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
@@ -241,30 +241,34 @@ function normalizeScopePaths(
 ): string[] {
   if (!paths || paths.length === 0) return [];
   const normalized: string[] = [];
+  let coversAll = false;
 
   for (const rawPath of paths) {
     const trimmed = rawPath.trim();
-    if (!trimmed) continue;
-
-    let rel: string;
-    if (path.isAbsolute(trimmed)) {
-      const realAbs = tryRealpathPreservingLeaf(trimmed);
-      rel = path.relative(realRepoDir, realAbs);
-    } else {
-      const joined = path.resolve(resolvedRepoInput, trimmed);
-      rel = path.relative(resolvedRepoInput, joined);
+    if (!trimmed) {
+      throw new Error('Diff scope path cannot be empty.');
     }
 
+    const absTarget = path.isAbsolute(trimmed)
+      ? tryRealpathPreservingLeaf(trimmed)
+      : tryRealpathPreservingLeaf(path.resolve(resolvedRepoInput, trimmed));
+    const rel = path.relative(realRepoDir, absTarget);
     const posix = toPosix(rel).replace(/\/+$/, '');
-    if (posix === '' || posix === '.') {
-      return [];
+
+    if (posix === '..' || posix.startsWith('../') || path.isAbsolute(posix)) {
+      throw new Error(
+        `Diff scope path "${rawPath}" resolves outside repository directory "${realRepoDir}".`,
+      );
     }
-    if (!posix.startsWith('..')) {
+
+    if (posix === '' || posix === '.') {
+      coversAll = true;
+    } else {
       normalized.push(posix);
     }
   }
 
-  return normalized;
+  return coversAll ? [] : normalized;
 }
 
 function isRelPathWithinScope(
@@ -315,6 +319,65 @@ function parseNameStatusZ(raw: string): Array<{ status: string; gitPath: string 
   return entries;
 }
 
+async function readGitBlobsBatch(
+  gitRoot: string,
+  oids: string[],
+): Promise<string[]> {
+  if (oids.length === 0) return [];
+
+  const stdoutBuffer = await new Promise<Buffer>((resolve, reject) => {
+    const child = spawn('git', ['cat-file', '--batch'], {
+      cwd: gitRoot,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    const outChunks: Buffer[] = [];
+    const errChunks: Buffer[] = [];
+
+    child.stdout.on('data', (chunk: Buffer) => outChunks.push(chunk));
+    child.stderr.on('data', (chunk: Buffer) => errChunks.push(chunk));
+    child.on('error', (err) => {
+      reject(new Error(`git cat-file --batch failed: ${err.message}`));
+    });
+    child.on('close', (code) => {
+      if (code !== 0) {
+        const stderrText = Buffer.concat(errChunks).toString('utf8').trim();
+        reject(new Error(`git cat-file --batch exited with code ${code}: ${stderrText}`));
+        return;
+      }
+      resolve(Buffer.concat(outChunks));
+    });
+
+    child.stdin.end(`${oids.join('\n')}\n`, 'utf8');
+  });
+
+  const contents: string[] = [];
+  let offset = 0;
+
+  for (const oid of oids) {
+    const newlineIdx = stdoutBuffer.indexOf(0x0a, offset);
+    if (newlineIdx === -1) {
+      throw new Error(`Unexpected EOF reading git cat-file --batch header for ${oid}`);
+    }
+    const header = stdoutBuffer.subarray(offset, newlineIdx).toString('utf8');
+    const match = /^([0-9a-f]+)\s+blob\s+(\d+)$/.exec(header);
+    if (!match) {
+      throw new Error(`Unexpected git cat-file --batch header for ${oid}: ${header}`);
+    }
+
+    const byteLen = Number.parseInt(match[2], 10);
+    const bodyStart = newlineIdx + 1;
+    const bodyEnd = bodyStart + byteLen;
+    if (bodyEnd > stdoutBuffer.length) {
+      throw new Error(`Truncated git cat-file --batch body for ${oid}`);
+    }
+
+    contents.push(stdoutBuffer.subarray(bodyStart, bodyEnd).toString('utf8'));
+    offset = bodyEnd + 1; // Skip trailing LF after blob payload
+  }
+
+  return contents;
+}
+
 async function loadGitTreeFiles(
   gitRoot: string,
   realRepoDir: string,
@@ -323,11 +386,22 @@ async function loadGitTreeFiles(
   scopePaths: string[],
   allowedExtensions: Set<string>,
 ): Promise<SourceFile[]> {
-  const lsOut = await runGit(gitRoot, ['ls-tree', '-r', '--name-only', '-z', ref]);
-  const gitPaths = parseNulSeparatedStrings(lsOut);
-  const matching: Array<{ gitPath: string; relPath: string }> = [];
+  const lsOut = await runGit(gitRoot, ['ls-tree', '-r', '-z', ref]);
+  const rawEntries = parseNulSeparatedStrings(lsOut);
+  const matching: Array<{ oid: string; relPath: string }> = [];
 
-  for (const gitPath of gitPaths) {
+  for (const rawEntry of rawEntries) {
+    const tabIdx = rawEntry.indexOf('\t');
+    if (tabIdx === -1) continue;
+    const meta = rawEntry.slice(0, tabIdx);
+    const gitPath = rawEntry.slice(tabIdx + 1);
+    const [mode, type, oid] = meta.split(' ');
+
+    // Skip symlinks (120000), submodules/gitlinks (160000), and non-blob entries
+    if ((mode !== '100644' && mode !== '100755') || type !== 'blob' || !oid) {
+      continue;
+    }
+
     const posixGit = toPosix(gitPath);
     let relPath: string;
     if (repoRelPrefix === '') {
@@ -341,21 +415,21 @@ async function loadGitTreeFiles(
     if (!isRelPathWithinScope(relPath, scopePaths, allowedExtensions)) {
       continue;
     }
-    matching.push({ gitPath: posixGit, relPath });
+    matching.push({ oid, relPath });
   }
 
   matching.sort((a, b) => (a.relPath < b.relPath ? -1 : a.relPath > b.relPath ? 1 : 0));
 
-  const results: SourceFile[] = [];
-  for (const item of matching) {
-    const content = await runGit(gitRoot, ['show', `${ref}:${item.gitPath}`]);
-    results.push({
-      path: path.join(realRepoDir, item.relPath),
-      relPath: item.relPath,
-      content,
-    });
-  }
-  return results;
+  const contents = await readGitBlobsBatch(
+    gitRoot,
+    matching.map((item) => item.oid),
+  );
+
+  return matching.map((item, idx) => ({
+    path: path.join(realRepoDir, item.relPath),
+    relPath: item.relPath,
+    content: contents[idx],
+  }));
 }
 
 function edgeComparisonKey(edge: AnalyzedEdge): string {
@@ -376,6 +450,28 @@ function isMethodChanged(base: AnalyzedMethod, head: AnalyzedMethod): boolean {
     (base.returnType ?? '') !== (head.returnType ?? '') ||
     (base.bodySignature ?? '') !== (head.bodySignature ?? '')
   );
+}
+
+function areStringSetsEqual(a: Set<string>, b: Set<string>): boolean {
+  if (a.size !== b.size) return false;
+  for (const item of a) {
+    if (!b.has(item)) return false;
+  }
+  return true;
+}
+
+function buildOutgoingClassRelMap(edges: AnalyzedEdge[]): Map<string, Set<string>> {
+  const map = new Map<string, Set<string>>();
+  for (const edge of edges) {
+    if (edge.from.memberId !== undefined || edge.kind === 'call') continue;
+    let set = map.get(edge.from.nodeId);
+    if (!set) {
+      set = new Set<string>();
+      map.set(edge.from.nodeId, set);
+    }
+    set.add(edgeComparisonKey(edge));
+  }
+  return map;
 }
 
 function arePropsEqual(a: AnalyzedProperty[], b: AnalyzedProperty[]): boolean {
@@ -557,6 +653,9 @@ export async function generateDiffDiagram(
   }
 
   const baseEdgeKeys = new Set<string>(baseGraph.edges.map(edgeComparisonKey));
+  const baseClassRelMap = buildOutgoingClassRelMap(baseGraph.edges);
+  const headClassRelMap = buildOutgoingClassRelMap(headGraph.edges);
+  const emptyRelSet = new Set<string>();
 
   const diffClassIds = new Set<string>();
   const newClassIds = new Set<string>();
@@ -606,7 +705,12 @@ export async function generateDiffDiagram(
     const headMethodIds = new Set<string>(headCls.methods.map((m) => m.id));
     const mergedMethods: AnalyzedMethod[] = [];
     let hasChanges =
-      headCls.kind !== baseCls.kind || !arePropsEqual(baseCls.props, headCls.props);
+      headCls.kind !== baseCls.kind ||
+      !arePropsEqual(baseCls.props, headCls.props) ||
+      !areStringSetsEqual(
+        baseClassRelMap.get(headCls.id) ?? emptyRelSet,
+        headClassRelMap.get(headCls.id) ?? emptyRelSet,
+      );
 
     for (const headMethod of headCls.methods) {
       const baseMethod = baseMethodById.get(headMethod.id);

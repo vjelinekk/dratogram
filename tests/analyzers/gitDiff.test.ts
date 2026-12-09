@@ -611,4 +611,183 @@ class MainOnly
     expect(diagram.classes.find((c) => c.id === 'App.FeatureService')?.status).toBe('new');
     expect(diagram.classes.find((c) => c.id === 'App.Shared')?.status).toBe('unchanged');
   });
+
+  it('marks classes as changed when only implements/extends/use relationships change without property or method changes', async () => {
+    const repoDir = initTempRepo();
+
+    writeRepoFile(
+      repoDir,
+      'src/Contracts.php',
+      `<?php
+namespace App;
+
+interface Auditable {}
+
+trait Timestampable {}
+`,
+    );
+    writeRepoFile(
+      repoDir,
+      'src/BaseEntity.php',
+      `<?php
+namespace App;
+
+class BaseEntity {}
+`,
+    );
+    writeRepoFile(
+      repoDir,
+      'src/OrderModel.php',
+      `<?php
+namespace App;
+
+class OrderModel
+{
+    public function getId(): int
+    {
+        return 1;
+    }
+}
+`,
+    );
+    git(repoDir, ['add', '.']);
+    git(repoDir, ['commit', '-m', 'base relations']);
+
+    // Add extends, implements, and trait use without changing props or methods
+    writeRepoFile(
+      repoDir,
+      'src/OrderModel.php',
+      `<?php
+namespace App;
+
+class OrderModel extends BaseEntity implements Auditable
+{
+    use Timestampable;
+
+    public function getId(): int
+    {
+        return 1;
+    }
+}
+`,
+    );
+
+    const diagram = await generateDiffDiagram({
+      repoDir,
+      diffRef: 'HEAD',
+      langs: ['php'],
+      contextDepth: 1,
+    });
+
+    const model = diagram.classes.find((c) => c.id === 'App.OrderModel');
+    expect(model).toBeDefined();
+    expect(model?.status).toBe('changed');
+    expect(model?.methods.find((m) => m.name === 'getId')?.status).toBeUndefined();
+
+    const relKinds = diagram.edges
+      .filter((e) => e.from.nodeId === 'App.OrderModel')
+      .map((e) => `${e.kind}:${e.to.nodeId}:${e.status}`)
+      .sort();
+    expect(relKinds).toEqual([
+      'extends:App.BaseEntity:new',
+      'implements:App.Auditable:new',
+      'uses:App.Timestampable:new',
+    ]);
+  });
+
+  it('reads multi-byte UTF-8 blobs via cat-file --batch and ignores git symlinks (120000)', async () => {
+    const repoDir = initTempRepo();
+
+    writeRepoFile(
+      repoDir,
+      'src/Alpha.php',
+      `<?php
+namespace App;
+
+// Příliš žluťoučký kůň úpěl ďábelské ódy
+class Alpha
+{
+    public function label(): string
+    {
+        return 'Český název č. 1';
+    }
+}
+`,
+    );
+    writeRepoFile(
+      repoDir,
+      'src/Beta.php',
+      `<?php
+namespace App;
+
+class Beta
+{
+    public function ping(): void {}
+}
+`,
+    );
+    fs.symlinkSync('Alpha.php', path.join(repoDir, 'src/Alias.php'));
+    git(repoDir, ['add', '.']);
+    git(repoDir, ['commit', '-m', 'c1 with utf8 and symlink']);
+    const c1 = git(repoDir, ['rev-parse', 'HEAD']).trim();
+
+    writeRepoFile(
+      repoDir,
+      'src/Beta.php',
+      `<?php
+namespace App;
+
+class Beta
+{
+    public function ping(): void
+    {
+        // Žluťoučký update
+    }
+}
+`,
+    );
+    git(repoDir, ['add', '.']);
+    git(repoDir, ['commit', '-m', 'c2']);
+    const c2 = git(repoDir, ['rev-parse', 'HEAD']).trim();
+
+    const diagram = await generateDiffDiagram({
+      repoDir,
+      diffRef: `${c1}..${c2}`,
+      langs: ['php'],
+      contextDepth: 0,
+    });
+
+    expect(diagram.classes.map((c) => c.id)).toEqual(['App.Beta']);
+    expect(diagram.classes[0]?.status).toBe('changed');
+  });
+
+  it('throws a clear Error when diff scope paths resolve outside the repository root', async () => {
+    const repoDir = initTempRepo();
+    const outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dratogram-outside-'));
+    tempDirs.push(outsideDir);
+
+    writeRepoFile(repoDir, 'src/Core.ts', 'export class Core {}\n');
+    git(repoDir, ['add', '.']);
+    git(repoDir, ['commit', '-m', 'init']);
+
+    await expect(
+      generateDiffDiagram({
+        repoDir,
+        diffRef: 'HEAD',
+        paths: ['../outside'],
+        langs: ['ts'],
+        contextDepth: 1,
+      }),
+    ).rejects.toThrow(/outside repository/i);
+
+    await expect(
+      generateDiffDiagram({
+        repoDir,
+        diffRef: 'HEAD',
+        paths: ['.', outsideDir],
+        langs: ['ts'],
+        contextDepth: 1,
+      }),
+    ).rejects.toThrow(/outside repository/i);
+  });
 });
