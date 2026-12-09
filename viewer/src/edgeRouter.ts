@@ -226,16 +226,17 @@ export function routeOrthogonalEdge(
   }
 
   if (Math.abs(dx) >= Math.abs(dy)) {
-    if (Math.abs(dy) < 2) {
-      if (Math.abs(offset) < 0.5) {
-        const points: Point[] = [from, to];
-        return {
-          key,
-          points,
-          labelPos: { x: (from.x + to.x) / 2, y: from.y },
-          pathD: buildPathD(points),
-        };
-      }
+    if (Math.abs(offset) < 0.5 && Math.abs(dy) < 1e-6) {
+      const points: Point[] = [from, to];
+      return {
+        key,
+        points,
+        labelPos: { x: (from.x + to.x) / 2, y: from.y },
+        pathD: buildPathD(points),
+      };
+    }
+
+    if (Math.abs(offset) >= 0.5 && Math.abs(dy) < 2) {
       const signX = dx >= 0 ? 1 : -1;
       const stub = Math.min(28, Math.abs(dx) * 0.25);
       const midY = from.y + offset;
@@ -270,16 +271,17 @@ export function routeOrthogonalEdge(
     };
   }
 
-  if (Math.abs(dx) < 2) {
-    if (Math.abs(offset) < 0.5) {
-      const points: Point[] = [from, to];
-      return {
-        key,
-        points,
-        labelPos: { x: from.x, y: (from.y + to.y) / 2 },
-        pathD: buildPathD(points),
-      };
-    }
+  if (Math.abs(offset) < 0.5 && Math.abs(dx) < 1e-6) {
+    const points: Point[] = [from, to];
+    return {
+      key,
+      points,
+      labelPos: { x: from.x, y: (from.y + to.y) / 2 },
+      pathD: buildPathD(points),
+    };
+  }
+
+  if (Math.abs(offset) >= 0.5 && Math.abs(dx) < 2) {
     const signY = dy >= 0 ? 1 : -1;
     const stub = Math.min(28, Math.abs(dy) * 0.25);
     const midX = from.x + offset;

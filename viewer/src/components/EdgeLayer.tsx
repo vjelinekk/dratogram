@@ -363,12 +363,16 @@ export const EdgeLayer = React.memo(function EdgeLayer(props: EdgeLayerProps) {
         const pillWidth = labelText ? Math.max(36, Math.round(labelText.length * 6.8 + 16)) : 0;
 
         return (
-          <g key={item.key} className={groupClasses} data-edge-key={item.key}>
+          <g
+            key={item.key}
+            className={groupClasses}
+            data-edge-key={item.key}
+            onMouseEnter={() => onHoverEdge(item.key)}
+            onMouseLeave={() => onHoverEdge(null)}
+          >
             <path
               className="dg-edge-hit"
               d={item.routed.pathD}
-              onMouseEnter={() => onHoverEdge(item.key)}
-              onMouseLeave={() => onHoverEdge(null)}
               onClick={(e) => {
                 e.stopPropagation();
                 onSelectEdge(item.key);
@@ -394,8 +398,6 @@ export const EdgeLayer = React.memo(function EdgeLayer(props: EdgeLayerProps) {
               <g
                 className="dg-edge-label-pill"
                 transform={`translate(${item.routed.labelPos.x}, ${item.routed.labelPos.y})`}
-                onMouseEnter={() => onHoverEdge(item.key)}
-                onMouseLeave={() => onHoverEdge(null)}
                 onClick={(e) => {
                   e.stopPropagation();
                   onSelectEdge(item.key);
@@ -439,10 +441,7 @@ export const EdgeLayer = React.memo(function EdgeLayer(props: EdgeLayerProps) {
                     fill={item.color}
                     stroke="var(--dg-card-bg)"
                     strokeWidth={1.8}
-                    onPointerDown={(e) => {
-                      e.stopPropagation();
-                      onStartDragBendPoint(e, item.key, bendIndex);
-                    }}
+                    onPointerDown={(e) => onStartDragBendPoint(e, item.key, bendIndex)}
                     onDoubleClick={(e) => {
                       e.stopPropagation();
                       const nextBends = item.bendPoints.filter((_, idx) => idx !== bendIndex);

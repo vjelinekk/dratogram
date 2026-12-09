@@ -240,7 +240,11 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
   useEffect(() => {
     if (selectedNodeId === null) {
       setSelectedMember(null);
+      return;
     }
+    setSelectedEdgeKey(null);
+    setSelectedGroupId(null);
+    setSelectedMember((prev) => (prev && prev.nodeId === selectedNodeId ? prev : null));
   }, [selectedNodeId]);
 
   useEffect(() => {
@@ -807,6 +811,9 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
         y: Math.round((rect.height + topOffsetPx) / 2 - cy * nextZoom),
         zoom: Math.round(nextZoom * 1000) / 1000,
       });
+      setSelectedEdgeKey(null);
+      setSelectedGroupId(null);
+      setSelectedMember((prev) => (prev && prev.nodeId === nodeId ? prev : null));
       callbacksRef.current.onSelectNode(nodeId);
     },
     [collapsedGroupByNode, groupRects, nodeRects, notePositions, noteSizes, topOffsetPx],
@@ -873,13 +880,26 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
   );
 
   const pageObserversRef = useRef<Map<string, ResizeObserver>>(new Map());
+  const pageElementsRef = useRef<Map<string, HTMLDivElement>>(new Map());
+  const pageRefCallbacksRef = useRef<Map<string, (el: HTMLDivElement | null) => void>>(new Map());
+
   const registerPageElement = useCallback((pageId: string, el: HTMLDivElement | null) => {
+    if (pageElementsRef.current.get(pageId) === (el ?? undefined)) {
+      return;
+    }
+
     const existingObserver = pageObserversRef.current.get(pageId);
     if (existingObserver) {
       existingObserver.disconnect();
       pageObserversRef.current.delete(pageId);
     }
-    if (!el) return;
+
+    if (!el) {
+      pageElementsRef.current.delete(pageId);
+      return;
+    }
+
+    pageElementsRef.current.set(pageId, el);
 
     const updateSize = (): void => {
       const width = el.offsetWidth;
@@ -899,13 +919,29 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
     }
   }, []);
 
+  const getPageRefCallback = useCallback(
+    (pageId: string): ((el: HTMLDivElement | null) => void) => {
+      let cb = pageRefCallbacksRef.current.get(pageId);
+      if (!cb) {
+        cb = (el) => registerPageElement(pageId, el);
+        pageRefCallbacksRef.current.set(pageId, cb);
+      }
+      return cb;
+    },
+    [registerPageElement],
+  );
+
   useEffect(() => {
     const observers = pageObserversRef.current;
+    const elements = pageElementsRef.current;
+    const refCallbacks = pageRefCallbacksRef.current;
     return () => {
       for (const obs of observers.values()) {
         obs.disconnect();
       }
       observers.clear();
+      elements.clear();
+      refCallbacks.clear();
     };
   }, []);
 
@@ -1054,6 +1090,11 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
       const bendPoints = view.edges[edgeKey]?.bendPoints ?? [];
       const targetPt = bendPoints[bendIndex];
       if (!targetPt) return;
+
+      setSelectedEdgeKey(edgeKey);
+      callbacksRef.current.onSelectNode(null);
+      setSelectedMember(null);
+      setSelectedGroupId(null);
 
       dragSessionRef.current = {
         type: 'bend',
@@ -1221,7 +1262,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
                   onMouseLeave: () => handleHoverNode(null, null),
                   onHideNode,
                   onOpenLightbox: onOpenPageLightbox,
-                  registerElement: (el) => registerPageElement(page.id, el),
+                  registerElement: getPageRefCallback(page.id),
                 })}
               </React.Fragment>
             );
@@ -1240,7 +1281,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
           return (
             <div
               key={page.id}
-              ref={(el) => registerPageElement(page.id, el)}
+              ref={getPageRefCallback(page.id)}
               className={fallbackClasses}
               data-node-id={page.id}
               style={{ left: pos.x, top: pos.y }}
