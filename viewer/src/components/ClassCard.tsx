@@ -191,20 +191,26 @@ export const ClassCard = React.memo(function ClassCard(props: ClassCardProps) {
       {showProps ? (
         <div className="dg-card-section">
           <div className="dg-section-label">props</div>
-          {node.props.map((prop, index) => (
-            <div key={`${prop.name}-${index}`} className="dg-prop-row">
-              {prop.visibility ? (
-                <span
-                  className={visibilityClass(prop.visibility)}
-                  title={visibilityLabel(prop.visibility)}
-                >
-                  {prop.visibility}
+          {node.props.map((prop, index) => {
+            const visLabel = prop.visibility ? visibilityLabel(prop.visibility) : undefined;
+            return (
+              <div key={`${prop.name}-${index}`} className="dg-prop-row">
+                {prop.visibility ? (
+                  <span
+                    className={visibilityClass(prop.visibility)}
+                    aria-label={visLabel}
+                  >
+                    {prop.visibility}
+                    {visLabel ? <span className="dg-vis-tooltip">{visLabel}</span> : null}
+                  </span>
+                ) : null}
+                <span className="dg-prop-text">
+                  <span>{prop.name}</span>
+                  {prop.type ? <span className="dg-method-return">: {prop.type}</span> : null}
                 </span>
-              ) : null}
-              <span>{prop.name}</span>
-              {prop.type ? <span className="dg-method-return">: {prop.type}</span> : null}
-            </div>
-          ))}
+              </div>
+            );
+          })}
         </div>
       ) : null}
 
@@ -243,26 +249,33 @@ export const ClassCard = React.memo(function ClassCard(props: ClassCardProps) {
                 <span className="dg-port-anchor is-left" />
                 <span className="dg-port-anchor is-right" />
 
-                <div className="dg-method-sig">
+                <div className="dg-method-main">
                   {method.visibility ? (
                     <span
                       className={visibilityClass(method.visibility)}
-                      title={visibilityLabel(method.visibility)}
+                      aria-label={visibilityLabel(method.visibility)}
                     >
                       {method.visibility}
+                      {visibilityLabel(method.visibility) ? (
+                        <span className="dg-vis-tooltip">
+                          {visibilityLabel(method.visibility)}
+                        </span>
+                      ) : null}
                     </span>
                   ) : null}
-                  <span className="dg-method-name">{method.name}</span>
-                  {detailLevel === 'all' ? (
-                    <>
-                      <span className="dg-method-params">({method.params})</span>
-                      {method.returnType ? (
-                        <span className="dg-method-return">: {method.returnType}</span>
-                      ) : null}
-                    </>
-                  ) : (
-                    <span className="dg-method-params">()</span>
-                  )}
+                  <div className="dg-method-sig">
+                    <span className="dg-method-name">{method.name}</span>
+                    {detailLevel === 'all' ? (
+                      <>
+                        <span className="dg-method-params">({method.params})</span>
+                        {method.returnType ? (
+                          <span className="dg-method-return">: {method.returnType}</span>
+                        ) : null}
+                      </>
+                    ) : (
+                      <span className="dg-method-params">()</span>
+                    )}
+                  </div>
                 </div>
 
                 {detailLevel === 'all' && (method.tag || method.note) ? (

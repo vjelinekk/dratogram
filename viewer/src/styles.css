@@ -457,16 +457,23 @@ body,
 }
 
 .dg-prop-row {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 5px;
   min-width: 0;
   padding: 2px 11px;
   font-family: var(--dg-font-mono);
   font-size: 11.5px;
   line-height: 1.45;
   color: var(--dg-text-muted);
-  white-space: nowrap;
+}
+
+.dg-prop-text {
+  display: block;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .dg-method-row {
@@ -513,6 +520,14 @@ body,
   opacity: 0.78;
 }
 
+.dg-method-main {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
 .dg-method-sig {
   display: block;
   min-width: 0;
@@ -521,21 +536,48 @@ body,
   white-space: nowrap;
 }
 
-.dg-prop-row .dg-vis {
-  margin-right: 6px;
-}
-
-.dg-method-sig .dg-vis {
-  margin-right: 5px;
-}
-
 .dg-vis {
-  display: inline-block;
-  width: 10px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 16px;
+  border-radius: 3px;
   font-weight: 600;
   text-align: center;
   flex-shrink: 0;
   color: var(--dg-text-subtle);
+  cursor: help;
+}
+
+.dg-vis:hover {
+  background: var(--dg-hover-row);
+  color: var(--dg-text);
+}
+
+.dg-vis-tooltip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 0;
+  z-index: 40;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: var(--dg-secondary-bg);
+  border: 1px solid var(--dg-card-border);
+  box-shadow: var(--dg-shadow);
+  color: var(--dg-text);
+  font-family: var(--dg-font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.dg-vis:hover .dg-vis-tooltip {
+  display: block;
 }
 
 .dg-vis-public {
