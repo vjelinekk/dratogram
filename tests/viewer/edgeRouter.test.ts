@@ -173,6 +173,64 @@ describe('routeOrthogonalEdge', () => {
     expect(nearVert.points[nearVert.points.length - 1]).toEqual({ x: 201, y: 360 });
     assertStrictlyOrthogonal(nearVert.points);
   });
+
+  it('always exits and enters card side ports horizontally even when |dy| >> |dx| or with bendPoints', () => {
+    const facade = { x: 100, y: 460, width: 520, height: 300 };
+    const repo = { x: 860, y: 70, width: 340, height: 150 };
+    const invoice = { x: 1520, y: 420, width: 490, height: 245 };
+
+    // Steep left -> right (|dy| = 470 >> |dx| = 240)
+    const lr = routeEdgeBetweenRects({
+      key: 'Facade->Repo',
+      fromRect: facade,
+      toRect: repo,
+      fromMemberY: 610,
+      toMemberY: 140,
+      bendPoints: [],
+      parallelIndex: 0,
+      parallelCount: 1,
+    });
+    assertStrictlyOrthogonal(lr.points);
+    // First segment leaves right horizontally
+    expect(lr.points[1].y).toBe(lr.points[0].y);
+    expect(lr.points[1].x).toBeGreaterThan(lr.points[0].x);
+    // Final segment enters left border horizontally (->)
+    const lrPrev = lr.points[lr.points.length - 2];
+    const lrEnd = lr.points[lr.points.length - 1];
+    expect(lrPrev.y).toBe(lrEnd.y);
+    expect(lrPrev.x).toBeLessThan(lrEnd.x);
+
+    // Steep right -> left (|dy| = 400 >> |dx| = 320)
+    const rl = routeEdgeBetweenRects({
+      key: 'Invoice->Repo',
+      fromRect: invoice,
+      toRect: repo,
+      bendPoints: [],
+      parallelIndex: 0,
+      parallelCount: 1,
+    });
+    assertStrictlyOrthogonal(rl.points);
+    expect(rl.points[1].y).toBe(rl.points[0].y);
+    expect(rl.points[1].x).toBeLessThan(rl.points[0].x);
+    const rlPrev = rl.points[rl.points.length - 2];
+    const rlEnd = rl.points[rl.points.length - 1];
+    expect(rlPrev.y).toBe(rlEnd.y);
+    expect(rlPrev.x).toBeGreaterThan(rlEnd.x);
+
+    // With manual bendPoint directly below target: still enters horizontally into left border
+    const bent = routeEdgeBetweenRects({
+      key: 'Facade->Repo#bent',
+      fromRect: facade,
+      toRect: repo,
+      bendPoints: [{ x: 860, y: 360 }],
+      parallelIndex: 0,
+      parallelCount: 1,
+    });
+    assertStrictlyOrthogonal(bent.points);
+    expect(bent.points[1].y).toBe(bent.points[0].y);
+    expect(bent.points[bent.points.length - 2].y).toBe(bent.points[bent.points.length - 1].y);
+    expect(bent.points[bent.points.length - 2].x).toBeLessThan(bent.points[bent.points.length - 1].x);
+  });
 });
 
 describe('renderNoteMarkdown', () => {
