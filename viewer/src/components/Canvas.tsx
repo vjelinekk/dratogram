@@ -8,7 +8,6 @@ import React, {
   useState,
 } from 'react';
 import { assignEdgeKeys } from '../../../src/model/edgeKey.js';
-import { resolveHeaderColor } from '../../../src/model/status.js';
 import type {
   BundledPageAsset,
   DetailLevel,
@@ -26,6 +25,7 @@ import {
 } from './EdgeLayer.js';
 import { GroupBox } from './GroupBox.js';
 import { NoteCard } from './NoteCard.js';
+import { PageCard } from './PageCard.js';
 
 export interface PageNodeRenderProps {
   page: PageNode;
@@ -1234,7 +1234,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
           );
         })}
 
-        {/* Page Cards (uses renderPageNode from Task 7 when provided, otherwise clean fallback) */}
+        {/* Page Cards */}
         {diagram.pages.map((page) => {
           if (hiddenSet.has(page.id) || collapsedGroupByNode.has(page.id)) {
             return null;
@@ -1245,89 +1245,28 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
           const isDimmed = hasAnyHighlight && !isHighlighted;
           const asset = assets?.[page.id];
 
+          const pageProps: PageNodeRenderProps = {
+            page,
+            asset,
+            position: pos,
+            darkMode,
+            detailLevel: view.detailLevel,
+            selected: isSelected,
+            highlighted: isHighlighted,
+            dimmed: isDimmed,
+            onPointerDown: (e) => handleNodePointerDown(e, page.id),
+            onMouseEnter: () => handleHoverNode(page.id, null),
+            onMouseLeave: () => handleHoverNode(null, null),
+            onHideNode,
+            onOpenLightbox: onOpenPageLightbox,
+            registerElement: getPageRefCallback(page.id),
+          };
+
           if (renderPageNode) {
-            return (
-              <React.Fragment key={page.id}>
-                {renderPageNode({
-                  page,
-                  asset,
-                  position: pos,
-                  darkMode,
-                  detailLevel: view.detailLevel,
-                  selected: isSelected,
-                  highlighted: isHighlighted,
-                  dimmed: isDimmed,
-                  onPointerDown: (e) => handleNodePointerDown(e, page.id),
-                  onMouseEnter: () => handleHoverNode(page.id, null),
-                  onMouseLeave: () => handleHoverNode(null, null),
-                  onHideNode,
-                  onOpenLightbox: onOpenPageLightbox,
-                  registerElement: getPageRefCallback(page.id),
-                })}
-              </React.Fragment>
-            );
+            return <React.Fragment key={page.id}>{renderPageNode(pageProps)}</React.Fragment>;
           }
 
-          const headerColor = resolveHeaderColor(page.status, page.color, darkMode);
-          const fallbackClasses = [
-            'dg-page-card-fallback',
-            isSelected ? 'is-selected' : '',
-            isHighlighted ? 'is-highlighted' : '',
-            isDimmed ? 'is-dimmed' : '',
-          ]
-            .filter(Boolean)
-            .join(' ');
-
-          return (
-            <div
-              key={page.id}
-              ref={getPageRefCallback(page.id)}
-              className={fallbackClasses}
-              data-node-id={page.id}
-              style={{ left: pos.x, top: pos.y }}
-              onPointerDown={(e) => handleNodePointerDown(e, page.id)}
-              onMouseEnter={() => handleHoverNode(page.id, null)}
-              onMouseLeave={() => handleHoverNode(null, null)}
-            >
-              <div className="dg-card-header" style={{ backgroundColor: headerColor }}>
-                <div className="dg-card-title-group">
-                  <span className="dg-card-title" title={page.id}>
-                    {page.title}
-                  </span>
-                </div>
-                {onHideNode ? (
-                  <button
-                    type="button"
-                    className="dg-card-hide-btn"
-                    title="Skrýt v pohledu"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onHideNode(page.id);
-                    }}
-                  >
-                    ×
-                  </button>
-                ) : null}
-              </div>
-              <div className="dg-page-route-bar">
-                <span>{page.route ?? page.id}</span>
-                <button
-                  type="button"
-                  className="dg-page-lightbox-btn"
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onOpenPageLightbox?.(page.id);
-                  }}
-                >
-                  1:1 ↗
-                </button>
-              </div>
-              <div className="dg-page-preview-placeholder">{page.viewport} náhled</div>
-              {page.note ? <div className="dg-card-note-footer">{page.note}</div> : null}
-            </div>
-          );
+          return <PageCard key={page.id} {...pageProps} />;
         })}
 
         {/* Sticky Notes */}
