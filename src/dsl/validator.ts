@@ -27,6 +27,10 @@ function isExternalUrl(ref: string): boolean {
   return /^https?:\/\//i.test(ref) || ref.startsWith('//');
 }
 
+function isDataUri(ref: string): boolean {
+  return /^data:/i.test(ref);
+}
+
 function isIgnoredRef(ref: string): boolean {
   return ref.length === 0 || ref.startsWith('#') || /^(?:data|blob|mailto|tel|javascript):/i.test(ref);
 }
@@ -36,12 +40,24 @@ function stripQueryAndHash(ref: string): string {
   return idx === -1 ? ref : ref.slice(0, idx);
 }
 
-function resolveLocalPath(ref: string, currentDir: string, rootBaseDir: string): string {
+function isPathInsideDir(candidatePath: string, baseDir: string): boolean {
+  const rel = path.relative(baseDir, candidatePath);
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
+
+function resolveLocalPath(
+  ref: string,
+  currentDir: string,
+  rootBaseDir: string,
+): { absPath: string; escapesBase: boolean } {
   const clean = stripQueryAndHash(ref);
   if (clean.startsWith('/')) {
-    return path.resolve(rootBaseDir, clean.slice(1));
+    const stripped = clean.replace(/^\/+/, '');
+    const absPath = path.resolve(rootBaseDir, stripped);
+    const escapesBase = !isPathInsideDir(absPath, rootBaseDir) || absPath === rootBaseDir;
+    return { absPath, escapesBase };
   }
-  return path.resolve(currentDir, clean);
+  return { absPath: path.resolve(currentDir, clean), escapesBase: false };
 }
 
 function fileExists(filePath: string): boolean {
@@ -88,7 +104,15 @@ function checkAssetRef(
   const clean = stripQueryAndHash(trimmed);
   if (clean.length === 0) return;
 
-  const absPath = resolveLocalPath(trimmed, currentDir, rootBaseDir);
+  const { absPath, escapesBase } = resolveLocalPath(trimmed, currentDir, rootBaseDir);
+  if (escapesBase) {
+    issues.push({
+      severity: 'error',
+      code: 'missing-asset',
+      message: `Page '${pageId}' references local asset '${trimmed}' that escapes base directory '${rootBaseDir}'.`,
+    });
+    return;
+  }
   if (!fileExists(absPath)) {
     issues.push({
       severity: 'error',
@@ -315,7 +339,8 @@ function validatePageSources(
       continue;
     }
 
-    if (src.path.trim().length === 0) {
+    const trimmedPath = src.path.trim();
+    if (trimmedPath.length === 0) {
       issues.push({
         severity: 'error',
         code: 'missing-page-source',
@@ -324,23 +349,47 @@ function validatePageSources(
       continue;
     }
 
-    if (isExternalUrl(src.path)) {
-      issues.push({
-        severity: 'warning',
-        code: 'external-url',
-        message: `Page '${page.id}' references external URL '${src.path}' which requires network access.`,
-      });
+    if (src.type === 'image' && isDataUri(trimmedPath)) {
+      continue;
+    }
+
+    if (isExternalUrl(trimmedPath)) {
+      if (src.type === 'src') {
+        issues.push({
+          severity: 'error',
+          code: 'external-url',
+          message: `Page '${page.id}' uses external URL '${trimmedPath}' in 'src', which must be a local HTML file for offline bundling.`,
+        });
+      } else {
+        issues.push({
+          severity: 'warning',
+          code: 'external-url',
+          message: `Page '${page.id}' references external URL '${trimmedPath}' which requires network access.`,
+        });
+      }
       continue;
     }
 
     if (!resolvedBaseDir) continue;
 
-    const absPath = resolveLocalPath(src.path, resolvedBaseDir, resolvedBaseDir);
+    const { absPath, escapesBase } = resolveLocalPath(
+      trimmedPath,
+      resolvedBaseDir,
+      resolvedBaseDir,
+    );
+    if (escapesBase) {
+      issues.push({
+        severity: 'error',
+        code: 'missing-asset',
+        message: `Page '${page.id}' references ${src.type} file '${trimmedPath}' that escapes base directory '${resolvedBaseDir}'.`,
+      });
+      continue;
+    }
     if (!fileExists(absPath)) {
       issues.push({
         severity: 'error',
         code: 'missing-asset',
-        message: `Page '${page.id}' references missing ${src.type} file '${src.path}' (resolved to '${absPath}').`,
+        message: `Page '${page.id}' references missing ${src.type} file '${trimmedPath}' (resolved to '${absPath}').`,
       });
       continue;
     }

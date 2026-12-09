@@ -28,20 +28,52 @@ function inferMimeType(filePath: string): string {
   return MIME_TYPES[ext] ?? 'application/octet-stream';
 }
 
-function isLocalRelativeRef(rawRef: string): boolean {
+function isExternalUrl(ref: string): boolean {
+  return /^https?:\/\//i.test(ref) || ref.startsWith('//');
+}
+
+function isDataUri(ref: string): boolean {
+  return /^data:/i.test(ref);
+}
+
+function isLocalAssetRef(rawRef: string): boolean {
   const ref = rawRef.trim();
-  if (!ref) return false;
-  if (ref.startsWith('#') || ref.startsWith('/') || ref.startsWith('//')) {
+  if (!ref || ref.startsWith('#') || ref.startsWith('//')) {
     return false;
   }
   if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(ref)) {
     return false;
   }
-  return stripQueryAndHash(ref).length > 0;
+  const clean = stripQueryAndHash(ref);
+  if (clean.length === 0) return false;
+  if (clean.startsWith('/') && clean.replace(/^\/+/, '').length === 0) {
+    return false;
+  }
+  return true;
 }
 
 function stripQueryAndHash(rawRef: string): string {
   return rawRef.trim().replace(/[?#].*$/, '');
+}
+
+function isPathInsideDir(candidatePath: string, baseDir: string): boolean {
+  const rel = path.relative(baseDir, candidatePath);
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
+
+function resolveLocalAssetPath(rawRef: string, currentDir: string, baseDir: string): string {
+  const clean = stripQueryAndHash(rawRef);
+  if (clean.startsWith('/')) {
+    const stripped = clean.replace(/^\/+/, '');
+    const absPath = path.resolve(baseDir, stripped);
+    if (!isPathInsideDir(absPath, baseDir) || absPath === baseDir) {
+      throw new Error(
+        `Local asset path '${rawRef.trim()}' escapes base directory '${baseDir}'.`,
+      );
+    }
+    return absPath;
+  }
+  return path.resolve(currentDir, clean);
 }
 
 async function readBufferOrThrow(filePath: string, kind: string): Promise<Buffer> {
@@ -107,6 +139,7 @@ const CSS_COMMENT_OR_URL_RE =
 async function rewriteCssUrls(
   cssText: string,
   cssDir: string,
+  baseDir: string,
   watchedSet: Set<string>,
 ): Promise<string> {
   return replaceAsync(cssText, CSS_COMMENT_OR_URL_RE, async (match) => {
@@ -114,10 +147,10 @@ async function rewriteCssUrls(
     if (rawRef === undefined) {
       return match[0];
     }
-    if (!isLocalRelativeRef(rawRef)) {
+    if (!isLocalAssetRef(rawRef)) {
       return match[0];
     }
-    const assetPath = path.resolve(cssDir, stripQueryAndHash(rawRef));
+    const assetPath = resolveLocalAssetPath(rawRef, cssDir, baseDir);
     const dataUri = await encodeAssetAsDataUri(assetPath, watchedSet, 'CSS');
     return `url(${dataUri})`;
   });
@@ -126,6 +159,7 @@ async function rewriteCssUrls(
 async function bundleCss(
   cssText: string,
   cssDir: string,
+  baseDir: string,
   watchedSet: Set<string>,
   visitedCss: Set<string>,
 ): Promise<string> {
@@ -137,11 +171,11 @@ async function bundleCss(
       if (rawRef === undefined) {
         return match[0];
       }
-      if (!isLocalRelativeRef(rawRef)) {
+      if (!isLocalAssetRef(rawRef)) {
         return match[0];
       }
 
-      const importedPath = path.resolve(cssDir, stripQueryAndHash(rawRef));
+      const importedPath = resolveLocalAssetPath(rawRef, cssDir, baseDir);
       if (visitedCss.has(importedPath)) {
         return '';
       }
@@ -152,6 +186,7 @@ async function bundleCss(
       const inlined = await bundleCss(
         importedText,
         path.dirname(importedPath),
+        baseDir,
         watchedSet,
         visitedCss,
       );
@@ -168,12 +203,12 @@ async function bundleCss(
     },
   );
 
-  return rewriteCssUrls(withImports, cssDir, watchedSet);
+  return rewriteCssUrls(withImports, cssDir, baseDir, watchedSet);
 }
 
 function getAttributeValue(attrs: string, name: string): string | undefined {
   const attrRe = new RegExp(
-    `(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>"']+))`,
+    `(?:^|[\\s/])${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>"']+))`,
     'i',
   );
   const match = attrRe.exec(attrs);
@@ -188,7 +223,7 @@ const LINK_TAG_RE =
   /<!--[\s\S]*?-->|<link\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
 
 const STYLE_ATTR_RE =
-  /<!--[\s\S]*?-->|\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
+  /<!--[\s\S]*?-->|((?:^|[\s/])style\s*=\s*)(?:"([^"]*)"|'([^']*)')/gi;
 
 const IMG_TAG_RE =
   /<!--[\s\S]*?-->|<img\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
@@ -196,6 +231,7 @@ const IMG_TAG_RE =
 async function bundleHtml(
   html: string,
   htmlDir: string,
+  baseDir: string,
   watchedSet: Set<string>,
 ): Promise<string> {
   // 1. Rewrite inline <style>...</style> blocks before replacing <link> tags
@@ -205,7 +241,7 @@ async function bundleHtml(
     if (attrs === undefined || cssBody === undefined) {
       return match[0];
     }
-    const bundledCss = await bundleCss(cssBody, htmlDir, watchedSet, new Set());
+    const bundledCss = await bundleCss(cssBody, htmlDir, baseDir, watchedSet, new Set());
     return `<style${attrs}>${bundledCss}</style>`;
   });
 
@@ -222,11 +258,11 @@ async function bundleHtml(
     }
 
     const href = getAttributeValue(attrs, 'href');
-    if (!href || !isLocalRelativeRef(href)) {
+    if (!href || !isLocalAssetRef(href)) {
       return match[0];
     }
 
-    const cssPath = path.resolve(htmlDir, stripQueryAndHash(href));
+    const cssPath = resolveLocalAssetPath(href, htmlDir, baseDir);
     const cssText = await readTextOrThrow(cssPath, 'stylesheet');
     watchedSet.add(cssPath);
 
@@ -234,6 +270,7 @@ async function bundleHtml(
     const bundledCss = await bundleCss(
       cssText,
       path.dirname(cssPath),
+      baseDir,
       watchedSet,
       visitedCss,
     );
@@ -242,13 +279,17 @@ async function bundleHtml(
 
   // 3. Rewrite url(...) in inline style="..." attributes
   output = await replaceAsync(output, STYLE_ATTR_RE, async (match) => {
-    if (match[1] !== undefined) {
-      const rewritten = await rewriteCssUrls(match[1], htmlDir, watchedSet);
-      return `style="${rewritten}"`;
+    const prefix = match[1];
+    if (prefix === undefined) {
+      return match[0];
     }
     if (match[2] !== undefined) {
-      const rewritten = await rewriteCssUrls(match[2], htmlDir, watchedSet);
-      return `style='${rewritten}'`;
+      const rewritten = await rewriteCssUrls(match[2], htmlDir, baseDir, watchedSet);
+      return `${prefix}"${rewritten}"`;
+    }
+    if (match[3] !== undefined) {
+      const rewritten = await rewriteCssUrls(match[3], htmlDir, baseDir, watchedSet);
+      return `${prefix}'${rewritten}'`;
     }
     return match[0];
   });
@@ -261,18 +302,18 @@ async function bundleHtml(
     }
 
     const srcAttrRe =
-      /(\bsrc\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s>"']+))/i;
+      /((?:^|[\s/])src\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s>"']+))/i;
     const srcMatch = srcAttrRe.exec(attrs);
     if (!srcMatch) {
       return match[0];
     }
 
     const rawSrc = srcMatch[2] ?? srcMatch[3] ?? srcMatch[4] ?? '';
-    if (!isLocalRelativeRef(rawSrc)) {
+    if (!isLocalAssetRef(rawSrc)) {
       return match[0];
     }
 
-    const imgPath = path.resolve(htmlDir, stripQueryAndHash(rawSrc));
+    const imgPath = resolveLocalAssetPath(rawSrc, htmlDir, baseDir);
     const dataUri = await encodeAssetAsDataUri(imgPath, watchedSet, 'image');
     const updatedAttrs =
       attrs.slice(0, srcMatch.index) +
@@ -292,25 +333,49 @@ export async function bundlePageAssets(
   diagram: Diagram,
   baseDir: string,
 ): Promise<BundledPageAssets> {
+  const resolvedBaseDir = path.resolve(baseDir);
   const pages: Record<string, BundledPageAsset> = {};
   const watchedSet = new Set<string>();
 
   for (const page of diagram.pages) {
     if (page.source.type === 'html') {
-      const bundled = await bundleHtml(page.source.content, baseDir, watchedSet);
+      const bundled = await bundleHtml(
+        page.source.content,
+        resolvedBaseDir,
+        resolvedBaseDir,
+        watchedSet,
+      );
       pages[page.id] = { kind: 'html', content: bundled };
     } else if (page.source.type === 'src') {
-      const htmlPath = path.resolve(baseDir, page.source.path);
+      const trimmedPath = page.source.path.trim();
+      if (trimmedPath.length === 0) {
+        throw new Error(`Page '${page.id}' has an empty 'src' source path.`);
+      }
+      if (isExternalUrl(trimmedPath)) {
+        throw new Error(
+          `Page '${page.id}' cannot bundle external 'src' URL offline: ${page.source.path}`,
+        );
+      }
+      const htmlPath = resolveLocalAssetPath(trimmedPath, resolvedBaseDir, resolvedBaseDir);
       const rawHtml = await readTextOrThrow(htmlPath, 'page HTML');
       watchedSet.add(htmlPath);
       const bundled = await bundleHtml(
         rawHtml,
         path.dirname(htmlPath),
+        resolvedBaseDir,
         watchedSet,
       );
       pages[page.id] = { kind: 'html', content: bundled };
     } else if (page.source.type === 'image') {
-      const imgPath = path.resolve(baseDir, page.source.path);
+      const trimmedPath = page.source.path.trim();
+      if (trimmedPath.length === 0) {
+        throw new Error(`Page '${page.id}' has an empty 'image' source path.`);
+      }
+      if (isDataUri(trimmedPath) || isExternalUrl(trimmedPath)) {
+        pages[page.id] = { kind: 'image', content: page.source.path };
+        continue;
+      }
+      const imgPath = resolveLocalAssetPath(trimmedPath, resolvedBaseDir, resolvedBaseDir);
       const dataUri = await encodeAssetAsDataUri(imgPath, watchedSet, 'page image');
       pages[page.id] = { kind: 'image', content: dataUri };
     }

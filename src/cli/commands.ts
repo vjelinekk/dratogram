@@ -502,7 +502,25 @@ export async function runGenerate(options: GenerateCommandOptions): Promise<numb
         title: options.title,
       });
     } else {
-      const rawPaths = options.paths && options.paths.length > 0 ? options.paths : ['.'];
+      const explicitPaths = options.paths && options.paths.length > 0 ? options.paths : undefined;
+      if (explicitPaths) {
+        for (const rawPath of explicitPaths) {
+          if (rawPath.trim().length === 0) {
+            throw new Error('Input path cannot be empty.');
+          }
+          const absPath = path.resolve(cwd, rawPath);
+          let stat: fs.Stats;
+          try {
+            stat = await fsp.stat(absPath);
+          } catch {
+            throw new Error(`Input path does not exist: "${rawPath}" (resolved to "${absPath}").`);
+          }
+          if (!stat.isFile() && !stat.isDirectory()) {
+            throw new Error(`Input path is neither a file nor a directory: "${rawPath}".`);
+          }
+        }
+      }
+      const rawPaths = explicitPaths ?? ['.'];
       const absPaths = rawPaths.map((p) => path.resolve(cwd, p));
       const allInsideCwd = absPaths.every((p) => isInsideDir(p, cwd));
       const rootDir = allInsideCwd ? cwd : computeCommonAncestorDir(absPaths);

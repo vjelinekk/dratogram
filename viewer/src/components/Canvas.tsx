@@ -805,6 +805,9 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
       const nextZoom = Math.max(latestViewportRef.current.zoom, 0.85);
       const cx = targetRect.x + targetRect.width / 2;
       const cy = targetRect.y + targetRect.height / 2;
+      const isDiagramNode =
+        diagram.classes.some((c) => c.id === nodeId) ||
+        diagram.pages.some((p) => p.id === nodeId);
 
       callbacksRef.current.onChangeViewport({
         x: Math.round(rect.width / 2 - cx * nextZoom),
@@ -813,10 +816,21 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
       });
       setSelectedEdgeKey(null);
       setSelectedGroupId(null);
-      setSelectedMember((prev) => (prev && prev.nodeId === nodeId ? prev : null));
-      callbacksRef.current.onSelectNode(nodeId);
+      setSelectedMember((prev) =>
+        isDiagramNode && prev && prev.nodeId === nodeId ? prev : null,
+      );
+      callbacksRef.current.onSelectNode(isDiagramNode ? nodeId : null);
     },
-    [collapsedGroupByNode, groupRects, nodeRects, notePositions, noteSizes, topOffsetPx],
+    [
+      collapsedGroupByNode,
+      diagram.classes,
+      diagram.pages,
+      groupRects,
+      nodeRects,
+      notePositions,
+      noteSizes,
+      topOffsetPx,
+    ],
   );
 
   useImperativeHandle(

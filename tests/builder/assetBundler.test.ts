@@ -297,4 +297,128 @@ describe('bundlePageAssets', () => {
       ),
     ).rejects.toThrow(missingPageImage);
   });
+
+  it('ignores data-src/data-style attributes, resolves root-relative /... assets against baseDir, and prevents baseDir escape', async () => {
+    const dir = await makeTempDir();
+    const mockupsDir = path.join(dir, 'mockups');
+    const imgDir = path.join(dir, 'img');
+    await fs.mkdir(mockupsDir, { recursive: true });
+    await fs.mkdir(imgDir, { recursive: true });
+
+    const pngBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x02]);
+    const svgText = '<svg xmlns="http://www.w3.org/2000/svg"></svg>';
+    const tokensPath = path.join(dir, 'tokens.css');
+    const sharedCssPath = path.join(dir, 'shared.css');
+    const bgPath = path.join(imgDir, 'bg.png');
+    const logoPath = path.join(imgDir, 'logo.svg');
+    const pagePath = path.join(mockupsDir, 'page.html');
+
+    await fs.writeFile(tokensPath, ':root { --root-ok: 1; }\n', 'utf8');
+    await fs.writeFile(
+      sharedCssPath,
+      '@import "/tokens.css";\n.hero { background: url("/img/bg.png"); }\n',
+      'utf8',
+    );
+    await fs.writeFile(bgPath, pngBytes);
+    await fs.writeFile(logoPath, svgText, 'utf8');
+    await fs.writeFile(
+      pagePath,
+      [
+        '<!doctype html>',
+        '<html><head><link rel="stylesheet" href="/shared.css"></head><body>',
+        '  <div data-style="background: url(./missing-data-style.png)" style="background: url(\'/img/bg.png\')"></div>',
+        '  <img data-src="./missing-lazy.png" src="/img/logo.svg" alt="Logo">',
+        '  <img data-src="./lazy-only.png" alt="Lazy only">',
+        '</body></html>',
+      ].join('\n'),
+      'utf8',
+    );
+
+    const result = await bundlePageAssets(
+      makeDiagram([
+        {
+          id: 'root_rel',
+          title: 'Root Rel',
+          status: 'unchanged',
+          viewport: 'desktop',
+          source: { type: 'src', path: './mockups/page.html' },
+        },
+      ]),
+      dir,
+    );
+
+    const html = result.pages.root_rel.content;
+    expect(html).not.toMatch(/<link\b/i);
+    expect(html).toContain('--root-ok: 1;');
+    expect(html).toContain(`url(data:image/png;base64,${pngBytes.toString('base64')})`);
+    expect(html).toContain('data-style="background: url(./missing-data-style.png)"');
+    expect(html).toContain('data-src="./missing-lazy.png"');
+    expect(html).toContain(
+      `<img data-src="./missing-lazy.png" src="data:image/svg+xml;base64,${Buffer.from(svgText, 'utf8').toString('base64')}" alt="Logo">`,
+    );
+    expect(html).toContain('<img data-src="./lazy-only.png" alt="Lazy only">');
+    expect(result.watchedFiles).toEqual(
+      expect.arrayContaining([pagePath, sharedCssPath, tokensPath, bgPath, logoPath]),
+    );
+
+    await expect(
+      bundlePageAssets(
+        makeDiagram([
+          {
+            id: 'escape',
+            title: 'Escape',
+            status: 'new',
+            viewport: 'desktop',
+            source: { type: 'html', content: '<link rel="stylesheet" href="/../outside.css">' },
+          },
+        ]),
+        dir,
+      ),
+    ).rejects.toThrow(/escapes base directory/i);
+  });
+
+  it('passes through data: and external http(s):// on image sources and rejects external src sources', async () => {
+    const dir = await makeTempDir();
+    const dataUri = 'data:image/png;base64,iVBORw0KGgo=';
+    const remoteImg = 'https://cdn.example.com/preview.png';
+
+    const result = await bundlePageAssets(
+      makeDiagram([
+        {
+          id: 'img_data',
+          title: 'Data Image',
+          status: 'unchanged',
+          viewport: 'desktop',
+          source: { type: 'image', path: dataUri },
+        },
+        {
+          id: 'img_remote',
+          title: 'Remote Image',
+          status: 'unchanged',
+          viewport: 'mobile',
+          source: { type: 'image', path: remoteImg },
+        },
+      ]),
+      dir,
+    );
+
+    expect(result.pages.img_data).toEqual({ kind: 'image', content: dataUri });
+    expect(result.pages.img_remote).toEqual({ kind: 'image', content: remoteImg });
+    expect(result.watchedFiles).toEqual([]);
+
+    await expect(
+      bundlePageAssets(
+        makeDiagram([
+          {
+            id: 'ext_src',
+            title: 'External Src',
+            status: 'new',
+            viewport: 'desktop',
+            source: { type: 'src', path: 'https://example.com/page.html' },
+          },
+        ]),
+        dir,
+      ),
+    ).rejects.toThrow(/cannot bundle external 'src' url offline/i);
+  });
 });

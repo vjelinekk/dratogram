@@ -489,4 +489,39 @@ Page main "Main" {
       handle.close?.();
     }
   });
+
+  it('non-diff generate fails fast with exit code 1 when an explicit input path does not exist', async () => {
+    const dir = makeTempDir('dratogram-cli-missing-path-');
+    writeText(
+      path.join(dir, 'src/Valid.ts'),
+      'export class Valid {\n  ok(): boolean { return true; }\n}\n',
+    );
+    const outDg = path.join(dir, 'out/diagram.dg');
+
+    const ioSingle = createCaptureStreams();
+    const codeSingle = await runGenerate({
+      paths: ['does-not-exist'],
+      outPath: outDg,
+      langs: ['ts'],
+      cwd: dir,
+      stdout: ioSingle.stdout,
+      stderr: ioSingle.stderr,
+    });
+    expect(codeSingle).toBe(1);
+    expect(ioSingle.getStderr()).toContain('does-not-exist');
+    expect(fs.existsSync(outDg)).toBe(false);
+
+    const ioMixed = createCaptureStreams();
+    const codeMixed = await runCli(
+      ['generate', 'src', 'src/Missing.ts', '-o', outDg, '--lang', 'ts'],
+      {
+        cwd: dir,
+        stdout: ioMixed.stdout,
+        stderr: ioMixed.stderr,
+      },
+    );
+    expect(codeMixed).toBe(1);
+    expect(ioMixed.getStderr()).toContain('src/Missing.ts');
+    expect(fs.existsSync(outDg)).toBe(false);
+  });
 });

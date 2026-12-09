@@ -383,4 +383,51 @@ describe('typeScriptAnalyzer & graphToDiagram', () => {
       expect(parseDiagram(serializeDiagram(diagram))).toEqual(diagram);
     }
   });
+
+  it('wraps return types containing a top-level trailing labeled tuple so serialize/parse round-trips cleanly', async () => {
+    const virtualRoot = '/virtual/labeled-tuple-return';
+    const files: SourceFile[] = [
+      {
+        path: `${virtualRoot}/src/ResultService.ts`,
+        relPath: 'src/ResultService.ts',
+        content: `
+          export interface Ok { ok: true }
+          export class ResultService {
+            run(): Ok | [err: string] {
+              return { ok: true };
+            }
+            check(): Promise<Ok> | [status: number, reason: string] {
+              return [200, 'ok'];
+            }
+            makeHandler(): (id: string) => [err: string] {
+              return (id) => [id];
+            }
+          }
+        `,
+      },
+    ];
+
+    const graph = await typeScriptAnalyzer.analyze(files, { rootDir: virtualRoot });
+    const diagram = graphToDiagram(graph, { title: 'Labeled Tuple Return' });
+    const svc = diagram.classes.find((c) => c.title === 'ResultService');
+    expect(svc).toBeDefined();
+
+    const runMethod = svc!.methods.find((m) => m.name === 'run');
+    const checkMethod = svc!.methods.find((m) => m.name === 'check');
+    const handlerMethod = svc!.methods.find((m) => m.name === 'makeHandler');
+
+    expect(runMethod?.returnType).toBe('(Ok | [err: string])');
+    expect(checkMethod?.returnType).toBe('(Promise<Ok> | [status: number, reason: string])');
+    expect(handlerMethod?.returnType).toBe('((id: string) => [err: string])');
+
+    // Attach status/tag attributes and verify full serialize -> parse -> validate round-trip
+    if (runMethod) {
+      runMethod.status = 'new';
+    }
+
+    const serialized = serializeDiagram(diagram);
+    const reparsed = parseDiagram(serialized);
+    expect(reparsed).toEqual(diagram);
+    expect(validateDiagram(reparsed).filter((i) => i.severity === 'error')).toEqual([]);
+  });
 });

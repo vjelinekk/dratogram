@@ -282,4 +282,47 @@ describe('validateDiagram', () => {
     `);
     expect(validateDiagram(dg, { baseDir })).toEqual([]);
   });
+
+  it('aligns data: image URIs, external src vs image URLs, root-relative /... resolution, and data-* attributes', () => {
+    const baseDir = createTempDir();
+    writeFixture(baseDir, 'shared.css', '.ok { background: url("/img/bg.png"); }');
+    writeFixture(baseDir, 'img/bg.png', 'png');
+    writeFixture(
+      baseDir,
+      'mockups/page.html',
+      `<!doctype html>
+      <html>
+        <head><link rel="stylesheet" href="/shared.css"></head>
+        <body>
+          <div data-style="background: url(./nope-style.png)" style="background: url('/img/bg.png')"></div>
+          <img data-src="./nope-src.png" src="/img/bg.png" alt="ok">
+        </body>
+      </html>`,
+    );
+
+    const alignedDg = parseDiagram(`
+      Diagram pages "Aligned"
+      Page p_local "Local" { src: "./mockups/page.html" }
+      Page p_data_img "Data URI" { image: "data:image/png;base64,AAAA" }
+      Page p_ext_img "External Image" { image: "https://cdn.example.com/shot.png" }
+    `);
+    const alignedIssues = validateDiagram(alignedDg, { baseDir });
+    expect(alignedIssues.filter((i) => i.severity === 'error')).toEqual([]);
+    const alignedWarnings = alignedIssues.filter((i) => i.severity === 'warning');
+    expect(alignedWarnings).toHaveLength(1);
+    expect(alignedWarnings[0].message).toContain('https://cdn.example.com/shot.png');
+
+    const badDg = parseDiagram(`
+      Diagram pages "ExternalSrcAndEscape"
+      Page p_ext_src "External Src" { src: "https://example.com/live.html" }
+      Page p_escape "Escaping Ref" {
+        html: '<link rel="stylesheet" href="/../../outside.css">'
+      }
+    `);
+    const badIssues = validateDiagram(badDg, { baseDir });
+    const badErrors = badIssues.filter((i) => i.severity === 'error');
+    expect(badErrors).toHaveLength(2);
+    expect(badErrors.some((e) => e.message.includes('https://example.com/live.html'))).toBe(true);
+    expect(badErrors.some((e) => e.message.includes('/../../outside.css'))).toBe(true);
+  });
 });

@@ -33,6 +33,72 @@ const DEFAULT_LEGEND_CONTENT = [
 const IDENT_START_RE = /^[\p{L}_$]/u;
 const NON_IDENT_CHARS_RE = /[^\p{L}\p{N}_$]/gu;
 const LEADING_ATTR_TUPLE_RE = /^\[(?:id|status|tag|note)\s*:/;
+const TUPLE_LABEL_PREFIX_RE =
+  /^(?:[\p{L}_$](?:[\p{L}\p{N}_$]|-(?=[\p{L}\p{N}_$])|\.(?=[\p{L}_$]))*)\s*:/u;
+
+function hasTopLevelTrailingLabeledTuple(typeText: string): boolean {
+  let parenDepth = 0;
+  let braceDepth = 0;
+  let angleDepth = 0;
+  let bracketDepth = 0;
+  let topBracketStart = -1;
+  let quote: '"' | "'" | null = null;
+  let escaped = false;
+
+  for (let i = 0; i < typeText.length; i += 1) {
+    const ch = typeText[i];
+    if (quote !== null) {
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+
+    if (topBracketStart !== -1) {
+      if (ch === '[') {
+        bracketDepth += 1;
+      } else if (ch === ']') {
+        bracketDepth -= 1;
+        if (bracketDepth === 0) {
+          if (i === typeText.length - 1 && topBracketStart > 0) {
+            const inner = typeText.slice(topBracketStart + 1, i).trimStart();
+            if (TUPLE_LABEL_PREFIX_RE.test(inner)) {
+              return true;
+            }
+          }
+          topBracketStart = -1;
+        }
+      }
+      continue;
+    }
+
+    if (ch === '(') parenDepth += 1;
+    else if (ch === ')') parenDepth = Math.max(0, parenDepth - 1);
+    else if (ch === '{') braceDepth += 1;
+    else if (ch === '}') braceDepth = Math.max(0, braceDepth - 1);
+    else if (ch === '<') angleDepth += 1;
+    else if (ch === '>' && typeText[i - 1] !== '=') angleDepth = Math.max(0, angleDepth - 1);
+    else if (ch === '[') {
+      if (parenDepth === 0 && braceDepth === 0 && angleDepth === 0 && bracketDepth === 0) {
+        topBracketStart = i;
+      }
+      bracketDepth += 1;
+    } else if (ch === ']') {
+      bracketDepth = Math.max(0, bracketDepth - 1);
+    }
+  }
+
+  return false;
+}
+
+function needsReturnTypeParens(returnType: string): boolean {
+  return LEADING_ATTR_TUPLE_RE.test(returnType) || hasTopLevelTrailingLabeledTuple(returnType);
+}
 
 /** Normalize a single segment into a valid `.dg` identifier (starts with letter, `_`, or `$`). */
 export function sanitizeIdentSegment(raw: string): string {
@@ -378,7 +444,7 @@ function buildClassNode(
     if (method.returnType !== undefined) {
       let cleanRet = sanitizeDslText(method.returnType);
       if (cleanRet.length > 0) {
-        if (LEADING_ATTR_TUPLE_RE.test(cleanRet)) {
+        if (needsReturnTypeParens(cleanRet)) {
           cleanRet = `(${cleanRet})`;
         }
         out.returnType = cleanRet;

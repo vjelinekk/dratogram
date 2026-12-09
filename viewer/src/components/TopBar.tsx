@@ -141,10 +141,10 @@ export function TopBar(props: TopBarProps): React.ReactElement {
     };
 
     document.addEventListener('pointerdown', handlePointerDown);
-    window.addEventListener('keydown', handleKeyDown, { capture: true });
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('keydown', handleKeyDown, { capture: true });
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, [openMenu]);
 
@@ -377,6 +377,7 @@ export function TopBar(props: TopBarProps): React.ReactElement {
                             onChange={(e) => setRenameDraft(e.target.value)}
                             onKeyDown={(e) => {
                               if (e.key === 'Escape') {
+                                e.preventDefault();
                                 e.stopPropagation();
                                 setRenamingViewId(null);
                               }

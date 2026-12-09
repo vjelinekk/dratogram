@@ -457,15 +457,16 @@ body,
 }
 
 .dg-prop-row {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
+  display: block;
+  min-width: 0;
   padding: 2px 11px;
   font-family: var(--dg-font-mono);
   font-size: 11.5px;
   line-height: 1.45;
   color: var(--dg-text-muted);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .dg-method-row {
@@ -474,6 +475,7 @@ body,
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-width: 0;
   padding: 4px 11px;
   font-family: var(--dg-font-mono);
   font-size: 11.5px;
@@ -512,11 +514,19 @@ body,
 }
 
 .dg-method-sig {
-  display: flex;
-  align-items: baseline;
-  gap: 5px;
+  display: block;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.dg-prop-row .dg-vis {
+  margin-right: 6px;
+}
+
+.dg-method-sig .dg-vis {
+  margin-right: 5px;
 }
 
 .dg-vis {
