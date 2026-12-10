@@ -305,14 +305,20 @@ Jeden TypeScript projekt (monolitický balík se zřetelně oddělenými moduly,
 
 ```text
 src/
-  model/          # Sdílené typy: Diagram, ClassNode, PageNode, Edge, Group, Note, Layout
-  dsl/            # Lexer, recursive-descent parser, serializer (.dg -> AST -> .dg), validátor
-  layout/         # Načítání/ukládání .dg.layout.json, merge pravidla, ELK.js initial layout
-  analyzers/      # CodeAnalyzer rozhraní, PHP analyzer, TypeScript analyzer, git diff porovnání
-  builder/        # Sestavení jednoho soběstačného .html (vložení viewer bundlu, dat, inline assetů)
-  cli/            # Příkazy build, generate, validate
-viewer/           # React + Vite aplikace prohlížeče (kompiluje se do single-file šablony pro builder)
-tests/            # Vitest testy (DSL, layout merge, PHP & TS analyzátory, diff, HTML build)
+  core/           # 100% browser-safe jádro (nula node:* importů; smí importovat viewer/)
+    model/        # Sdílené typy: Diagram, Layer, ClassNode, PageNode, Edge, Group, Note, Layout
+    assets/       # Sdílený HTML/CSS skener odkazů (jediný zdroj pravdy pro validate i build)
+    dsl/          # Lexer, parser, serializer (.dg <-> AST), čistý AST validátor
+    layout/       # Schéma .dg.layout.json, sizing, ELK.js, 2D vrstvený layout, multi-view merge
+  node/           # Node-only I/O adaptéry
+    fsAssets.ts   # Validace a tranzitivní zabalení lokálních assetů nad core/assets/
+    htmlBuilder.ts# Sestavení jednoho soběstačného .html (vložení viewer bundlu a escapovaných dat)
+    git.ts        # Izolovaný git adaptér (ls-tree, cat-file --batch, diff)
+    sourceScanner.ts # Sběr zdrojových souborů z disku
+    analyzers/    # CodeAnalyzer seam, typescript/, php/, layers, graphToDiagram, čistý diffGraph
+  cli/            # Tenké CLI příkazy: index, args, io, validate, build, watch, generate
+viewer/src/       # React + Vite prohlížeč (state/, geometry/, shared hooks/, tenké components/ + lokální hooks/)
+tests/            # Vitest testy (model, assets, DSL, layout, builder, viewer, PHP & TS analyzátory, diffGraph, gitDiff, CLI)
 docs/specs/       # Specifikace projektu
 ```
 
