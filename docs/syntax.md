@@ -13,8 +13,8 @@ git_branch: feat/dratogram-v1
 - **Identifiers:** Unicode letters, `_`, `$`, digits (after first char), `-` followed by ident char, and `.` followed by ident start (e.g., `OrderFacade`, `App.Order.OrderFacade`, `di-link`).
 - **Hex colors:** `#RGB`, `#RGBA`, `#RRGGBB`, `#RRGGBBAA` (e.g., `#3B4761`).
 - **Strings:**
-  - Single-line: `"..."` or `'...'` supporting `\\`, `\"`, `\'`, `\n`, `\r`, `\t`.
-  - Multiline / HTML: `'''...'''` normalizes line endings, trims one outer leading/trailing newline, dedents common leading indentation across non-empty lines, and supports `\'''` for literal `'''`.
+    - Single-line: `"..."` or `'...'` supporting `\\`, `\"`, `\'`, `\n`, `\r`, `\t`.
+    - Multiline / HTML: `'''...'''` normalizes line endings, trims one outer leading/trailing newline, dedents common leading indentation across non-empty lines, and supports `\'''` for literal `'''`.
 - **Attribute lists:** `[key: value, ...]` — values may be identifiers, strings, hex colors, or numbers. Trailing commas are allowed.
 
 ## 2. Diagram Header
@@ -55,10 +55,10 @@ Override any node or edge color with `color: #RRGGBB`.
 ```
 
 - **Keywords:**
-  - `Class` (`kind` unset unless specified via `[kind: ...]`)
-  - `Interface` (sets `kind: interface`)
-  - `Trait` (sets `kind: trait`)
-  - `Enum` (sets `kind: enum`)
+    - `Class` (`kind` unset unless specified via `[kind: ...]`)
+    - `Interface` (sets `kind: interface`)
+    - `Trait` (sets `kind: trait`)
+    - `Enum` (sets `kind: enum`)
 - **Attributes (`[...]`):** `kind`, `status` (default `unchanged`), `color`, `file`, `namespace`, `note`.
 - **Title:** optional string; defaults to `<Id>`. Use qualified IDs like `App.Order.OrderFacade "OrderFacade"` to avoid collisions across namespaces.
 
@@ -68,12 +68,12 @@ A class body may contain a `props { ... }` block, method signatures, and `note: 
 
 - **Properties (`props { ... }`):**
   `[visibility] name[: Type]`
-  - Visibility: `+` (public), `-` (private), `#` (protected), `~` (package/internal), or omitted.
-  - Supports generics (`Map<string, Item[]>`), nullable (`?Order`), unions (`Order|null`), and multiline types.
+    - Visibility: `+` (public), `-` (private), `#` (protected), `~` (package/internal), or omitted.
+    - Supports generics (`Map<string, Item[]>`), nullable (`?Order`), unions (`Order|null`), and multiline types.
 - **Methods:**
   `[visibility] name(params)[: ReturnType] [[id: <alias>, status: <status>, tag: <label>, note: <string>]]`
-  - Method ID defaults to `name`; use `[id: <alias>]` to disambiguate overloads when targeting edges.
-  - Balanced `(...)`, `<...>`, `[...]`, `{...}` in parameters and return types may span multiple lines.
+    - Method ID defaults to `name`; use `[id: <alias>]` to disambiguate overloads when targeting edges.
+    - Balanced `(...)`, `<...>`, `[...]`, `{...}` in parameters and return types may span multiple lines.
 
 ## 5. Page Diagrams (`Diagram pages`)
 
@@ -87,15 +87,15 @@ Page <Id> ["Display Title"] [<attrs>] {
 ```
 
 - **Attributes (`[...]`):**
-  - `route`: URL pattern string (e.g., `"/orders/:id"`).
-  - `status`: status name (default `unchanged`).
-  - `color`: hex color override.
-  - `viewport`: `desktop` (1280x800, default), `tablet` (834x1112), or `mobile` (390x844).
-  - `note`: short caption shown below the preview.
+    - `route`: URL pattern string (e.g., `"/orders/:id"`).
+    - `status`: status name (default `unchanged`).
+    - `color`: hex color override.
+    - `viewport`: `desktop` (1280x800, default), `tablet` (834x1112), or `mobile` (390x844).
+    - `note`: short caption shown below the preview.
 - **Preview Source (exactly one required per `Page`):**
-  - `src: "./relative/path.html"` — external HTML mockup file.
-  - `html: '''...'''` — inline isolated HTML+CSS mockup.
-  - `image: "./relative/path.png"` — static screenshot (`.png`, `.jpg`, `.webp`, `.svg`).
+    - `src: "./relative/path.html"` — external HTML mockup file.
+    - `html: '''...'''` — inline isolated HTML+CSS mockup.
+    - `image: "./relative/path.png"` — static screenshot (`.png`, `.jpg`, `.webp`, `.svg`).
 - **Asset Validation:** `validate` checks that `src:`, `image:`, and transitive local `<link rel="stylesheet" href>`, `<img src>`, CSS `@import`, and `url(...)` paths exist on disk (`error` if missing). External `http(s)://` URLs emit a `warning` because static `.html` exports work offline.
 
 ## 6. Edges
@@ -105,12 +105,12 @@ Page <Id> ["Display Title"] [<attrs>] {
 ```
 
 - **Operators:**
-  - `->` — solid forward edge (`style: solid`, `direction: forward`)
-  - `..>` — dashed forward edge (`style: dashed`, `direction: forward`)
-  - `-->` — bidirectional edge (`style: solid`, `direction: bidirectional`; combine with `[style: dashed]` for dashed bidirectional)
+    - `->` — solid forward edge (`style: solid`, `direction: forward`)
+    - `..>` — dashed forward edge (`style: dashed`, `direction: forward`)
+    - `-->` — bidirectional edge (`style: solid`, `direction: bidirectional`; combine with `[style: dashed]` for dashed bidirectional)
 - **Endpoints:**
-  - In `classes` diagrams: `<NodeId>` or `<NodeId>.<methodId>`.
-  - In `pages` diagrams: `<PageId>` only (member endpoints are invalid).
+    - In `classes` diagrams: `<NodeId>` or `<NodeId>.<methodId>`.
+    - In `pages` diagrams: `<PageId>` only (member endpoints are invalid).
 - **Attributes (`[...]`):** `id`, `style` (`solid` | `dashed`), `direction` (`forward` | `bidirectional`), `kind` (e.g., `call`, `event`, `implements`, `extends`, `uses`), `status`, `color`, `label`.
 - **Parallel edges:** Multiple edges between the same endpoints are allowed; `[id: ...]` gives a stable layout key.
 

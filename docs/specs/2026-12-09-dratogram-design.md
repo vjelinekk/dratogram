@@ -25,8 +25,8 @@ Důvodem pro vlastní nástroj místo ohýbání existujících ERD nástrojů (
 
 - **Text jako zdroj pravdy + oddělený layout:** Textový soubor `.dg` drží obsah diagramu; vedlejší `.dg.layout.json` drží pozice uzlů, body zlomu hran, sbalení skupin, pohledy a preferenci motivu.
 - **Dva typy diagramů nad jedním plátnem:**
-  - Třídní diagram (`classes`): třídy/rozhraní/traity/enumy, metody se signaturami, volitelně vlastnosti/závislosti, směrové vazby **metoda → metoda i třída → třída**.
-  - Diagram stránek (`pages`): karty obrazovek se statickým izolovaným HTML+CSS náhledem nebo obrázkem a přechody **celá stránka → celá stránka**.
+    - Třídní diagram (`classes`): třídy/rozhraní/traity/enumy, metody se signaturami, volitelně vlastnosti/závislosti, směrové vazby **metoda → metoda i třída → třída**.
+    - Diagram stránek (`pages`): karty obrazovek se statickým izolovaným HTML+CSS náhledem nebo obrázkem a přechody **celá stránka → celá stránka**.
 - **Soběstačný statický HTML výstup:** Jeden `.html` soubor bez externích CDN a bez běžícího serveru, který lze otevřít přímo z disku (`file://`) i přiložit k merge requestu, tiketu nebo dokumentaci.
 - **Deterministické generování z kódu (v1):** Modulární analyzátory pro **PHP** a **TypeScript** nad zadanými cestami i nad `--diff <git-ref>` se zachováním existujícího layout souboru.
 - **Vizuální čitelnost na úrovni dbdiagramu:** Plně barevné hlavičky stavů (styl Dark Slate + přepínač na světlý režim), skupiny se sbalováním, poznámky/legenda přímo na plátně, zvýraznění napojených vazeb při najetí myší, přepínání pohledů a úrovně detailu.
@@ -83,46 +83,46 @@ Vlastní čitelný DBML-like DSL parsovaný deterministickým recursive-descent 
 #### Společné konstrukty
 
 - **Hlavička diagramu:**
-  ```text
-  Diagram classes "Název diagramu" {
-    note: '''Volitelný popis diagramu.'''
-  }
-  ```
-  (Pro diagram stránek: `Diagram pages "Název diagramu"`.)
+    ```text
+    Diagram classes "Název diagramu" {
+      note: '''Volitelný popis diagramu.'''
+    }
+    ```
+    (Pro diagram stránek: `Diagram pages "Název diagramu"`.)
 - **Identita uzlů a kolize názvů _(návrh autora)_:** Každý uzel (`Class` i `Page`) má stabilní ID a volitelný zobrazovaný název. Při ručním zápisu stačí krátký tvar (`Class OrderFacade`), při kolizi názvů napříč namespacy nebo jazyky lze použít kvalifikované ID s volitelným titulkem (`Class App.Admin.OrderPresenter "OrderPresenter" [file: "..."]`). Deterministický generátor (`dratogram generate`) **vždy** vytváří kvalifikovaná ID odvozená z namespace / relativní cesty modulu, aby pozdější přidání stejnojmenné třídy v jiném modulu nikdy nerozbilo uložené pozice v `.dg.layout.json`.
 - **Stavy a barvy hlaviček:** Vestavěné sémantické stavy mapované na výchozí paletu + možnost přepsat vlastní hex barvou (`color: #hex`):
-  - `unchanged` (výchozí břidlicová `#2C364B`)
-  - `changed` (oranžová `#B45309`)
-  - `new` (zelená `#1E8E5A`)
-  - `proposed` (fialová `#6D28D9`)
-  - `removed` (červená `#B91C1C`)
-  - `reference` (šedá `#475569` — číselníky / pomocné externí třídy)
+    - `unchanged` (výchozí břidlicová `#2C364B`)
+    - `changed` (oranžová `#B45309`)
+    - `new` (zelená `#1E8E5A`)
+    - `proposed` (fialová `#6D28D9`)
+    - `removed` (červená `#B91C1C`)
+    - `reference` (šedá `#475569` — číselníky / pomocné externí třídy)
 - **Skupiny:**
-  ```text
-  Group obchod "Obchodní logika" [color: #3B4761] {
-    OrderFacade
-    OrderRepository
-  }
-  ```
+    ```text
+    Group obchod "Obchodní logika" [color: #3B4761] {
+      OrderFacade
+      OrderRepository
+    }
+    ```
 - **Vrstvy (`Layers`) _(rozšíření schválené uživatelem)_:** Volitelný blok definující pořadí architektonických vrstev zleva doprava (např. `Presentery` → `Fasády` → `Repozitáře`) a atribut `[layer: <id>]` na `Class` / `Page`. V auto-layoutu tvoří vrstvy svislé sloupce (při kombinaci s `Group` 2D mřížku: sloupec = vrstva, řádek = modul), na plátně se vykreslují jemné vypínatelné svislé pruhy s hlavičkami a ve **Viditelnosti** lze skrývat celé vrstvy. `dratogram generate` vrstvy detekuje automaticky při výskytu alespoň 2 konvenčních vrstev (`--no-layers` pro vypnutí).
-  ```text
-  Layers {
-    presenter "Presentery" [color: #3B82F6]
-    facade "Fasády"
-    repository "Repozitáře"
-  }
-  ```
+    ```text
+    Layers {
+      presenter "Presentery" [color: #3B82F6]
+      facade "Fasády"
+      repository "Repozitáře"
+    }
+    ```
 - **Poznámky / legenda na plátně:**
-  ```text
-  Note legenda "Legenda" {
-    '''
-    **Stavy tříd**
-    - oranžová: mění se
-    - fialová: návrh nové třídy
-    '''
-  }
-  ```
-  Poznámky podporují jednoduchý podmnožinový Markdown (tučné, kurzíva, odrážky, inline kód).
+    ```text
+    Note legenda "Legenda" {
+      '''
+      **Stavy tříd**
+      - oranžová: mění se
+      - fialová: návrh nové třídy
+      '''
+    }
+    ```
+    Poznámky podporují jednoduchý podmnožinový Markdown (tučné, kurzíva, odrážky, inline kód).
 - **Komentáře:** `// jednořádkový komentář`.
 
 #### Třídní diagram (`Diagram classes`)
@@ -152,9 +152,9 @@ OrderFacade -> NotifierInterface : "DI závislost" [style: dashed]
 - **Klíčová slova uzlů:** `Class` (a volitelné zkratky `Interface`, `Trait`, `Enum` jako syntaktický cukr pro `Class ... [kind: interface|trait|enum]`).
 - **Viditelnost členů:** `+` (public), `#` (protected), `-` (private), `~` (package/internal) nebo bez prefixu.
 - **Operátory hran:**
-  - `->` plná směrová šipka (volání / přímá komunikace),
-  - `..>` čárkovaná směrová šipka (událost / asynchronní tok / implementace / dědičnost),
-  - `-->` obousměrná nebo volitelný atribut `[id: ..., style: solid|dashed, kind: call|event|implements|extends|uses, status: ..., color: #hex]`.
+    - `->` plná směrová šipka (volání / přímá komunikace),
+    - `..>` čárkovaná směrová šipka (událost / asynchronní tok / implementace / dědičnost),
+    - `-->` obousměrná nebo volitelný atribut `[id: ..., style: solid|dashed, kind: call|event|implements|extends|uses, status: ..., color: #hex]`.
 - **Paralelní hrany _(návrh autora)_:** Mezi stejnou dvojicí koncových bodů může vést více hran (např. dvě různé akce mezi stránkami nebo DI závislost + volání). Router je kreslí s bočním odstupem bez překryvu.
 - **Identita metod pro stabilitu layoutu a hran:** Metoda se adresuje jako `<NodeId>.<methodName>` (při přetížení v TS volitelně aliasem `[id: ...]`).
 
@@ -197,34 +197,34 @@ Layout se ukládá jako čistý, lidsky čitelný a git-diff-friendly JSON (dete
 
 ```json
 {
-  "version": "1.0",
-  "darkMode": true,
-  "showGrid": true,
-  "currentView": "default",
-  "views": {
-    "default": {
-      "label": "Výchozí",
-      "detailLevel": "all",
-      "edgeMode": "all",
-      "viewport": { "x": 0, "y": 0, "zoom": 1 },
-      "nodes": {
-        "OrderFacade": { "x": 80, "y": 120 },
-        "OrderRepository": { "x": 440, "y": 120 }
-      },
-      "notes": {
-        "legenda": { "x": 820, "y": 80, "width": 250 }
-      },
-      "groups": {
-        "obchod": { "collapsed": false }
-      },
-      "edges": {
-        "OrderFacade.createOrder->OrderRepository.save": {
-          "bendPoints": [{ "x": 360, "y": 164 }]
+    "version": "1.0",
+    "darkMode": true,
+    "showGrid": true,
+    "currentView": "default",
+    "views": {
+        "default": {
+            "label": "Výchozí",
+            "detailLevel": "all",
+            "edgeMode": "all",
+            "viewport": { "x": 0, "y": 0, "zoom": 1 },
+            "nodes": {
+                "OrderFacade": { "x": 80, "y": 120 },
+                "OrderRepository": { "x": 440, "y": 120 }
+            },
+            "notes": {
+                "legenda": { "x": 820, "y": 80, "width": 250 }
+            },
+            "groups": {
+                "obchod": { "collapsed": false }
+            },
+            "edges": {
+                "OrderFacade.createOrder->OrderRepository.save": {
+                    "bendPoints": [{ "x": 360, "y": 164 }]
+                }
+            },
+            "hiddenNodes": []
         }
-      },
-      "hiddenNodes": []
     }
-  }
 }
 ```
 
@@ -243,10 +243,10 @@ Layout se ukládá jako čistý, lidsky čitelný a git-diff-friendly JSON (dete
 Rozhodnuto uživatelem: **Styl A (Technický výkres / Dark Slate)** pro plátno a třídní diagram + **varianta A1** pro karty stránek, s přepínačem tmavý/světlý režim.
 
 - **Paleta (Dark Slate výchozí):**
-  - Plátno `#131720` s jemnou tečkovanou mřížkou `#242B3B` (vypínatelná).
-  - Karta `#1B2230`, okraj `#334059`, sekundární pruh souboru/routy `#161C28`.
-  - Plně barevné hlavičky podle stavu (`changed` `#B45309`, `proposed` `#6D28D9`, `new` `#1E8E5A`, `removed` `#B91C1C`, `unchanged` `#2C364B`, `reference` `#475569`).
-  - Světlý motiv přepínatelný v horní liště (zachovává stejnou barevnou sémantiku stavů i strukturu karet).
+    - Plátno `#131720` s jemnou tečkovanou mřížkou `#242B3B` (vypínatelná).
+    - Karta `#1B2230`, okraj `#334059`, sekundární pruh souboru/routy `#161C28`.
+    - Plně barevné hlavičky podle stavu (`changed` `#B45309`, `proposed` `#6D28D9`, `new` `#1E8E5A`, `removed` `#B91C1C`, `unchanged` `#2C364B`, `reference` `#475569`).
+    - Světlý motiv přepínatelný v horní liště (zachovává stejnou barevnou sémantiku stavů i strukturu karet).
 - **Horní lišta (36–40px):** Název diagramu, dropdown **Pohledy** (přepnutí, vytvoření, duplikace, přejmenování, smazání vlastního pohledu; `default` nelze smazat), popover **Viditelnost** (seznam uzlů/skupin s přepínáním `hiddenNodes` v aktivním pohledu + zobrazení nově přidaných uzlů), přepínač úrovně detailu (`Vše / Metody / Třídy` u tříd; měřítko u stránek), přepínač hran, rychlé hledání (`Cmd/Ctrl+K`), přepínač tématu, tlačítko **Auto-layout**, indikátor neuložených změn a tlačítko **Stáhnout layout (`Cmd/Ctrl+S`)** s rozbalovacím menu (_Kopírovat layout JSON_, _Načíst layout JSON_).
 - **Karty tříd:** Plně barevná hlavička (název + `kind` štítek + akce _Skrýt v pohledu_ v kontextovém menu/ikoně), pod ní volitelný řádek s cestou k souboru / namespace (monospace), oddíl `props` (volitelný), řádky metod s viditelností, monospaced signaturou, stavovým štítkem (`NOVÁ`, `ZMĚNA`…) a ikonou/tooltipem poznámky. Na okrajích řádků metod kotvy pro hrany metoda → metoda.
 - **Karty stránek (varianta A1):** Plně barevná hlavička s názvem, pod ní adresní řádek s routou + tlačítko `1:1 ↗`, uprostřed izolovaný `<iframe sandbox="" srcdoc="...">` (zakázané skripty, plná CSS izolace) nebo `<img>` s jednotnou šířkou a zachovaným poměrem stran, dole patička s krátkou poznámkou (pokud existuje). Kliknutí na `1:1 ↗` (nebo dvojklik na náhled) otevře lightbox modal v měřítku 1:1.
@@ -273,9 +273,9 @@ Každý jazykový analyzátor implementuje jednotné rozhraní:
 
 ```ts
 interface CodeAnalyzer {
-  readonly id: string; // "php" | "typescript"
-  readonly extensions: string[]; // [".php"] | [".ts", ".tsx"]
-  analyze(files: SourceFile[], options: AnalyzeOptions): AnalyzedGraph;
+    readonly id: string; // "php" | "typescript"
+    readonly extensions: string[]; // [".php"] | [".ts", ".tsx"]
+    analyze(files: SourceFile[], options: AnalyzeOptions): AnalyzedGraph;
 }
 ```
 
@@ -286,9 +286,9 @@ interface CodeAnalyzer {
 - Extrahuje `class`, `interface`, `trait`, `enum`, `namespace`, `extends`, `implements`, `use` (traity i importy aliasů).
 - Extrahuje metody (viditelnost, parametry s typy, návratové typy) a properties (včetně constructor property promotion).
 - Rozpoznává vazby:
-  1. Dědičnost a implementace (`extends`, `implements`, `use Trait`) → čárkovaná hrana.
-  2. DI závislosti z parametrů `__construct(...)` a typovaných properties → hrana třída → třída (pokud cíl patří do vybrané množiny tříd).
-  3. Přímá volání metod `$this->prop->method(...)` (při znalosti typu `prop` z deklarace/konstruktoru) a statická volání `TargetClass::method(...)` → hrana metoda → metoda.
+    1. Dědičnost a implementace (`extends`, `implements`, `use Trait`) → čárkovaná hrana.
+    2. DI závislosti z parametrů `__construct(...)` a typovaných properties → hrana třída → třída (pokud cíl patří do vybrané množiny tříd).
+    3. Přímá volání metod `$this->prop->method(...)` (při znalosti typu `prop` z deklarace/konstruktoru) a statická volání `TargetClass::method(...)` → hrana metoda → metoda.
 - Dynamická volání (`$var->$method()`, magické `__call`, nezjištěný typ proměnné) se tiše přeskočí bez chyby — generátor má dávat čistý signál, ne falešné hrany.
 
 #### TypeScript analyzátor (`typescript` Compiler API)

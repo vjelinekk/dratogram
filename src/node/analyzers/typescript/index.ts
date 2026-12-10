@@ -1,70 +1,70 @@
 import ts from 'typescript';
 import type { AnalyzeOptions, AnalyzedGraph, CodeAnalyzer, SourceFile } from '../types.js';
 import {
-  buildVirtualRegistry,
-  createInMemoryCompilerHost,
-  loadCompilerOptions,
-  normalizePath,
+    buildVirtualRegistry,
+    createInMemoryCompilerHost,
+    loadCompilerOptions,
+    normalizePath,
 } from './compilerHost.js';
 import { extractRelationships } from './extractCalls.js';
 import {
-  type ExtractedDeclEntry,
-  type MethodTarget,
-  collectClassDeclarations,
+    type ExtractedDeclEntry,
+    type MethodTarget,
+    collectClassDeclarations,
 } from './extractDeclarations.js';
 
 const TS_EXTENSIONS = ['.ts', '.tsx', '.mts', '.cts'];
 
 /** TypeScript & TSX AST/TypeChecker code analyzer implementing `CodeAnalyzer`. */
 export const typeScriptAnalyzer: CodeAnalyzer = {
-  id: 'typescript',
-  extensions: TS_EXTENSIONS,
+    id: 'typescript',
+    extensions: TS_EXTENSIONS,
 
-  async analyze(files: SourceFile[], options: AnalyzeOptions): Promise<AnalyzedGraph> {
-    if (files.length === 0) {
-      return { classes: [], edges: [] };
-    }
+    async analyze(files: SourceFile[], options: AnalyzeOptions): Promise<AnalyzedGraph> {
+        if (files.length === 0) {
+            return { classes: [], edges: [] };
+        }
 
-    const absRootDir = normalizePath(options.rootDir);
-    const registry = buildVirtualRegistry(files, absRootDir);
-    if (registry.rootNames.length === 0) {
-      return { classes: [], edges: [] };
-    }
+        const absRootDir = normalizePath(options.rootDir);
+        const registry = buildVirtualRegistry(files, absRootDir);
+        if (registry.rootNames.length === 0) {
+            return { classes: [], edges: [] };
+        }
 
-    const compilerOptions = loadCompilerOptions(absRootDir, options.tsconfigPath);
-    const host = createInMemoryCompilerHost(compilerOptions, registry);
-    const program = ts.createProgram(registry.rootNames, compilerOptions, host);
-    const checker = program.getTypeChecker();
+        const compilerOptions = loadCompilerOptions(absRootDir, options.tsconfigPath);
+        const host = createInMemoryCompilerHost(compilerOptions, registry);
+        const program = ts.createProgram(registry.rootNames, compilerOptions, host);
+        const checker = program.getTypeChecker();
 
-    const usedClassIds = new Set<string>();
-    const declToClassId = new Map<ts.Node, string>();
-    const declToMethodTarget = new Map<ts.Node, MethodTarget>();
-    const entries: ExtractedDeclEntry[] = [];
+        const usedClassIds = new Set<string>();
+        const declToClassId = new Map<ts.Node, string>();
+        const declToMethodTarget = new Map<ts.Node, MethodTarget>();
+        const entries: ExtractedDeclEntry[] = [];
 
-    for (const rootName of registry.rootNames) {
-      const tsSourceFile = program.getSourceFile(rootName);
-      const inputFile = registry.sourceFileByRootName.get(rootName);
-      if (!tsSourceFile || !inputFile || tsSourceFile.isDeclarationFile) continue;
+        for (const rootName of registry.rootNames) {
+            const tsSourceFile = program.getSourceFile(rootName);
+            const inputFile = registry.sourceFileByRootName.get(rootName);
+            if (!tsSourceFile || !inputFile || tsSourceFile.isDeclarationFile) continue;
 
-      const relPath = inputFile.relPath.replace(/\\/g, '/');
-      collectClassDeclarations(
-        tsSourceFile,
-        tsSourceFile,
-        relPath,
-        [],
-        checker,
-        usedClassIds,
-        declToClassId,
-        declToMethodTarget,
-        entries,
-      );
-    }
+            const relPath = inputFile.relPath.replace(/\\/g, '/');
+            collectClassDeclarations(
+                tsSourceFile,
+                tsSourceFile,
+                relPath,
+                [],
+                checker,
+                usedClassIds,
+                declToClassId,
+                declToMethodTarget,
+                entries,
+            );
+        }
 
-    const edges = extractRelationships(entries, checker, declToClassId, declToMethodTarget);
+        const edges = extractRelationships(entries, checker, declToClassId, declToMethodTarget);
 
-    return {
-      classes: entries.map((entry) => entry.analyzed),
-      edges,
-    };
-  },
+        return {
+            classes: entries.map((entry) => entry.analyzed),
+            edges,
+        };
+    },
 };

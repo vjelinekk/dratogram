@@ -10,27 +10,27 @@ import { validateDiagram } from '../../src/node/fsAssets.js';
 const tempDirs: string[] = [];
 
 function createTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dratogram-validator-'));
-  tempDirs.push(dir);
-  return dir;
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dratogram-validator-'));
+    tempDirs.push(dir);
+    return dir;
 }
 
 function writeFixture(root: string, relPath: string, content: string): void {
-  const full = path.join(root, relPath);
-  fs.mkdirSync(path.dirname(full), { recursive: true });
-  fs.writeFileSync(full, content, 'utf8');
+    const full = path.join(root, relPath);
+    fs.mkdirSync(path.dirname(full), { recursive: true });
+    fs.writeFileSync(full, content, 'utf8');
 }
 
 afterEach(() => {
-  while (tempDirs.length > 0) {
-    const dir = tempDirs.pop()!;
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
+    while (tempDirs.length > 0) {
+        const dir = tempDirs.pop()!;
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
 });
 
 describe('validateDiagram', () => {
-  it('returns no issues for valid classes and pages diagrams', () => {
-    const classDiagram = parseDiagram(`
+    it('returns no issues for valid classes and pages diagrams', () => {
+        const classDiagram = parseDiagram(`
       Diagram classes "Orders"
       Class App.Order.OrderFacade [kind: service, status: changed] {
         + createOrder(id: int): void [status: new]
@@ -50,9 +50,9 @@ describe('validateDiagram', () => {
         "Note text"
       }
     `);
-    expect(validateDiagram(classDiagram)).toEqual([]);
+        expect(validateDiagram(classDiagram)).toEqual([]);
 
-    const pageDiagram = parseDiagram(`
+        const pageDiagram = parseDiagram(`
       Diagram pages "Flow"
       Page p_list "List" [route: "/orders"] {
         html: "<h1>List</h1>"
@@ -62,11 +62,11 @@ describe('validateDiagram', () => {
       }
       p_list -> p_detail : "click"
     `);
-    expect(validateDiagram(pageDiagram)).toEqual([]);
-  });
+        expect(validateDiagram(pageDiagram)).toEqual([]);
+    });
 
-  it('reports errors on duplicate class, page, group, note, and method IDs', () => {
-    const dupClasses = parseDiagram(`
+    it('reports errors on duplicate class, page, group, note, and method IDs', () => {
+        const dupClasses = parseDiagram(`
       Diagram classes "Dup"
       Class OrderFacade
       Class OrderFacade
@@ -80,28 +80,28 @@ describe('validateDiagram', () => {
       Note n1 "N1" { "a" }
       Note n1 "N1 dup" { "b" }
     `);
-    const classIssues = validateDiagram(dupClasses);
-    const errors = classIssues.filter((i) => i.severity === 'error');
-    expect(errors.length).toBeGreaterThanOrEqual(5);
-    expect(errors.some((e) => e.message.includes('OrderFacade'))).toBe(true);
-    expect(errors.some((e) => e.message.includes('run'))).toBe(true);
-    expect(errors.some((e) => e.message.includes('g1'))).toBe(true);
-    expect(errors.some((e) => e.message.includes('Helper'))).toBe(true);
-    expect(errors.some((e) => e.message.includes('n1'))).toBe(true);
+        const classIssues = validateDiagram(dupClasses);
+        const errors = classIssues.filter((i) => i.severity === 'error');
+        expect(errors.length).toBeGreaterThanOrEqual(5);
+        expect(errors.some((e) => e.message.includes('OrderFacade'))).toBe(true);
+        expect(errors.some((e) => e.message.includes('run'))).toBe(true);
+        expect(errors.some((e) => e.message.includes('g1'))).toBe(true);
+        expect(errors.some((e) => e.message.includes('Helper'))).toBe(true);
+        expect(errors.some((e) => e.message.includes('n1'))).toBe(true);
 
-    const dupPages = parseDiagram(`
+        const dupPages = parseDiagram(`
       Diagram pages "DupPages"
       Page p1 "One" { html: "<p>1</p>" }
       Page p1 "Two" { html: "<p>2</p>" }
     `);
-    const pageIssues = validateDiagram(dupPages);
-    expect(pageIssues).toHaveLength(1);
-    expect(pageIssues[0].severity).toBe('error');
-    expect(pageIssues[0].message).toContain('p1');
-  });
+        const pageIssues = validateDiagram(dupPages);
+        expect(pageIssues).toHaveLength(1);
+        expect(pageIssues[0].severity).toBe('error');
+        expect(pageIssues[0].message).toContain('p1');
+    });
 
-  it('reports errors when edges reference nonexistent nodes or nonexistent methods', () => {
-    const dg = parseDiagram(`
+    it('reports errors when edges reference nonexistent nodes or nonexistent methods', () => {
+        const dg = parseDiagram(`
       Diagram classes "BadEdges"
       Class OrderFacade {
         + createOrder(): void
@@ -110,31 +110,31 @@ describe('validateDiagram', () => {
       OrderFacade.createOrder -> GhostNode.save
       MissingNode -> OrderFacade
     `);
-    const issues = validateDiagram(dg);
-    expect(issues.every((i) => i.severity === 'error')).toBe(true);
-    expect(issues).toHaveLength(3);
-    expect(issues.some((i) => i.message.includes('OrderFacade.missing'))).toBe(true);
-    expect(issues.some((i) => i.message.includes('GhostNode'))).toBe(true);
-    expect(issues.some((i) => i.message.includes('MissingNode'))).toBe(true);
-  });
+        const issues = validateDiagram(dg);
+        expect(issues.every((i) => i.severity === 'error')).toBe(true);
+        expect(issues).toHaveLength(3);
+        expect(issues.some((i) => i.message.includes('OrderFacade.missing'))).toBe(true);
+        expect(issues.some((i) => i.message.includes('GhostNode'))).toBe(true);
+        expect(issues.some((i) => i.message.includes('MissingNode'))).toBe(true);
+    });
 
-  it('reports errors when a pages diagram edge references a member endpoint', () => {
-    const dg = parseDiagram(`
+    it('reports errors when a pages diagram edge references a member endpoint', () => {
+        const dg = parseDiagram(`
       Diagram pages "PageMemberEdge"
       Page p_list "List" { html: "<button>Open</button>" }
       Page p_detail "Detail" { html: "<h1>Detail</h1>" }
       p_list.btn -> p_detail
       p_list -> p_detail.header
     `);
-    const issues = validateDiagram(dg);
-    expect(issues).toHaveLength(2);
-    expect(issues.every((i) => i.severity === 'error')).toBe(true);
-    expect(issues[0].message).toContain('p_list.btn');
-    expect(issues[1].message).toContain('p_detail.header');
-  });
+        const issues = validateDiagram(dg);
+        expect(issues).toHaveLength(2);
+        expect(issues.every((i) => i.severity === 'error')).toBe(true);
+        expect(issues[0].message).toContain('p_list.btn');
+        expect(issues[1].message).toContain('p_detail.header');
+    });
 
-  it('reports an error when a group references an unknown node ID', () => {
-    const dg = parseDiagram(`
+    it('reports an error when a group references an unknown node ID', () => {
+        const dg = parseDiagram(`
       Diagram classes "BadGroup"
       Class OrderFacade
       Group main "Main" {
@@ -142,48 +142,48 @@ describe('validateDiagram', () => {
         DoesNotExist
       }
     `);
-    const issues = validateDiagram(dg);
-    expect(issues).toHaveLength(1);
-    expect(issues[0].severity).toBe('error');
-    expect(issues[0].message).toContain('DoesNotExist');
-  });
+        const issues = validateDiagram(dg);
+        expect(issues).toHaveLength(1);
+        expect(issues[0].severity).toBe('error');
+        expect(issues[0].message).toContain('DoesNotExist');
+    });
 
-  it('reports an error when a page has no preview source', () => {
-    const dg = parseDiagram(`
+    it('reports an error when a page has no preview source', () => {
+        const dg = parseDiagram(`
       Diagram pages "MissingSource"
       Page p_empty "Empty"
     `);
-    const issues = validateDiagram(dg);
-    expect(issues).toHaveLength(1);
-    expect(issues[0].severity).toBe('error');
-    expect(issues[0].message).toContain('p_empty');
+        const issues = validateDiagram(dg);
+        expect(issues).toHaveLength(1);
+        expect(issues[0].severity).toBe('error');
+        expect(issues[0].message).toContain('p_empty');
 
-    const programmatic = {
-      kind: 'pages',
-      title: 'Missing',
-      classes: [],
-      pages: [
-        {
-          id: 'p_missing',
-          title: 'Missing',
-          status: 'unchanged',
-          viewport: 'desktop',
-          source: undefined as unknown as Diagram['pages'][number]['source'],
-        },
-      ],
-      edges: [],
-      groups: [],
-      notes: [],
-    } satisfies Diagram;
-    expect(validateDiagram(programmatic)[0].severity).toBe('error');
-  });
+        const programmatic = {
+            kind: 'pages',
+            title: 'Missing',
+            classes: [],
+            pages: [
+                {
+                    id: 'p_missing',
+                    title: 'Missing',
+                    status: 'unchanged',
+                    viewport: 'desktop',
+                    source: undefined as unknown as Diagram['pages'][number]['source'],
+                },
+            ],
+            edges: [],
+            groups: [],
+            notes: [],
+        } satisfies Diagram;
+        expect(validateDiagram(programmatic)[0].severity).toBe('error');
+    });
 
-  it('validates src, image, and transitive CSS/image references when baseDir is provided', () => {
-    const baseDir = createTempDir();
-    writeFixture(
-      baseDir,
-      'mockups/list.html',
-      `<!doctype html>
+    it('validates src, image, and transitive CSS/image references when baseDir is provided', () => {
+        const baseDir = createTempDir();
+        writeFixture(
+            baseDir,
+            'mockups/list.html',
+            `<!doctype html>
       <html>
         <head>
           <!-- <link rel="stylesheet" href="./commented-out.css"> -->
@@ -199,21 +199,21 @@ describe('validateDiagram', () => {
           <img src="data:image/png;base64,AAAA" alt="inline">
         </body>
       </html>`,
-    );
-    writeFixture(
-      baseDir,
-      'styles/app.css',
-      `/* @import "./ignored.css"; */
+        );
+        writeFixture(
+            baseDir,
+            'styles/app.css',
+            `/* @import "./ignored.css"; */
       @import "./tokens.css";
       .icon { background: url("../img/icon.png"); }`,
-    );
-    writeFixture(baseDir, 'styles/tokens.css', `:root { --fg: #111; }`);
-    writeFixture(baseDir, 'img/hero.png', 'png');
-    writeFixture(baseDir, 'img/logo.svg', '<svg></svg>');
-    writeFixture(baseDir, 'img/icon.png', 'png');
-    writeFixture(baseDir, 'screenshots/ok.png', 'png');
+        );
+        writeFixture(baseDir, 'styles/tokens.css', `:root { --fg: #111; }`);
+        writeFixture(baseDir, 'img/hero.png', 'png');
+        writeFixture(baseDir, 'img/logo.svg', '<svg></svg>');
+        writeFixture(baseDir, 'img/icon.png', 'png');
+        writeFixture(baseDir, 'screenshots/ok.png', 'png');
 
-    const validWithExternalWarnings = parseDiagram(`
+        const validWithExternalWarnings = parseDiagram(`
       Diagram pages "Assets"
       Page p_list "List" { src: "./mockups/list.html" }
       Page p_img "Img" { image: "./screenshots/ok.png" }
@@ -225,33 +225,37 @@ describe('validateDiagram', () => {
       }
     `);
 
-    const issues = validateDiagram(validWithExternalWarnings, { baseDir });
-    expect(issues.filter((i) => i.severity === 'error')).toEqual([]);
-    const warnings = issues.filter((i) => i.severity === 'warning');
-    expect(warnings).toHaveLength(3);
-    expect(warnings.some((w) => w.message.includes('https://cdn.example.com/reset.css'))).toBe(
-      true,
-    );
-    expect(warnings.some((w) => w.message.includes('http://cdn.example.com/bg.jpg'))).toBe(true);
-    expect(warnings.some((w) => w.message.includes('https://example.com/banner.png'))).toBe(true);
-  });
+        const issues = validateDiagram(validWithExternalWarnings, { baseDir });
+        expect(issues.filter((i) => i.severity === 'error')).toEqual([]);
+        const warnings = issues.filter((i) => i.severity === 'warning');
+        expect(warnings).toHaveLength(3);
+        expect(warnings.some((w) => w.message.includes('https://cdn.example.com/reset.css'))).toBe(
+            true,
+        );
+        expect(warnings.some((w) => w.message.includes('http://cdn.example.com/bg.jpg'))).toBe(
+            true,
+        );
+        expect(warnings.some((w) => w.message.includes('https://example.com/banner.png'))).toBe(
+            true,
+        );
+    });
 
-  it('reports errors for missing src, image, and transitive local CSS/image assets', () => {
-    const baseDir = createTempDir();
-    writeFixture(
-      baseDir,
-      'pages/broken.html',
-      `<link rel="stylesheet" href="./styles/main.css">
+    it('reports errors for missing src, image, and transitive local CSS/image assets', () => {
+        const baseDir = createTempDir();
+        writeFixture(
+            baseDir,
+            'pages/broken.html',
+            `<link rel="stylesheet" href="./styles/main.css">
        <img src="./missing-img.png">`,
-    );
-    writeFixture(
-      baseDir,
-      'pages/styles/main.css',
-      `@import "./missing-tokens.css";
+        );
+        writeFixture(
+            baseDir,
+            'pages/styles/main.css',
+            `@import "./missing-tokens.css";
        .bg { background: url("../fonts/missing.woff2"); }`,
-    );
+        );
 
-    const dg = parseDiagram(`
+        const dg = parseDiagram(`
       Diagram pages "BrokenAssets"
       Page p_missing_src "Missing Src" { src: "./pages/nope.html" }
       Page p_missing_img "Missing Img" { image: "./screenshots/nope.png" }
@@ -261,39 +265,39 @@ describe('validateDiagram', () => {
       }
     `);
 
-    const issues = validateDiagram(dg, { baseDir });
-    const errors = issues.filter((i) => i.severity === 'error');
-    expect(errors.length).toBeGreaterThanOrEqual(7);
-    expect(errors.some((e) => e.message.includes('nope.html'))).toBe(true);
-    expect(errors.some((e) => e.message.includes('nope.png'))).toBe(true);
-    expect(errors.some((e) => e.message.includes('missing-img.png'))).toBe(true);
-    expect(errors.some((e) => e.message.includes('missing-tokens.css'))).toBe(true);
-    expect(errors.some((e) => e.message.includes('missing.woff2'))).toBe(true);
-    expect(errors.some((e) => e.message.includes('no.css'))).toBe(true);
-    expect(errors.some((e) => e.message.includes('no.png'))).toBe(true);
-  });
+        const issues = validateDiagram(dg, { baseDir });
+        const errors = issues.filter((i) => i.severity === 'error');
+        expect(errors.length).toBeGreaterThanOrEqual(7);
+        expect(errors.some((e) => e.message.includes('nope.html'))).toBe(true);
+        expect(errors.some((e) => e.message.includes('nope.png'))).toBe(true);
+        expect(errors.some((e) => e.message.includes('missing-img.png'))).toBe(true);
+        expect(errors.some((e) => e.message.includes('missing-tokens.css'))).toBe(true);
+        expect(errors.some((e) => e.message.includes('missing.woff2'))).toBe(true);
+        expect(errors.some((e) => e.message.includes('no.css'))).toBe(true);
+        expect(errors.some((e) => e.message.includes('no.png'))).toBe(true);
+    });
 
-  it('handles cyclic CSS @import rules without infinite recursion', () => {
-    const baseDir = createTempDir();
-    writeFixture(baseDir, 'a.css', '@import "./b.css";');
-    writeFixture(baseDir, 'b.css', '@import "./a.css"; .x { color: red; }');
-    const dg = parseDiagram(`
+    it('handles cyclic CSS @import rules without infinite recursion', () => {
+        const baseDir = createTempDir();
+        writeFixture(baseDir, 'a.css', '@import "./b.css";');
+        writeFixture(baseDir, 'b.css', '@import "./a.css"; .x { color: red; }');
+        const dg = parseDiagram(`
       Diagram pages "Cycle"
       Page p1 "P1" {
         html: '<link rel="stylesheet" href="./a.css">'
       }
     `);
-    expect(validateDiagram(dg, { baseDir })).toEqual([]);
-  });
+        expect(validateDiagram(dg, { baseDir })).toEqual([]);
+    });
 
-  it('aligns data: image URIs, external src vs image URLs, root-relative /... resolution, and data-* attributes', () => {
-    const baseDir = createTempDir();
-    writeFixture(baseDir, 'shared.css', '.ok { background: url("/img/bg.png"); }');
-    writeFixture(baseDir, 'img/bg.png', 'png');
-    writeFixture(
-      baseDir,
-      'mockups/page.html',
-      `<!doctype html>
+    it('aligns data: image URIs, external src vs image URLs, root-relative /... resolution, and data-* attributes', () => {
+        const baseDir = createTempDir();
+        writeFixture(baseDir, 'shared.css', '.ok { background: url("/img/bg.png"); }');
+        writeFixture(baseDir, 'img/bg.png', 'png');
+        writeFixture(
+            baseDir,
+            'mockups/page.html',
+            `<!doctype html>
       <html>
         <head><link rel="stylesheet" href="/shared.css"></head>
         <body>
@@ -301,36 +305,38 @@ describe('validateDiagram', () => {
           <img data-src="./nope-src.png" src="/img/bg.png" alt="ok">
         </body>
       </html>`,
-    );
+        );
 
-    const alignedDg = parseDiagram(`
+        const alignedDg = parseDiagram(`
       Diagram pages "Aligned"
       Page p_local "Local" { src: "./mockups/page.html" }
       Page p_data_img "Data URI" { image: "data:image/png;base64,AAAA" }
       Page p_ext_img "External Image" { image: "https://cdn.example.com/shot.png" }
     `);
-    const alignedIssues = validateDiagram(alignedDg, { baseDir });
-    expect(alignedIssues.filter((i) => i.severity === 'error')).toEqual([]);
-    const alignedWarnings = alignedIssues.filter((i) => i.severity === 'warning');
-    expect(alignedWarnings).toHaveLength(1);
-    expect(alignedWarnings[0].message).toContain('https://cdn.example.com/shot.png');
+        const alignedIssues = validateDiagram(alignedDg, { baseDir });
+        expect(alignedIssues.filter((i) => i.severity === 'error')).toEqual([]);
+        const alignedWarnings = alignedIssues.filter((i) => i.severity === 'warning');
+        expect(alignedWarnings).toHaveLength(1);
+        expect(alignedWarnings[0].message).toContain('https://cdn.example.com/shot.png');
 
-    const badDg = parseDiagram(`
+        const badDg = parseDiagram(`
       Diagram pages "ExternalSrcAndEscape"
       Page p_ext_src "External Src" { src: "https://example.com/live.html" }
       Page p_escape "Escaping Ref" {
         html: '<link rel="stylesheet" href="/../../outside.css">'
       }
     `);
-    const badIssues = validateDiagram(badDg, { baseDir });
-    const badErrors = badIssues.filter((i) => i.severity === 'error');
-    expect(badErrors).toHaveLength(2);
-    expect(badErrors.some((e) => e.message.includes('https://example.com/live.html'))).toBe(true);
-    expect(badErrors.some((e) => e.message.includes('/../../outside.css'))).toBe(true);
-  });
+        const badIssues = validateDiagram(badDg, { baseDir });
+        const badErrors = badIssues.filter((i) => i.severity === 'error');
+        expect(badErrors).toHaveLength(2);
+        expect(badErrors.some((e) => e.message.includes('https://example.com/live.html'))).toBe(
+            true,
+        );
+        expect(badErrors.some((e) => e.message.includes('/../../outside.css'))).toBe(true);
+    });
 
-  it('validates duplicate layer IDs and unknown node layer references', () => {
-    const badLayers = parseDiagram(`
+    it('validates duplicate layer IDs and unknown node layer references', () => {
+        const badLayers = parseDiagram(`
       Diagram classes "Layers"
       Layers {
         presenter "Presentery"
@@ -339,31 +345,31 @@ describe('validateDiagram', () => {
       Class OrderPresenter [layer: presenter]
       Class OrderFacade [layer: missing_layer]
     `);
-    const issues = validateDiagram(badLayers);
-    expect(issues.some((i) => i.code === 'duplicate-layer-id')).toBe(true);
-    expect(
-      issues.some((i) => i.code === 'unknown-layer' && i.message.includes('missing_layer')),
-    ).toBe(true);
-  });
+        const issues = validateDiagram(badLayers);
+        expect(issues.some((i) => i.code === 'duplicate-layer-id')).toBe(true);
+        expect(
+            issues.some((i) => i.code === 'unknown-layer' && i.message.includes('missing_layer')),
+        ).toBe(true);
+    });
 
-  it('validates pure AST rules via validateDiagramAst including wrong-diagram-node and inline external URLs', () => {
-    const wrongNode = parseDiagram(`
+    it('validates pure AST rules via validateDiagramAst including wrong-diagram-node and inline external URLs', () => {
+        const wrongNode = parseDiagram(`
       Diagram classes "Mixed"
       Page p1 "P1" { html: "<p>Hi</p>" }
     `);
-    const wrongIssues = validateDiagramAst(wrongNode);
-    expect(wrongIssues).toHaveLength(1);
-    expect(wrongIssues[0].code).toBe('wrong-diagram-node');
+        const wrongIssues = validateDiagramAst(wrongNode);
+        expect(wrongIssues).toHaveLength(1);
+        expect(wrongIssues[0].code).toBe('wrong-diagram-node');
 
-    const inlineExternal = parseDiagram(`
+        const inlineExternal = parseDiagram(`
       Diagram pages "Inline"
       Page p1 "P1" {
         html: '<img src="https://cdn.example.com/a.png"><img src="./local.png">'
       }
     `);
-    const astIssues = validateDiagramAst(inlineExternal);
-    expect(astIssues).toHaveLength(1);
-    expect(astIssues[0].severity).toBe('warning');
-    expect(astIssues[0].code).toBe('external-url');
-  });
+        const astIssues = validateDiagramAst(inlineExternal);
+        expect(astIssues).toHaveLength(1);
+        expect(astIssues[0].severity).toBe('warning');
+        expect(astIssues[0].code).toBe('external-url');
+    });
 });

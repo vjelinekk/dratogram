@@ -7,23 +7,23 @@ export type { GraphToDiagramOptions } from './graphToDiagram.js';
 export { STANDARD_LAYERS, detectClassLayer } from './layers.js';
 export { phpAnalyzer } from './php/index.js';
 export {
-  allocateUniqueId,
-  buildQualifiedId,
-  needsReturnTypeParens,
-  sanitizeDslText,
-  sanitizeIdentSegment,
-  sanitizeQualifiedId,
-  truncateParams,
+    allocateUniqueId,
+    buildQualifiedId,
+    needsReturnTypeParens,
+    sanitizeDslText,
+    sanitizeIdentSegment,
+    sanitizeQualifiedId,
+    truncateParams,
 } from './sanitize.js';
 export type {
-  AnalyzeOptions,
-  AnalyzedClass,
-  AnalyzedEdge,
-  AnalyzedGraph,
-  AnalyzedMethod,
-  AnalyzedProperty,
-  AnalyzerLang,
-  CodeAnalyzer,
-  SourceFile,
+    AnalyzeOptions,
+    AnalyzedClass,
+    AnalyzedEdge,
+    AnalyzedGraph,
+    AnalyzedMethod,
+    AnalyzedProperty,
+    AnalyzerLang,
+    CodeAnalyzer,
+    SourceFile,
 } from './types.js';
 export { typeScriptAnalyzer } from './typescript/index.js';

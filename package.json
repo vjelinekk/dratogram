@@ -1,46 +1,46 @@
 {
-  "name": "dratogram",
-  "version": "0.1.0",
-  "description": "Standalone TypeScript CLI and static single-file HTML diagram generator",
-  "type": "module",
-  "engines": {
-    "node": ">=22.0.0"
-  },
-  "bin": {
-    "dratogram": "./dist/cli/index.js"
-  },
-  "scripts": {
-    "build:viewer": "vite build --config viewer/vite.config.ts",
-    "build:cli": "tsc -p tsconfig.json && node -e \"import('node:fs').then(f=>f.chmodSync('dist/cli/index.js',0o755))\"",
-    "build": "npm run build:viewer && npm run build:cli",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "elkjs": "^0.12.2",
-    "tree-sitter-wasms": "^0.1.13",
-    "typescript": "^5.9.3",
-    "web-tree-sitter": "^0.22.6"
-  },
-  "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
-    "eslint": "^10.16.0",
-    "eslint-config-prettier": "^10.2.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "prettier": "^3.10.2",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "typescript-eslint": "^8.75.0",
-    "vite": "^8.4.2",
-    "vite-plugin-singlefile": "^2.3.4",
-    "vitest": "^5.1.2"
-  }
+    "name": "dratogram",
+    "version": "0.1.0",
+    "description": "Standalone TypeScript CLI and static single-file HTML diagram generator",
+    "type": "module",
+    "engines": {
+        "node": ">=22.0.0"
+    },
+    "bin": {
+        "dratogram": "./dist/cli/index.js"
+    },
+    "scripts": {
+        "build:viewer": "vite build --config viewer/vite.config.ts",
+        "build:cli": "tsc -p tsconfig.json && node -e \"import('node:fs').then(f=>f.chmodSync('dist/cli/index.js',0o755))\"",
+        "build": "npm run build:viewer && npm run build:cli",
+        "lint": "eslint .",
+        "lint:fix": "eslint . --fix",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit"
+    },
+    "dependencies": {
+        "elkjs": "^0.12.2",
+        "tree-sitter-wasms": "^0.1.13",
+        "typescript": "^5.9.3",
+        "web-tree-sitter": "^0.22.6"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "@types/node": "^26.6.11",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "@vitejs/plugin-react": "^6.3.1",
+        "eslint": "^10.16.0",
+        "eslint-config-prettier": "^10.2.0",
+        "eslint-plugin-react-hooks": "^7.1.1",
+        "prettier": "^3.10.2",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "typescript-eslint": "^8.75.0",
+        "vite": "^8.4.2",
+        "vite-plugin-singlefile": "^2.3.4",
+        "vitest": "^5.1.2"
+    }
 }
