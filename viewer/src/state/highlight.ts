@@ -89,9 +89,7 @@ function resolveActiveTarget(input: ComputeCanvasHighlightInput): ActiveHighligh
 }
 
 /** Compute active target and highlighted nodes, edges, and groups from hover/selection state. */
-export function computeCanvasHighlight(
-  input: ComputeCanvasHighlightInput,
-): CanvasHighlightResult {
+export function computeCanvasHighlight(input: ComputeCanvasHighlightInput): CanvasHighlightResult {
   const activeTarget = resolveActiveTarget(input);
   const highlightedNodeIds = new Set<string>();
   const highlightedEdgeKeys = new Set<string>();

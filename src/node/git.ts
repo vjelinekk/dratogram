@@ -99,7 +99,7 @@ export async function runGit(cwd: string, args: string[]): Promise<string> {
   } catch (err) {
     const execErr = err as Error & { stderr?: string };
     const detail = execErr.stderr?.trim() || execErr.message;
-    throw new Error(`git ${args.join(' ')} failed: ${detail}`);
+    throw new Error(`git ${args.join(' ')} failed: ${detail}`, { cause: err });
   }
 }
 
@@ -251,9 +251,7 @@ export async function readGitBlobsBatch(gitRoot: string, oids: string[]): Promis
  * Load regular blob files (`100644`/`100755`, ignoring symlinks and submodules) from
  * `ref` under `repoRelPrefix`, optionally filtered by `includeRelPath`.
  */
-export async function loadGitTreeFiles(
-  options: LoadGitTreeFilesOptions,
-): Promise<GitTreeFile[]> {
+export async function loadGitTreeFiles(options: LoadGitTreeFilesOptions): Promise<GitTreeFile[]> {
   const { gitRoot, realRepoDir, repoRelPrefix, ref, includeRelPath } = options;
   const lsOut = await runGit(gitRoot, ['ls-tree', '-r', '-z', ref]);
   const rawEntries = parseNulSeparatedStrings(lsOut);

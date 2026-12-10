@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useRef } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
 
 /** Invoke callback when a pointerdown event lands outside the target element. */
 export function useClickOutside<T extends HTMLElement>(
@@ -7,7 +7,9 @@ export function useClickOutside<T extends HTMLElement>(
   onOutside: (event: PointerEvent) => void,
 ): void {
   const handlerRef = useRef(onOutside);
-  handlerRef.current = onOutside;
+  useLayoutEffect(() => {
+    handlerRef.current = onOutside;
+  });
 
   useEffect(() => {
     if (!enabled) return undefined;

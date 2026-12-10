@@ -63,10 +63,7 @@ export function getExtensionsForLangs(langs: AnalyzerLang[]): Set<string> {
 }
 
 /** Return true if `relPath` has an allowed extension and is not a `.d.ts` declaration file. */
-export function isSupportedSourceRelPath(
-  relPath: string,
-  allowedExtensions: Set<string>,
-): boolean {
+export function isSupportedSourceRelPath(relPath: string, allowedExtensions: Set<string>): boolean {
   const lower = relPath.toLowerCase();
   if (lower.endsWith('.d.ts')) return false;
   const ext = path.posix.extname(lower);
@@ -123,9 +120,7 @@ export function isRelPathWithinScope(
   if (isIgnoredRelPath(repoRelPath)) return false;
   if (!isSupportedSourceRelPath(repoRelPath, allowedExtensions)) return false;
   if (scopePaths.length === 0) return true;
-  return scopePaths.some(
-    (scope) => repoRelPath === scope || repoRelPath.startsWith(`${scope}/`),
-  );
+  return scopePaths.some((scope) => repoRelPath === scope || repoRelPath.startsWith(`${scope}/`));
 }
 
 /**

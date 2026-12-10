@@ -113,12 +113,7 @@ function cleanupTaggedPoints(raw: TaggedPoint[]): Point[] {
   return simplified.map((item) => item.pt);
 }
 
-function routeWithBendPoints(
-  from: Point,
-  to: Point,
-  bendPoints: Point[],
-  key: string,
-): RoutedEdge {
+function routeWithBendPoints(from: Point, to: Point, bendPoints: Point[], key: string): RoutedEdge {
   const waypoints: Point[] = [from, ...bendPoints, to];
   const raw: TaggedPoint[] = [{ pt: from, pinned: true }];
 
@@ -323,8 +318,7 @@ export function routeOrthogonalEdge(
   }
 
   const safeCount = Math.max(1, parallelCount);
-  const offset =
-    safeCount > 1 ? (parallelIndex - (safeCount - 1) / 2) * PARALLEL_STEP : 0;
+  const offset = safeCount > 1 ? (parallelIndex - (safeCount - 1) / 2) * PARALLEL_STEP : 0;
 
   const dx = to.x - from.x;
   const dy = to.y - from.y;
@@ -567,8 +561,7 @@ export function routeEdgeBetweenRects(params: {
 
   const ports = resolveEdgePorts(fromRect, toRect, fromMemberY, toMemberY);
   const safeCount = Math.max(1, parallelCount);
-  const offset =
-    safeCount > 1 ? (parallelIndex - (safeCount - 1) / 2) * PARALLEL_STEP : 0;
+  const offset = safeCount > 1 ? (parallelIndex - (safeCount - 1) / 2) * PARALLEL_STEP : 0;
 
   if (bendPoints.length > 0) {
     return routeWithHorizontalPortStubs(

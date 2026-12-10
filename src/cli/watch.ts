@@ -39,7 +39,8 @@ function syncDirectoryWatchers(params: {
   onTargetChanged: () => void;
   stderr: NodeJS.WritableStream;
 }): void {
-  const { nextTargetsByDir, watchers, isClosed, getTargetsForDir, onTargetChanged, stderr } = params;
+  const { nextTargetsByDir, watchers, isClosed, getTargetsForDir, onTargetChanged, stderr } =
+    params;
 
   for (const [dir, watcher] of watchers) {
     if (!nextTargetsByDir.has(dir)) {

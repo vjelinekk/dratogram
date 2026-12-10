@@ -155,22 +155,14 @@ describe('viewsState reducers', () => {
     expect(() => renameView(layout, 'review', '  ')).toThrow();
     expect(() => duplicateView(layout, 'missing')).toThrow();
 
-    const batchHidden = setNodesVisibility(
-      layout,
-      ['OrderFacade', 'OrderRepository'],
-      false,
-    );
+    const batchHidden = setNodesVisibility(layout, ['OrderFacade', 'OrderRepository'], false);
     expect(batchHidden.views.default.hiddenNodes).toEqual([
       'AuditLog',
       'OrderFacade',
       'OrderRepository',
     ]);
 
-    const batchShown = setNodesVisibility(
-      batchHidden,
-      ['OrderFacade', 'OrderRepository'],
-      true,
-    );
+    const batchShown = setNodesVisibility(batchHidden, ['OrderFacade', 'OrderRepository'], true);
     expect(batchShown.views.default.hiddenNodes).toEqual(['AuditLog']);
   });
 });

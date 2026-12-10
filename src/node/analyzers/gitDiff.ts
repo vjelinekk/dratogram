@@ -1,12 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Diagram } from '../../core/model/types.js';
-import {
-  findGitTopLevel,
-  listGitChangedFiles,
-  loadGitTreeFiles,
-  resolveDiffSpec,
-} from '../git.js';
+import { findGitTopLevel, listGitChangedFiles, loadGitTreeFiles, resolveDiffSpec } from '../git.js';
 import {
   collectSourceFilesFromDisk,
   getExtensionsForLangs,
@@ -100,9 +95,7 @@ async function resolveRepoContext(repoDir: string): Promise<{
  * language analyzers and produce a diff-highlighted `Diagram` with `contextDepth`
  * neighboring callers/callees.
  */
-export async function generateDiffDiagram(
-  options: GenerateDiffDiagramOptions,
-): Promise<Diagram> {
+export async function generateDiffDiagram(options: GenerateDiffDiagramOptions): Promise<Diagram> {
   const { resolvedRepoInput, realRepoDir, gitRoot, repoRelPrefix } = await resolveRepoContext(
     options.repoDir,
   );

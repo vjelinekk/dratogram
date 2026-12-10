@@ -151,24 +151,12 @@ describe('routeOrthogonalEdge', () => {
   });
 
   it('routes near-aligned endpoints (|dy| = 1 and |dx| = 1) strictly orthogonally via Z-bends', () => {
-    const nearHoriz = routeOrthogonalEdge(
-      { x: 200, y: 100 },
-      { x: 500, y: 101 },
-      [],
-      0,
-      1,
-    );
+    const nearHoriz = routeOrthogonalEdge({ x: 200, y: 100 }, { x: 500, y: 101 }, [], 0, 1);
     expect(nearHoriz.points[0]).toEqual({ x: 200, y: 100 });
     expect(nearHoriz.points[nearHoriz.points.length - 1]).toEqual({ x: 500, y: 101 });
     assertStrictlyOrthogonal(nearHoriz.points);
 
-    const nearVert = routeOrthogonalEdge(
-      { x: 200, y: 100 },
-      { x: 201, y: 360 },
-      [],
-      0,
-      1,
-    );
+    const nearVert = routeOrthogonalEdge({ x: 200, y: 100 }, { x: 201, y: 360 }, [], 0, 1);
     expect(nearVert.points[0]).toEqual({ x: 200, y: 100 });
     expect(nearVert.points[nearVert.points.length - 1]).toEqual({ x: 201, y: 360 });
     assertStrictlyOrthogonal(nearVert.points);
@@ -229,7 +217,9 @@ describe('routeOrthogonalEdge', () => {
     assertStrictlyOrthogonal(bent.points);
     expect(bent.points[1].y).toBe(bent.points[0].y);
     expect(bent.points[bent.points.length - 2].y).toBe(bent.points[bent.points.length - 1].y);
-    expect(bent.points[bent.points.length - 2].x).toBeLessThan(bent.points[bent.points.length - 1].x);
+    expect(bent.points[bent.points.length - 2].x).toBeLessThan(
+      bent.points[bent.points.length - 1].x,
+    );
   });
 });
 

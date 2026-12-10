@@ -26,9 +26,7 @@ function makeDiagram(pages: PageNode[]): Diagram {
 }
 
 afterEach(async () => {
-  await Promise.all(
-    tempDirs.splice(0).map((dir) => fs.rm(dir, { recursive: true, force: true })),
-  );
+  await Promise.all(tempDirs.splice(0).map((dir) => fs.rm(dir, { recursive: true, force: true })));
 });
 
 describe('bundlePageAssets', () => {
@@ -95,13 +93,7 @@ describe('bundlePageAssets', () => {
       `<img src="data:image/svg+xml;base64,${Buffer.from(svgContent, 'utf8').toString('base64')}" alt="Logo">`,
     );
 
-    const expectedWatched = [
-      orderHtmlPath,
-      sharedCssPath,
-      tokensPath,
-      bgPath,
-      logoPath,
-    ];
+    const expectedWatched = [orderHtmlPath, sharedCssPath, tokensPath, bgPath, logoPath];
     for (const file of expectedWatched) {
       expect(result.watchedFiles).toContain(file);
     }

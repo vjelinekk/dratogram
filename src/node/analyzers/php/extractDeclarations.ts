@@ -25,8 +25,7 @@ export function stripNamespaceSlashes(raw: string): string {
 /** Extract the bare variable identifier (without leading `$`) from a PHP variable node. */
 export function extractVarName(varNode: Parser.SyntaxNode): string {
   const nameChild =
-    varNode.childForFieldName('name') ??
-    varNode.namedChildren.find((c) => c.type === 'name');
+    varNode.childForFieldName('name') ?? varNode.namedChildren.find((c) => c.type === 'name');
   if (nameChild) return nameChild.text;
   return varNode.text.replace(/^\$+/, '');
 }
@@ -90,10 +89,7 @@ function hasFunctionOrConstKeyword(node: Parser.SyntaxNode): boolean {
 
 function findUseTargetNode(node: Parser.SyntaxNode): Parser.SyntaxNode | undefined {
   return node.namedChildren.find(
-    (c) =>
-      c.type === 'qualified_name' ||
-      c.type === 'namespace_name' ||
-      c.type === 'name',
+    (c) => c.type === 'qualified_name' || c.type === 'namespace_name' || c.type === 'name',
   );
 }
 
@@ -117,10 +113,7 @@ function registerUseClause(
   useAliases.set(aliasName.toLowerCase(), fqn);
 }
 
-function extractUseDeclaration(
-  useDecl: Parser.SyntaxNode,
-  useAliases: Map<string, string>,
-): void {
+function extractUseDeclaration(useDecl: Parser.SyntaxNode, useAliases: Map<string, string>): void {
   if (hasFunctionOrConstKeyword(useDecl)) return;
 
   const groupNode = useDecl.namedChildren.find((c) => c.type === 'namespace_use_group');
@@ -335,9 +328,10 @@ function extractClassLikeEntry(
   const kind = decl.type.replace(/_declaration$/, '');
   const fqn = namespace.length > 0 ? `${namespace}\\${title}` : title;
   const dirPart = path.posix.dirname(relPath);
-  const idBase = namespace.length > 0
-    ? buildQualifiedId(namespace, title)
-    : buildQualifiedId(dirPart === '.' ? '' : dirPart, title);
+  const idBase =
+    namespace.length > 0
+      ? buildQualifiedId(namespace, title)
+      : buildQualifiedId(dirPart === '.' ? '' : dirPart, title);
   const classId = allocateUniqueId(idBase, usedClassIds);
 
   const extendsRaw: string[] = [];

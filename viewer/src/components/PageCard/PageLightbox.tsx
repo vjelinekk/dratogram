@@ -2,10 +2,7 @@ import React, { useCallback } from 'react';
 import { resolveHeaderColor } from '../../../../src/core/model/status.js';
 import type { BundledPageAsset, PageNode } from '../../../../src/core/model/types.js';
 import { useGlobalShortcuts } from '../../hooks/useGlobalShortcuts.js';
-import {
-  PAGE_VIEWPORT_DIMENSIONS,
-  resolvePagePreviewContent,
-} from './PageCard.js';
+import { PAGE_VIEWPORT_DIMENSIONS, resolvePagePreviewContent } from './PageCard.js';
 
 export interface PageLightboxProps {
   page: PageNode | null;

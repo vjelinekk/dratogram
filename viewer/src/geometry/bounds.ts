@@ -181,10 +181,7 @@ export function computeGroupBoundsAndMembership(params: {
   const collapsedMap = new Map<string, string>();
   const rects: Record<string, Rect> = {};
   const membersById = new Map<string, Set<string>>();
-  const existingNodeIds = new Set<string>([
-    ...classes.map((c) => c.id),
-    ...pages.map((p) => p.id),
-  ]);
+  const existingNodeIds = new Set<string>([...classes.map((c) => c.id), ...pages.map((p) => p.id)]);
   const applyLayerPad = showLayers && (layers?.length ?? 0) > 0;
   const list: RenderedGroupInfo[] = [];
 

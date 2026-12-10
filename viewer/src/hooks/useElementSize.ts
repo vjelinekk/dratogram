@@ -14,7 +14,9 @@ export function useElementSize<T extends HTMLElement>(
 ): void {
   const { enabled = true, deps = [] } = options;
   const onSizeRef = useRef(onSize);
-  onSizeRef.current = onSize;
+  useLayoutEffect(() => {
+    onSizeRef.current = onSize;
+  });
 
   useLayoutEffect(() => {
     if (!enabled) return undefined;
@@ -22,10 +24,7 @@ export function useElementSize<T extends HTMLElement>(
     if (!el || !onSizeRef.current) return undefined;
 
     const report = (): void => {
-      onSizeRef.current?.(
-        { width: el.offsetWidth, height: el.offsetHeight },
-        el,
-      );
+      onSizeRef.current?.({ width: el.offsetWidth, height: el.offsetHeight }, el);
     };
 
     report();

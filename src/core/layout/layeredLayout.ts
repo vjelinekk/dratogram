@@ -282,7 +282,12 @@ export function computeLayeredSubgraph(
   });
 
   orderCellsByBarycenter(cells, colBucketOrder, colIndexByNode, neighborsById, allNodes);
-  const colStartX = computeColumnOffsets(colBucketOrder, colNodes, dimsById, computeLayerSpacing(edges));
+  const colStartX = computeColumnOffsets(
+    colBucketOrder,
+    colNodes,
+    dimsById,
+    computeLayerSpacing(edges),
+  );
 
   return placeLayeredGrid(cells, colBucketOrder, colStartX, dimsById, hasGroupRows);
 }

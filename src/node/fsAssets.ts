@@ -64,16 +64,10 @@ function resolveLocalPath(
   return { absPath: path.resolve(currentDir, clean), escapesBase: false };
 }
 
-function resolveLocalAssetPathOrThrow(
-  rawRef: string,
-  currentDir: string,
-  baseDir: string,
-): string {
+function resolveLocalAssetPathOrThrow(rawRef: string, currentDir: string, baseDir: string): string {
   const { absPath, escapesBase } = resolveLocalPath(rawRef, currentDir, baseDir);
   if (escapesBase) {
-    throw new Error(
-      `Local asset path '${rawRef.trim()}' escapes base directory '${baseDir}'.`,
-    );
+    throw new Error(`Local asset path '${rawRef.trim()}' escapes base directory '${baseDir}'.`);
   }
   return absPath;
 }
@@ -130,7 +124,7 @@ function checkAssetRefOnDisk(
   }
 
   if (isCss) {
-    let canonical = absPath;
+    let canonical: string;
     try {
       canonical = fs.realpathSync(absPath);
     } catch {
@@ -140,7 +134,15 @@ function checkAssetRefOnDisk(
     visitedCss.add(canonical);
 
     const cssContent = fs.readFileSync(absPath, 'utf8');
-    validateCssRefsOnDisk(cssContent, pageId, path.dirname(absPath), rootBaseDir, visitedCss, issues, true);
+    validateCssRefsOnDisk(
+      cssContent,
+      pageId,
+      path.dirname(absPath),
+      rootBaseDir,
+      visitedCss,
+      issues,
+      true,
+    );
   }
 }
 
@@ -155,10 +157,28 @@ function validateCssRefsOnDisk(
 ): void {
   const { imports, urls } = scanCssRefs(cssText);
   for (const imp of imports) {
-    checkAssetRefOnDisk(imp, pageId, currentDir, rootBaseDir, true, visitedCss, issues, reportExternal);
+    checkAssetRefOnDisk(
+      imp,
+      pageId,
+      currentDir,
+      rootBaseDir,
+      true,
+      visitedCss,
+      issues,
+      reportExternal,
+    );
   }
   for (const url of urls) {
-    checkAssetRefOnDisk(url, pageId, currentDir, rootBaseDir, false, visitedCss, issues, reportExternal);
+    checkAssetRefOnDisk(
+      url,
+      pageId,
+      currentDir,
+      rootBaseDir,
+      false,
+      visitedCss,
+      issues,
+      reportExternal,
+    );
   }
 }
 
@@ -185,10 +205,27 @@ function validateHtmlRefsOnDisk(
     );
   }
   for (const imgSrc of scanned.images) {
-    checkAssetRefOnDisk(imgSrc, pageId, currentDir, rootBaseDir, false, visitedCss, issues, reportExternal);
+    checkAssetRefOnDisk(
+      imgSrc,
+      pageId,
+      currentDir,
+      rootBaseDir,
+      false,
+      visitedCss,
+      issues,
+      reportExternal,
+    );
   }
   for (const cssBody of [...scanned.styleBlocks, ...scanned.inlineStyles]) {
-    validateCssRefsOnDisk(cssBody, pageId, currentDir, rootBaseDir, visitedCss, issues, reportExternal);
+    validateCssRefsOnDisk(
+      cssBody,
+      pageId,
+      currentDir,
+      rootBaseDir,
+      visitedCss,
+      issues,
+      reportExternal,
+    );
   }
 }
 
@@ -274,11 +311,11 @@ async function readBufferOrThrow(filePath: string, kind: string): Promise<Buffer
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;
     if (code === 'ENOENT') {
-      throw new Error(`Missing local ${kind} asset: ${filePath}`);
+      throw new Error(`Missing local ${kind} asset: ${filePath}`, { cause: err });
     }
-    throw new Error(
-      `Failed to read local ${kind} asset ${filePath}: ${(err as Error).message}`,
-    );
+    throw new Error(`Failed to read local ${kind} asset ${filePath}: ${(err as Error).message}`, {
+      cause: err,
+    });
   }
 }
 
@@ -401,12 +438,7 @@ async function bundleSinglePage(
     const htmlPath = resolveLocalAssetPathOrThrow(trimmedPath, resolvedBaseDir, resolvedBaseDir);
     const rawHtml = (await readBufferOrThrow(htmlPath, 'page HTML')).toString('utf8');
     watchedSet.add(htmlPath);
-    const bundled = await bundleHtml(
-      rawHtml,
-      path.dirname(htmlPath),
-      resolvedBaseDir,
-      watchedSet,
-    );
+    const bundled = await bundleHtml(rawHtml, path.dirname(htmlPath), resolvedBaseDir, watchedSet);
     return { kind: 'html', content: bundled };
   }
 

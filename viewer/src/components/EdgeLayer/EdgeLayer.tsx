@@ -1,10 +1,5 @@
 import React, { useMemo } from 'react';
-import type {
-  DetailLevel,
-  Edge,
-  EdgeMode,
-  Point,
-} from '../../../../src/core/model/types.js';
+import type { DetailLevel, Edge, EdgeMode, Point } from '../../../../src/core/model/types.js';
 import type { Rect } from '../../geometry/edgeRouter.js';
 import type { ActiveHighlightTarget } from '../../state/highlight.js';
 import { EdgeItem } from './EdgeItem.js';

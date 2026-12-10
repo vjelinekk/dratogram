@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Diagram, Point, ViewLayout } from '../../../../../src/core/model/types.js';
 import {
   MAX_ZOOM,
@@ -198,8 +198,7 @@ function useFocusNodeCallback(
       const cx = targetRect.x + targetRect.width / 2;
       const cy = targetRect.y + targetRect.height / 2;
       const isDiagramNode =
-        diagram.classes.some((c) => c.id === nodeId) ||
-        diagram.pages.some((p) => p.id === nodeId);
+        diagram.classes.some((c) => c.id === nodeId) || diagram.pages.some((p) => p.id === nodeId);
 
       onChangeViewportRef.current({
         x: Math.round(rect.width / 2 - cx * nextZoom),
@@ -230,9 +229,11 @@ export function useCanvasViewport(params: UseCanvasViewportParams) {
   const { viewportRef, diagram, viewViewport, topOffsetPx } = params;
 
   const latestViewportRef = useRef(viewViewport);
-  latestViewportRef.current = viewViewport;
   const onChangeViewportRef = useRef(params.onChangeViewport);
-  onChangeViewportRef.current = params.onChangeViewport;
+  useLayoutEffect(() => {
+    latestViewportRef.current = viewViewport;
+    onChangeViewportRef.current = params.onChangeViewport;
+  });
 
   const { spacePressed, spacePressedRef } = useSpacePanKey();
   useWheelZoom(viewportRef, latestViewportRef, onChangeViewportRef);
@@ -300,7 +301,13 @@ export function useCanvasViewport(params: UseCanvasViewportParams) {
   ]);
 
   const focusNode = useFocusNodeCallback(params, latestViewportRef, onChangeViewportRef);
-  useViewportNonceSync(params.focusNodeId, params.focusNonce, params.fitNonce, focusNode, fitToScreen);
+  useViewportNonceSync(
+    params.focusNodeId,
+    params.focusNonce,
+    params.fitNonce,
+    focusNode,
+    fitToScreen,
+  );
 
   return {
     spacePressed,

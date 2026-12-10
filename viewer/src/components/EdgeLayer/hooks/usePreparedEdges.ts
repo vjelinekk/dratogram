@@ -7,11 +7,7 @@ import type {
   Point,
   StatusKind,
 } from '../../../../../src/core/model/types.js';
-import {
-  type Rect,
-  type RoutedEdge,
-  routeEdgeBetweenRects,
-} from '../../../geometry/edgeRouter.js';
+import { type Rect, type RoutedEdge, routeEdgeBetweenRects } from '../../../geometry/edgeRouter.js';
 import { type ActiveHighlightTarget, edgeMatchesTarget } from '../../../state/highlight.js';
 
 export interface PreparedEdge {
@@ -177,21 +173,51 @@ function collectVisibleCandidates(
 
 /** Group visible edges into parallel lanes and memoize orthogonal edge routing. */
 export function usePreparedEdges(params: UsePreparedEdgesParams): PreparedEdge[] {
-  const edgeKeysMap = useMemo(() => assignEdgeKeys(params.edges), [params.edges]);
+  const {
+    edges,
+    edgeMode,
+    detailLevel,
+    darkMode,
+    nodeRects,
+    methodOffsets,
+    collapsedGroupByNode,
+    groupRects,
+    groupMembersById,
+    hiddenNodes,
+    edgeBendPoints,
+    activeTarget,
+    selectedEdgeKey,
+    hoveredEdgeKey,
+  } = params;
+  const edgeKeysMap = useMemo(() => assignEdgeKeys(edges), [edges]);
 
   return useMemo<PreparedEdge[]>(() => {
-    if (params.edgeMode === 'none') {
+    if (edgeMode === 'none') {
       return [];
     }
-    const { candidates, laneGroups } = collectVisibleCandidates(params, edgeKeysMap);
-    const hasFocus = Boolean(
-      params.activeTarget || params.selectedEdgeKey || params.hoveredEdgeKey,
-    );
+    const resolvedParams: UsePreparedEdgesParams = {
+      edges,
+      edgeMode,
+      detailLevel,
+      darkMode,
+      nodeRects,
+      methodOffsets,
+      collapsedGroupByNode,
+      groupRects,
+      groupMembersById,
+      hiddenNodes,
+      edgeBendPoints,
+      activeTarget,
+      selectedEdgeKey,
+      hoveredEdgeKey,
+    };
+    const { candidates, laneGroups } = collectVisibleCandidates(resolvedParams, edgeKeysMap);
+    const hasFocus = Boolean(activeTarget || selectedEdgeKey || hoveredEdgeKey);
 
     return candidates.map((candidate) => {
       const lane = laneGroups.get(candidate.laneKey) ?? [candidate];
       const parallelIndex = lane.indexOf(candidate);
-      const bendPoints = params.edgeBendPoints[candidate.key]?.bendPoints ?? [];
+      const bendPoints = edgeBendPoints[candidate.key]?.bendPoints ?? [];
 
       const routed = routeEdgeBetweenRects({
         key: candidate.key,
@@ -211,24 +237,24 @@ export function usePreparedEdges(params: UsePreparedEdgesParams): PreparedEdge[]
         bendPoints,
         highlighted: candidate.highlighted,
         dimmed: hasFocus && !candidate.highlighted,
-        color: resolveEdgeColor(candidate.edge, candidate.highlighted, params.darkMode),
+        color: resolveEdgeColor(candidate.edge, candidate.highlighted, darkMode),
       };
     });
   }, [
-    params.edges,
-    params.edgeMode,
-    params.detailLevel,
-    params.darkMode,
-    params.nodeRects,
-    params.methodOffsets,
-    params.collapsedGroupByNode,
-    params.groupRects,
-    params.groupMembersById,
-    params.hiddenNodes,
-    params.edgeBendPoints,
-    params.activeTarget,
-    params.selectedEdgeKey,
-    params.hoveredEdgeKey,
+    edges,
+    edgeMode,
+    detailLevel,
+    darkMode,
+    nodeRects,
+    methodOffsets,
+    collapsedGroupByNode,
+    groupRects,
+    groupMembersById,
+    hiddenNodes,
+    edgeBendPoints,
+    activeTarget,
+    selectedEdgeKey,
+    hoveredEdgeKey,
     edgeKeysMap,
   ]);
 }

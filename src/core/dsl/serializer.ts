@@ -11,10 +11,8 @@ import type {
   PageNode,
 } from '../model/types.js';
 
-const IDENT_EXACT_RE =
-  /^(?:[\p{L}_$](?:[\p{L}\p{N}_$]|-(?=[\p{L}\p{N}_$])|\.(?=[\p{L}_$]))*)$/u;
-const HEX_COLOR_EXACT_RE =
-  /^#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})$/;
+const IDENT_EXACT_RE = /^(?:[\p{L}_$](?:[\p{L}\p{N}_$]|-(?=[\p{L}\p{N}_$])|\.(?=[\p{L}_$]))*)$/u;
+const HEX_COLOR_EXACT_RE = /^#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})$/;
 
 const CLASS_KEYWORD_BY_KIND = new Map<string, string>([
   ['interface', 'Interface'],
@@ -64,7 +62,13 @@ function formatString(
     return `'''\n${body}\n${closingIndent}'''`;
   }
 
-  if (preferTriple && !value.includes('\n') && !value.includes('\r') && !value.includes("'''") && !value.endsWith('\\')) {
+  if (
+    preferTriple &&
+    !value.includes('\n') &&
+    !value.includes('\r') &&
+    !value.includes("'''") &&
+    !value.endsWith('\\')
+  ) {
     return `'''${value}'''`;
   }
 

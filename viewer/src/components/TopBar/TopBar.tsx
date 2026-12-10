@@ -217,9 +217,11 @@ function TopBarRightActions(props: {
   );
 }
 
+type TopBarMenuControls = Omit<ReturnType<typeof useTopBarMenus>, 'topbarRef' | 'fileInputRef'>;
+
 function TopBarLeftGroup(props: {
   topBarProps: TopBarProps;
-  menus: ReturnType<typeof useTopBarMenus>;
+  menus: TopBarMenuControls;
   pendingByView: Record<string, string[]>;
   activePendingNew: string[];
 }): React.ReactElement {
@@ -285,7 +287,7 @@ function TopBarLeftGroup(props: {
 /** Main application toolbar with view management, visibility, detail controls, and layout export. */
 export function TopBar(props: TopBarProps): React.ReactElement {
   const { diagram, layout, activeViewId, activeView, newNodesByView } = props;
-  const menus = useTopBarMenus();
+  const { topbarRef, fileInputRef, ...menuControls } = useTopBarMenus();
   const pendingByView = useMemo(
     () => computePendingByView(layout.views, newNodesByView),
     [layout.views, newNodesByView],
@@ -294,10 +296,10 @@ export function TopBar(props: TopBarProps): React.ReactElement {
   const hasLayers = useMemo(() => hasAnyLayerMembers(diagram), [diagram]);
 
   return (
-    <header ref={menus.topbarRef} className="dg-topbar">
+    <header ref={topbarRef} className="dg-topbar">
       <TopBarLeftGroup
         topBarProps={props}
-        menus={menus}
+        menus={menuControls}
         pendingByView={pendingByView}
         activePendingNew={activePendingNew}
       />
@@ -317,15 +319,15 @@ export function TopBar(props: TopBarProps): React.ReactElement {
         isAutoLayoutRunning={props.isAutoLayoutRunning}
         canUseFsaa={props.canUseFsaa}
         statusMessage={props.statusMessage}
-        openExport={menus.openMenu === 'export'}
-        fileInputRef={menus.fileInputRef}
+        openExport={menuControls.openMenu === 'export'}
+        fileInputRef={fileInputRef}
         onOpenSearch={props.onOpenSearch}
         onToggleLayers={props.onToggleLayers}
         onToggleGrid={props.onToggleGrid}
         onToggleTheme={props.onToggleTheme}
         onRunAutoLayout={props.onRunAutoLayout}
-        onToggleExport={() => menus.toggleMenu('export')}
-        onCloseMenus={menus.closeMenu}
+        onToggleExport={() => menuControls.toggleMenu('export')}
+        onCloseMenus={menuControls.closeMenu}
         onExportLayout={props.onExportLayout}
         onImportLayoutFile={props.onImportLayoutFile}
       />

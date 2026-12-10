@@ -1,0 +1,8 @@
+dist/
+node_modules/
+.superpowers/
+package-lock.json
+tests/fixtures/
+examples/mockups/
+*.dg
+*.html

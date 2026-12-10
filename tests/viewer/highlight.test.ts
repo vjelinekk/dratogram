@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Diagram, Edge } from '../../src/core/model/types.js';
-import {
-  computeCanvasHighlight,
-  edgeMatchesTarget,
-} from '../../viewer/src/state/highlight.js';
+import { computeCanvasHighlight, edgeMatchesTarget } from '../../viewer/src/state/highlight.js';
 import { buildSearchEntries, filterSearchEntries } from '../../viewer/src/state/search.js';
 
 function makeDiagram(): Diagram {
@@ -64,12 +61,8 @@ function makeDiagram(): Diagram {
         direction: 'forward',
       },
     ],
-    groups: [
-      { id: 'core', title: 'Core', members: ['OrderFacade', 'OrderRepo'] },
-    ],
-    notes: [
-      { id: 'legenda', title: 'Legenda', content: 'Přehled barev a stavů tříd' },
-    ],
+    groups: [{ id: 'core', title: 'Core', members: ['OrderFacade', 'OrderRepo'] }],
+    notes: [{ id: 'legenda', title: 'Legenda', content: 'Přehled barev a stavů tříd' }],
   };
 }
 

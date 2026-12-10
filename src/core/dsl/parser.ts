@@ -63,7 +63,11 @@ class Parser {
       } else {
         const next = c.peek();
         if (next.kind !== 'rbrace' && next.kind !== 'eof' && next.line === nameTok.line) {
-          throw new DslSyntaxError(`Expected ':' or newline after property '${nameTok.value}'`, next.line, next.col);
+          throw new DslSyntaxError(
+            `Expected ':' or newline after property '${nameTok.value}'`,
+            next.line,
+            next.col,
+          );
         }
       }
 
@@ -88,7 +92,11 @@ class Parser {
       const colonTok = c.advance();
       const retTokens = c.parseTypeTokens(true);
       if (retTokens.length === 0) {
-        throw new DslSyntaxError(`Expected return type after ':' in method '${nameTok.value}'`, colonTok.line, colonTok.col);
+        throw new DslSyntaxError(
+          `Expected return type after ':' in method '${nameTok.value}'`,
+          colonTok.line,
+          colonTok.col,
+        );
       }
       returnType = joinTokens(retTokens, c.source);
       lastTok = retTokens[retTokens.length - 1];
@@ -102,7 +110,11 @@ class Parser {
 
     const next = c.peek();
     if (next.kind !== 'rbrace' && next.kind !== 'eof' && next.line === lastTok.line) {
-      throw new DslSyntaxError(`Unexpected token '${next.value}' after method signature`, next.line, next.col);
+      throw new DslSyntaxError(
+        `Unexpected token '${next.value}' after method signature`,
+        next.line,
+        next.col,
+      );
     }
 
     const method: ClassMethod = {
@@ -124,7 +136,9 @@ class Parser {
     c.advance(); // Class / Interface / Trait / Enum
     const idTok = c.expectIdent('Expected class identifier');
     const title = c.check('string') ? c.advance().value : idTok.value;
-    const attrs = c.check('lbracket') ? c.parseAttributes(CLASS_ATTRS, `Class '${idTok.value}'`) : {};
+    const attrs = c.check('lbracket')
+      ? c.parseAttributes(CLASS_ATTRS, `Class '${idTok.value}'`)
+      : {};
 
     const node: ClassNode = {
       id: idTok.value,
@@ -146,7 +160,11 @@ class Parser {
       const lbrace = c.advance();
       while (!c.check('rbrace')) {
         if (c.check('eof')) {
-          throw new DslSyntaxError(`Unclosed '{' in Class '${idTok.value}'`, lbrace.line, lbrace.col);
+          throw new DslSyntaxError(
+            `Unclosed '{' in Class '${idTok.value}'`,
+            lbrace.line,
+            lbrace.col,
+          );
         }
         if (c.check('ident', 'props') && c.peek(1).kind === 'lbrace') {
           node.props.push(...this.parsePropsBlock());
@@ -178,7 +196,11 @@ class Parser {
       const lbrace = c.advance();
       while (!c.check('rbrace')) {
         if (c.check('eof')) {
-          throw new DslSyntaxError(`Unclosed '{' in Page '${idTok.value}'`, lbrace.line, lbrace.col);
+          throw new DslSyntaxError(
+            `Unclosed '{' in Page '${idTok.value}'`,
+            lbrace.line,
+            lbrace.col,
+          );
         }
         const keyTok = c.expectIdent(`Expected property inside Page '${idTok.value}'`);
         c.expect('colon', `Expected ':' after '${keyTok.value}'`);
@@ -199,7 +221,11 @@ class Parser {
         } else if (keyTok.value === 'note') {
           note = valTok.value;
         } else {
-          throw new DslSyntaxError(`Unknown property '${keyTok.value}' in Page '${idTok.value}'`, keyTok.line, keyTok.col);
+          throw new DslSyntaxError(
+            `Unknown property '${keyTok.value}' in Page '${idTok.value}'`,
+            keyTok.line,
+            keyTok.col,
+          );
         }
       }
       c.advance();
@@ -209,7 +235,9 @@ class Parser {
       id: idTok.value,
       title,
       status: attrs.status ? validateStatus(attrs.status.value, attrs.status.token) : 'unchanged',
-      viewport: attrs.viewport ? validateViewport(attrs.viewport.value, attrs.viewport.token) : 'desktop',
+      viewport: attrs.viewport
+        ? validateViewport(attrs.viewport.value, attrs.viewport.token)
+        : 'desktop',
       source: source ?? { type: 'html', content: '' },
     };
     if (attrs.route) page.route = attrs.route.value;
@@ -250,16 +278,24 @@ class Parser {
     c.advance(); // Group
     const idTok = c.expectIdent('Expected group identifier');
     const title = c.check('string') ? c.advance().value : idTok.value;
-    const attrs = c.check('lbracket') ? c.parseAttributes(GROUP_ATTRS, `Group '${idTok.value}'`) : {};
+    const attrs = c.check('lbracket')
+      ? c.parseAttributes(GROUP_ATTRS, `Group '${idTok.value}'`)
+      : {};
     const members: string[] = [];
 
     if (c.check('lbrace')) {
       const lbrace = c.advance();
       while (!c.check('rbrace')) {
         if (c.check('eof')) {
-          throw new DslSyntaxError(`Unclosed '{' in Group '${idTok.value}'`, lbrace.line, lbrace.col);
+          throw new DslSyntaxError(
+            `Unclosed '{' in Group '${idTok.value}'`,
+            lbrace.line,
+            lbrace.col,
+          );
         }
-        const memberTok = c.expectIdent(`Expected member node identifier in Group '${idTok.value}'`);
+        const memberTok = c.expectIdent(
+          `Expected member node identifier in Group '${idTok.value}'`,
+        );
         members.push(memberTok.value);
         if (c.check('comma')) {
           c.advance();
@@ -318,7 +354,11 @@ class Parser {
     if (attrs.style) {
       const val = attrs.style.value;
       if (val !== 'solid' && val !== 'dashed') {
-        throw new DslSyntaxError(`Invalid edge style '${val}'`, attrs.style.token.line, attrs.style.token.col);
+        throw new DslSyntaxError(
+          `Invalid edge style '${val}'`,
+          attrs.style.token.line,
+          attrs.style.token.col,
+        );
       }
       style = val;
     }
@@ -349,7 +389,11 @@ class Parser {
     const c = this.cursor;
     const headerTok = c.peek();
     if (headerTok.kind !== 'ident' || headerTok.value !== 'Diagram') {
-      throw new DslSyntaxError("Expected 'Diagram' header at start of file", headerTok.line, headerTok.col);
+      throw new DslSyntaxError(
+        "Expected 'Diagram' header at start of file",
+        headerTok.line,
+        headerTok.col,
+      );
     }
     c.advance();
 
@@ -373,7 +417,11 @@ class Parser {
         }
         const keyTok = c.expectIdent("Expected 'note' in Diagram block");
         if (keyTok.value !== 'note') {
-          throw new DslSyntaxError(`Unexpected property '${keyTok.value}' in Diagram block`, keyTok.line, keyTok.col);
+          throw new DslSyntaxError(
+            `Unexpected property '${keyTok.value}' in Diagram block`,
+            keyTok.line,
+            keyTok.col,
+          );
         }
         c.expect('colon', "Expected ':' after 'note'");
         diagramNote = c.expectString("Expected string after 'note:'").value;
@@ -408,14 +456,15 @@ class Parser {
       } else if (tok.kind === 'ident' && tok.value === 'Note') {
         notes.push(this.parseNote());
       } else {
-        throw new DslSyntaxError(`Unexpected statement starting with '${tok.value}'`, tok.line, tok.col);
+        throw new DslSyntaxError(
+          `Unexpected statement starting with '${tok.value}'`,
+          tok.line,
+          tok.col,
+        );
       }
     }
 
-    const knownNodeIds = new Set<string>([
-      ...classes.map((c) => c.id),
-      ...pages.map((p) => p.id),
-    ]);
+    const knownNodeIds = new Set<string>([...classes.map((c) => c.id), ...pages.map((p) => p.id)]);
     const diagram: Diagram = {
       kind,
       title,

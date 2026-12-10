@@ -1,11 +1,7 @@
 import type { Diagram, LayoutFile, Note, Point, ViewLayout } from '../model/types.js';
 import { computeInitialLayout, placeNewNodes } from './autoLayout.js';
 import { createEmptyLayout, setSafeProp } from './schema.js';
-import {
-  NOTE_DEFAULT_WIDTH,
-  estimateNodeSize,
-  estimateNoteSize,
-} from './sizing.js';
+import { NOTE_DEFAULT_WIDTH, estimateNodeSize, estimateNoteSize } from './sizing.js';
 
 export interface MergeResult {
   layout: LayoutFile;
@@ -58,14 +54,13 @@ function cloneView(view: ViewLayout): ViewLayout {
   };
 }
 
-function placeMissingNotes(
-  diagram: Diagram,
-  view: ViewLayout,
-  missingNotes: Note[],
-): void {
+function placeMissingNotes(diagram: Diagram, view: ViewLayout, missingNotes: Note[]): void {
   if (missingNotes.length === 0) return;
 
-  const nodeMap = new Map<string, (typeof diagram.classes)[number] | (typeof diagram.pages)[number]>();
+  const nodeMap = new Map<
+    string,
+    (typeof diagram.classes)[number] | (typeof diagram.pages)[number]
+  >();
   for (const cls of diagram.classes) nodeMap.set(cls.id, cls);
   for (const page of diagram.pages) nodeMap.set(page.id, page);
 
@@ -85,7 +80,8 @@ function placeMissingNotes(
   for (const [id, notePos] of Object.entries(view.notes)) {
     const note = noteMap.get(id);
     const width =
-      notePos.width ?? (note ? estimateNoteSize(note, NOTE_DEFAULT_WIDTH).width : NOTE_DEFAULT_WIDTH);
+      notePos.width ??
+      (note ? estimateNoteSize(note, NOTE_DEFAULT_WIDTH).width : NOTE_DEFAULT_WIDTH);
     maxRight = Math.max(maxRight, notePos.x + width);
     minTop = Math.min(minTop, notePos.y);
   }
@@ -181,7 +177,12 @@ export async function mergeLayout(
   const newNodesByView: Record<string, string[]> = {};
 
   for (const [viewId, existingView] of Object.entries(existing.views)) {
-    const { view, addedHidden } = await mergeSingleView(diagram, viewId, existingView, diagramNodeIds);
+    const { view, addedHidden } = await mergeSingleView(
+      diagram,
+      viewId,
+      existingView,
+      diagramNodeIds,
+    );
     if (addedHidden && addedHidden.length > 0) {
       setSafeProp(newNodesByView, viewId, addedHidden);
     }

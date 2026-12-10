@@ -4,14 +4,7 @@ import ElkExport, {
   type ElkExtendedEdge,
   type ElkNode,
 } from 'elkjs/lib/elk.bundled.js';
-import type {
-  ClassNode,
-  DetailLevel,
-  Edge,
-  Group,
-  PageNode,
-  Point,
-} from '../model/types.js';
+import type { ClassNode, DetailLevel, Edge, Group, PageNode, Point } from '../model/types.js';
 import { setSafeProp } from './schema.js';
 import {
   NODE_VERTICAL_SPACING,

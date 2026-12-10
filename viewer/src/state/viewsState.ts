@@ -146,11 +146,7 @@ export function duplicateView(
 }
 
 /** Rename a view label without changing its key. */
-export function renameView(
-  layout: LayoutFile,
-  viewId: string,
-  newLabel: string,
-): LayoutFile {
+export function renameView(layout: LayoutFile, viewId: string, newLabel: string): LayoutFile {
   const trimmed = newLabel.trim();
   if (!trimmed) {
     throw new Error('Název pohledu nesmí být prázdný.');
@@ -279,9 +275,7 @@ export function unhideNewNodes(
 
   const toReveal = new Set(newNodeIds);
   const views = cloneViewsMap(layout.views);
-  views[targetId].hiddenNodes = views[targetId].hiddenNodes.filter(
-    (id) => !toReveal.has(id),
-  );
+  views[targetId].hiddenNodes = views[targetId].hiddenNodes.filter((id) => !toReveal.has(id));
 
   return {
     ...layout,

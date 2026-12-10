@@ -35,14 +35,14 @@ Diagram classes "Order Management" {
 
 Used in `[status: <name>]` on classes, methods, pages, and edges:
 
-| Status | Meaning | Dark Header | Light Header |
-|---|---|---|---|
-| `unchanged` | Default / existing element | `#2C364B` | `#334155` |
-| `changed` | Modified in current change | `#B45309` | `#B45309` |
-| `new` | Newly added element | `#1E8E5A` | `#1E8E5A` |
-| `proposed` | Planned / design proposal | `#6D28D9` | `#6D28D9` |
-| `removed` | Deleted / deprecated | `#B91C1C` | `#B91C1C` |
-| `reference` | External or reference helper | `#475569` | `#64748B` |
+| Status      | Meaning                      | Dark Header | Light Header |
+| ----------- | ---------------------------- | ----------- | ------------ |
+| `unchanged` | Default / existing element   | `#2C364B`   | `#334155`    |
+| `changed`   | Modified in current change   | `#B45309`   | `#B45309`    |
+| `new`       | Newly added element          | `#1E8E5A`   | `#1E8E5A`    |
+| `proposed`  | Planned / design proposal    | `#6D28D9`   | `#6D28D9`    |
+| `removed`   | Deleted / deprecated         | `#B91C1C`   | `#B91C1C`    |
+| `reference` | External or reference helper | `#475569`   | `#64748B`    |
 
 Override any node or edge color with `color: #RRGGBB`.
 

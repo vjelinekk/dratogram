@@ -502,11 +502,15 @@ export class UserService {
 
     const byId = new Map(diagram.classes.map((c) => [c.id, c]));
     expect(byId.get('src.service.UserService')?.status).toBe('changed');
-    expect(byId.get('src.service.UserService')?.methods.find((m) => m.name === 'getName')).toMatchObject({
+    expect(
+      byId.get('src.service.UserService')?.methods.find((m) => m.name === 'getName'),
+    ).toMatchObject({
       status: 'changed',
       tag: 'ZMĚNA',
     });
-    expect(byId.get('src.service.UserService')?.methods.find((m) => m.name === 'rename')).toMatchObject({
+    expect(
+      byId.get('src.service.UserService')?.methods.find((m) => m.name === 'rename'),
+    ).toMatchObject({
       status: 'new',
       tag: 'NOVÁ',
     });
@@ -514,7 +518,9 @@ export class UserService {
     expect(byId.get('src.old.OldMapper')?.status).toBe('removed');
     expect(byId.get('src.repo.UserRepo')?.status).toBe('unchanged');
 
-    expect(diagram.classes.some((c) => c.title === 'Ignored' || c.title === 'Compiled')).toBe(false);
+    expect(diagram.classes.some((c) => c.title === 'Ignored' || c.title === 'Compiled')).toBe(
+      false,
+    );
     expect(validateDiagram(diagram).filter((i) => i.severity === 'error')).toEqual([]);
   });
 

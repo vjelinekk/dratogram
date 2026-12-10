@@ -102,10 +102,7 @@ function computeGroupKeyByClassId(classes: ClassNode[]): Map<string, string> {
     if (idx === 0 && allShareGenericFirst && segs.length > 1) {
       idx = 1;
       if (distinctKeys.size === 1) {
-        while (
-          idx + 1 < segs.length &&
-          GENERIC_ROOT_SEGMENTS.has(segs[idx].toLowerCase())
-        ) {
+        while (idx + 1 < segs.length && GENERIC_ROOT_SEGMENTS.has(segs[idx].toLowerCase())) {
           idx += 1;
         }
       }
@@ -134,10 +131,7 @@ function buildClassProps(cls: AnalyzedClass): ClassProperty[] {
   });
 }
 
-function buildClassMethods(
-  cls: AnalyzedClass,
-  methodMap: Map<string, string>,
-): ClassMethod[] {
+function buildClassMethods(cls: AnalyzedClass, methodMap: Map<string, string>): ClassMethod[] {
   const seenMethodIds = new Set<string>();
   return cls.methods.map((method) => {
     const cleanName = sanitizeIdentSegment(method.name);
@@ -232,16 +226,14 @@ function buildDiagramEdges(
     let fromMemberId: string | undefined;
     if (rawEdge.from.memberId !== undefined) {
       fromMemberId =
-        methodIdRemap.get(rawEdge.from.nodeId)?.get(rawEdge.from.memberId) ??
-        rawEdge.from.memberId;
+        methodIdRemap.get(rawEdge.from.nodeId)?.get(rawEdge.from.memberId) ?? rawEdge.from.memberId;
       if (!methodIdSets.get(fromNodeId)?.has(fromMemberId)) continue;
     }
 
     let toMemberId: string | undefined;
     if (rawEdge.to.memberId !== undefined) {
       toMemberId =
-        methodIdRemap.get(rawEdge.to.nodeId)?.get(rawEdge.to.memberId) ??
-        rawEdge.to.memberId;
+        methodIdRemap.get(rawEdge.to.nodeId)?.get(rawEdge.to.memberId) ?? rawEdge.to.memberId;
       if (!methodIdSets.get(toNodeId)?.has(toMemberId)) continue;
     }
 
@@ -312,10 +304,7 @@ function buildGroups(classes: ClassNode[], usedTopLevelIds: Set<string>): Group[
   return groups;
 }
 
-function assignDetectedLayers(
-  classes: ClassNode[],
-  detectLayers: boolean,
-): Layer[] | undefined {
+function assignDetectedLayers(classes: ClassNode[], detectLayers: boolean): Layer[] | undefined {
   if (!detectLayers || classes.length === 0) return undefined;
   const matchedByClass = new Map<ClassNode, string>();
   const usedLayerIds = new Set<string>();
@@ -340,10 +329,7 @@ function assignDetectedLayers(
  * with qualified IDs, truncated parameter lists, directory groups, deduplicated
  * edges, and an optional default `Note legenda`.
  */
-export function graphToDiagram(
-  graph: AnalyzedGraph,
-  options: GraphToDiagramOptions,
-): Diagram {
+export function graphToDiagram(graph: AnalyzedGraph, options: GraphToDiagramOptions): Diagram {
   const includeLegend = options.includeLegend ?? true;
   const usedTopLevelIds = new Set<string>();
   const classIdRemap = new Map<string, string>();

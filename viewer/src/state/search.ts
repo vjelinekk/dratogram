@@ -77,16 +77,11 @@ export function buildSearchEntries(
 }
 
 /** Filter search entries by diacritic-insensitive whitespace-tokenized query. */
-export function filterSearchEntries(
-  entries: readonly SearchEntry[],
-  query: string,
-): SearchEntry[] {
+export function filterSearchEntries(entries: readonly SearchEntry[], query: string): SearchEntry[] {
   const q = foldForSearch(query.trim());
   if (!q) {
     return [...entries];
   }
   const tokens = q.split(/\s+/).filter(Boolean);
-  return entries.filter((entry) =>
-    tokens.every((token) => entry.searchFolded.includes(token)),
-  );
+  return entries.filter((entry) => tokens.every((token) => entry.searchFolded.includes(token)));
 }

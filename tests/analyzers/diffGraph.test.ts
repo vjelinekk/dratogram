@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  computeDiffGraph,
-  edgeComparisonKey,
-} from '../../src/node/analyzers/diffGraph.js';
+import { computeDiffGraph, edgeComparisonKey } from '../../src/node/analyzers/diffGraph.js';
 import type {
   AnalyzedClass,
   AnalyzedEdge,
@@ -21,7 +18,9 @@ function makeMethod(overrides: Partial<AnalyzedMethod> & { id: string }): Analyz
   };
 }
 
-function makeClass(overrides: Partial<AnalyzedClass> & { id: string; file: string }): AnalyzedClass {
+function makeClass(
+  overrides: Partial<AnalyzedClass> & { id: string; file: string },
+): AnalyzedClass {
   const shortName = overrides.id.split('.').pop() ?? overrides.id;
   return {
     title: shortName,
@@ -88,7 +87,11 @@ describe('computeDiffGraph (pure graph diffing & BFS context)', () => {
           id: 'App.OrderService',
           file: 'src/OrderService.ts',
           methods: [
-            makeMethod({ id: 'create', params: 'id: string', bodySignature: '{ validate(id); save(id); }' }),
+            makeMethod({
+              id: 'create',
+              params: 'id: string',
+              bodySignature: '{ validate(id); save(id); }',
+            }),
             makeMethod({ id: 'archive', params: 'id: string', bodySignature: '{ mark(id); }' }),
             makeMethod({ id: 'cancel', params: 'id: string' }),
           ],
@@ -105,7 +108,11 @@ describe('computeDiffGraph (pure graph diffing & BFS context)', () => {
     const result = computeDiffGraph({
       baseGraph,
       headGraph,
-      changedRelPaths: new Set(['src/OrderService.ts', 'src/OldHelper.ts', 'src/InvoiceService.ts']),
+      changedRelPaths: new Set([
+        'src/OrderService.ts',
+        'src/OldHelper.ts',
+        'src/InvoiceService.ts',
+      ]),
       contextDepth: 0,
     });
 
@@ -152,7 +159,11 @@ describe('computeDiffGraph (pure graph diffing & BFS context)', () => {
       methods: [makeMethod({ id: 'getId', returnType: 'number', bodySignature: '{ return 1; }' })],
     });
     const baseEntity = makeClass({ id: 'App.BaseEntity', file: 'src/BaseEntity.ts' });
-    const auditable = makeClass({ id: 'App.Auditable', file: 'src/Auditable.ts', kind: 'interface' });
+    const auditable = makeClass({
+      id: 'App.Auditable',
+      file: 'src/Auditable.ts',
+      kind: 'interface',
+    });
 
     const baseGraph: AnalyzedGraph = {
       classes: [modelBase, baseEntity, auditable],
@@ -182,7 +193,9 @@ describe('computeDiffGraph (pure graph diffing & BFS context)', () => {
       classes: [
         makeClass({
           ...modelBase,
-          methods: [makeMethod({ id: 'getId', returnType: 'number', bodySignature: '{ return 1; }' })],
+          methods: [
+            makeMethod({ id: 'getId', returnType: 'number', bodySignature: '{ return 1; }' }),
+          ],
         }),
         baseEntity,
         auditable,
@@ -207,7 +220,9 @@ describe('computeDiffGraph (pure graph diffing & BFS context)', () => {
     ]);
     expect(result.edges).toHaveLength(2);
     expect(result.edges.every((e) => e.status === 'new')).toBe(true);
-    expect(edgeComparisonKey(newEdges[0])).toBe('App.OrderModel.|App.BaseEntity.|dashed|forward|extends|extends');
+    expect(edgeComparisonKey(newEdges[0])).toBe(
+      'App.OrderModel.|App.BaseEntity.|dashed|forward|extends|extends',
+    );
   });
 
   it('expands undirected BFS context according to contextDepth (0 vs 1 vs 2) and tags new edges', () => {
@@ -224,10 +239,7 @@ describe('computeDiffGraph (pure graph diffing & BFS context)', () => {
     const serviceHead = makeClass({
       id: 'App.Service',
       file: 'src/Service.ts',
-      methods: [
-        makeMethod({ id: 'run', bodySignature: '{ v2(); }' }),
-        makeMethod({ id: 'audit' }),
-      ],
+      methods: [makeMethod({ id: 'run', bodySignature: '{ v2(); }' }), makeMethod({ id: 'audit' })],
     });
     const repo = makeClass({
       id: 'App.Repo',

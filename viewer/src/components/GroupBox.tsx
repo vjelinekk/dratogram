@@ -72,7 +72,19 @@ function GroupHeaderContent(props: {
   );
 }
 
-function CollapsedGroupBox(props: {
+function CollapsedGroupBox({
+  group,
+  bounds,
+  memberCount,
+  selected,
+  highlighted,
+  dimmed,
+  accentColor,
+  collapsedRef,
+  onToggleCollapse,
+  onPointerDown,
+  onHoverGroup,
+}: {
   group: Group;
   bounds: Rect;
   memberCount: number;
@@ -87,31 +99,31 @@ function CollapsedGroupBox(props: {
 }): React.ReactElement {
   const classes = [
     'dg-group-collapsed',
-    props.selected ? 'is-selected' : '',
-    props.highlighted ? 'is-highlighted' : '',
-    props.dimmed ? 'is-dimmed' : '',
+    selected ? 'is-selected' : '',
+    highlighted ? 'is-highlighted' : '',
+    dimmed ? 'is-dimmed' : '',
   ]
     .filter(Boolean)
     .join(' ');
 
   return (
     <div
-      ref={props.collapsedRef}
+      ref={collapsedRef}
       className={classes}
-      data-group-id={props.group.id}
-      style={{ left: props.bounds.x, top: props.bounds.y }}
-      onPointerDown={(e) => props.onPointerDown(e, props.group.id)}
-      onMouseEnter={() => props.onHoverGroup(props.group.id)}
-      onMouseLeave={() => props.onHoverGroup(null)}
+      data-group-id={group.id}
+      style={{ left: bounds.x, top: bounds.y }}
+      onPointerDown={(e) => onPointerDown(e, group.id)}
+      onMouseEnter={() => onHoverGroup(group.id)}
+      onMouseLeave={() => onHoverGroup(null)}
     >
-      <div className="dg-group-collapsed-bar" style={{ backgroundColor: props.accentColor }} />
+      <div className="dg-group-collapsed-bar" style={{ backgroundColor: accentColor }} />
       <div className="dg-group-collapsed-body">
         <GroupHeaderContent
-          group={props.group}
-          memberCount={props.memberCount}
-          accentColor={props.accentColor}
+          group={group}
+          memberCount={memberCount}
+          accentColor={accentColor}
           collapsed
-          onToggleCollapse={props.onToggleCollapse}
+          onToggleCollapse={onToggleCollapse}
         />
       </div>
     </div>

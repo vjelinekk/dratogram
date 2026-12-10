@@ -8,11 +8,7 @@ import {
 import { estimateNodeSize } from '../../src/core/layout/sizing.js';
 import type { ClassNode, Diagram, LayoutFile } from '../../src/core/model/types.js';
 
-function makeClass(
-  id: string,
-  title: string,
-  opts: Partial<ClassNode> = {},
-): ClassNode {
+function makeClass(id: string, title: string, opts: Partial<ClassNode> = {}): ClassNode {
   return {
     id,
     title,

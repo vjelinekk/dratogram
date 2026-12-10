@@ -224,7 +224,15 @@ export function ViewsMenu(props: ViewsMenuProps): React.ReactElement {
           title={`Aktivní pohled: ${props.activeView.label}`}
         >
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
+            <rect
+              x="2"
+              y="3"
+              width="12"
+              height="10"
+              rx="1.5"
+              stroke="currentColor"
+              strokeWidth="1.4"
+            />
             <path d="M2 6.5h12" stroke="currentColor" strokeWidth="1.2" />
           </svg>
           <span className="dg-tb-value">{props.activeView.label}</span>

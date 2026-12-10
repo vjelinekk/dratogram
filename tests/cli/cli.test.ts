@@ -367,17 +367,26 @@ Class Alpha {
     );
 
     const ioVal = createCaptureStreams();
-    expect(await runCli(['validate', dgPath], { cwd: dir, stdout: ioVal.stdout, stderr: ioVal.stderr })).toBe(0);
+    expect(
+      await runCli(['validate', dgPath], { cwd: dir, stdout: ioVal.stdout, stderr: ioVal.stderr }),
+    ).toBe(0);
 
     const ioBuild = createCaptureStreams();
-    expect(await runCli(['build', dgPath], { cwd: dir, stdout: ioBuild.stdout, stderr: ioBuild.stderr })).toBe(0);
+    expect(
+      await runCli(['build', dgPath], { cwd: dir, stdout: ioBuild.stdout, stderr: ioBuild.stderr }),
+    ).toBe(0);
     expect(fs.existsSync(path.join(dir, 'sample.html'))).toBe(true);
 
     const ioErr = createCaptureStreams();
-    expect(await runCli(['unknown-cmd'], { cwd: dir, stdout: ioErr.stdout, stderr: ioErr.stderr })).toBe(1);
+    expect(
+      await runCli(['unknown-cmd'], { cwd: dir, stdout: ioErr.stdout, stderr: ioErr.stderr }),
+    ).toBe(1);
 
     const outDg = path.join(dir, 'gen/out.dg');
-    writeText(path.join(dir, 'src/Item.ts'), 'export class Item {\n  id(): string { return "1"; }\n}\n');
+    writeText(
+      path.join(dir, 'src/Item.ts'),
+      'export class Item {\n  id(): string { return "1"; }\n}\n',
+    );
     const ioGen = createCaptureStreams();
     expect(
       await runCli(['generate', 'src', '-o', outDg, '--lang', 'ts', '--context-depth', '1'], {
@@ -415,7 +424,9 @@ Class Alpha {
     for (const rel of examples) {
       const dgPath = path.join(repoRoot, rel);
       const ioVal = createCaptureStreams();
-      expect(await runValidate({ filePath: dgPath, stdout: ioVal.stdout, stderr: ioVal.stderr })).toBe(0);
+      expect(
+        await runValidate({ filePath: dgPath, stdout: ioVal.stdout, stderr: ioVal.stderr }),
+      ).toBe(0);
       expect(ioVal.getStderr()).toBe('');
 
       const outHtml = path.join(tmpOut, `${path.basename(rel, '.dg')}.html`);

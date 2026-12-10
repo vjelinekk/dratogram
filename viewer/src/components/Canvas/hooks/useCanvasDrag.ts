@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Group, Point, ViewLayout } from '../../../../../src/core/model/types.js';
 import {
   NOTE_DEFAULT_WIDTH,
@@ -283,8 +283,14 @@ function useNodeAndGroupDragStarters(params: {
   nodePositions: Record<string, Point>;
   setIsPanning: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
-  const { dragSessionRef, spacePressedRef, latestViewportRef, groups, nodePositions, setIsPanning } =
-    params;
+  const {
+    dragSessionRef,
+    spacePressedRef,
+    latestViewportRef,
+    groups,
+    nodePositions,
+    setIsPanning,
+  } = params;
 
   const handleViewportPointerDown = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
@@ -384,7 +390,9 @@ export function useCanvasDrag(params: UseCanvasDragParams) {
   const [isPanning, setIsPanning] = useState(false);
   const dragSessionRef = useRef<DragSession | null>(null);
   const callbacksRef = useRef<DragCallbacks>(params);
-  callbacksRef.current = params;
+  useLayoutEffect(() => {
+    callbacksRef.current = params;
+  });
 
   useDragWindowListeners(dragSessionRef, params.latestViewportRef, callbacksRef, setIsPanning);
 

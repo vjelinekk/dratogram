@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { assignEdgeKeys } from '../../../../../src/core/model/edgeKey.js';
 import type { Edge } from '../../../../../src/core/model/types.js';
 import { useGlobalShortcuts } from '../../../hooks/useGlobalShortcuts.js';
@@ -31,17 +31,16 @@ function useSelectionState(
   const [selectedEdgeKey, setSelectedEdgeKey] = useState<string | null>(null);
 
   const onSelectNodeRef = useRef(onSelectNode);
-  onSelectNodeRef.current = onSelectNode;
+  useLayoutEffect(() => {
+    onSelectNodeRef.current = onSelectNode;
+  });
 
-  useEffect(() => {
-    if (selectedNodeId === null) {
-      setSelectedMember(null);
-      return;
-    }
-    setSelectedEdgeKey(null);
-    setSelectedGroupId(null);
-    setSelectedMember((prev) => (prev && prev.nodeId === selectedNodeId ? prev : null));
-  }, [selectedNodeId]);
+  const effectiveSelectedMember =
+    selectedNodeId && selectedMember && selectedMember.nodeId === selectedNodeId
+      ? selectedMember
+      : null;
+  const effectiveSelectedEdgeKey = selectedNodeId === null ? selectedEdgeKey : null;
+  const effectiveSelectedGroupId = selectedNodeId === null ? selectedGroupId : null;
 
   const clearSelection = useCallback(() => {
     setSelectedEdgeKey(null);
@@ -84,11 +83,11 @@ function useSelectionState(
 
   return {
     hoveredNode,
-    selectedMember,
+    selectedMember: effectiveSelectedMember,
     hoveredGroupId,
-    selectedGroupId,
+    selectedGroupId: effectiveSelectedGroupId,
     hoveredEdgeKey,
-    selectedEdgeKey,
+    selectedEdgeKey: effectiveSelectedEdgeKey,
     setHoveredGroupId,
     setHoveredEdgeKey,
     handleHoverNode,
@@ -103,14 +102,15 @@ function useSelectionState(
 /** Manage hover/selection state and compute canvas highlight sets via state/highlight. */
 export function useCanvasSelection(params: UseCanvasSelectionParams) {
   const state = useSelectionState(params.selectedNodeId, params.onSelectNode);
+  const { clearSelection } = state;
 
   const handleEscape = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !e.defaultPrevented) {
-        state.clearSelection();
+        clearSelection();
       }
     },
-    [state.clearSelection],
+    [clearSelection],
   );
   useGlobalShortcuts(handleEscape);
 

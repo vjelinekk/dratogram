@@ -1,20 +1,50 @@
 import { describe, expect, it } from 'vitest';
 import { assignEdgeKeys, formatEndpoint } from '../../src/core/model/edgeKey.js';
-import { resolveHeaderColor, STATUS_COLORS_DARK, STATUS_COLORS_LIGHT } from '../../src/core/model/status.js';
+import {
+  resolveHeaderColor,
+  STATUS_COLORS_DARK,
+  STATUS_COLORS_LIGHT,
+} from '../../src/core/model/status.js';
 import type { Edge } from '../../src/core/model/types.js';
 
 describe('edgeKey', () => {
   it('uses plain source->target when edge pair is unique', () => {
-    const e1: Edge = { from: { nodeId: 'A', memberId: 'run' }, to: { nodeId: 'B', memberId: 'save' }, style: 'solid', direction: 'forward' };
+    const e1: Edge = {
+      from: { nodeId: 'A', memberId: 'run' },
+      to: { nodeId: 'B', memberId: 'save' },
+      style: 'solid',
+      direction: 'forward',
+    };
     expect(assignEdgeKeys([e1]).get(e1)).toBe('A.run->B.save');
     expect(formatEndpoint('A', 'run')).toBe('A.run');
     expect(formatEndpoint('A')).toBe('A');
   });
 
   it('disambiguates parallel edges using explicit id, kind+label slug, or ordinal', () => {
-    const e1: Edge = { from: { nodeId: 'A' }, to: { nodeId: 'B' }, style: 'dashed', direction: 'forward', kind: 'uses', label: 'DI' };
-    const e2: Edge = { from: { nodeId: 'A' }, to: { nodeId: 'B' }, style: 'solid', direction: 'forward', id: 'custom-call', label: 'Calls' };
-    const e3: Edge = { from: { nodeId: 'A' }, to: { nodeId: 'B' }, style: 'dashed', direction: 'forward', kind: 'uses', label: 'DI' };
+    const e1: Edge = {
+      from: { nodeId: 'A' },
+      to: { nodeId: 'B' },
+      style: 'dashed',
+      direction: 'forward',
+      kind: 'uses',
+      label: 'DI',
+    };
+    const e2: Edge = {
+      from: { nodeId: 'A' },
+      to: { nodeId: 'B' },
+      style: 'solid',
+      direction: 'forward',
+      id: 'custom-call',
+      label: 'Calls',
+    };
+    const e3: Edge = {
+      from: { nodeId: 'A' },
+      to: { nodeId: 'B' },
+      style: 'dashed',
+      direction: 'forward',
+      kind: 'uses',
+      label: 'DI',
+    };
     const keys = assignEdgeKeys([e1, e2, e3]);
     expect(keys.get(e1)).toBe('A->B#uses-di');
     expect(keys.get(e2)).toBe('A->B#custom-call');
@@ -22,9 +52,25 @@ describe('edgeKey', () => {
   });
 
   it('falls back to "edge" slug and normalizes diacritics on parallel edges without id', () => {
-    const e1: Edge = { from: { nodeId: 'A' }, to: { nodeId: 'B' }, style: 'solid', direction: 'forward' };
-    const e2: Edge = { from: { nodeId: 'A' }, to: { nodeId: 'B' }, style: 'solid', direction: 'forward' };
-    const e3: Edge = { from: { nodeId: 'A' }, to: { nodeId: 'B' }, style: 'solid', direction: 'forward', label: 'Uloží objednávku' };
+    const e1: Edge = {
+      from: { nodeId: 'A' },
+      to: { nodeId: 'B' },
+      style: 'solid',
+      direction: 'forward',
+    };
+    const e2: Edge = {
+      from: { nodeId: 'A' },
+      to: { nodeId: 'B' },
+      style: 'solid',
+      direction: 'forward',
+    };
+    const e3: Edge = {
+      from: { nodeId: 'A' },
+      to: { nodeId: 'B' },
+      style: 'solid',
+      direction: 'forward',
+      label: 'Uloží objednávku',
+    };
     const keys = assignEdgeKeys([e1, e2, e3]);
     expect(keys.get(e1)).toBe('A->B#edge');
     expect(keys.get(e2)).toBe('A->B#edge-2');

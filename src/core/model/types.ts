@@ -1,12 +1,6 @@
 export type DiagramKind = 'classes' | 'pages';
 
-export type StatusKind =
-  | 'unchanged'
-  | 'changed'
-  | 'new'
-  | 'proposed'
-  | 'removed'
-  | 'reference';
+export type StatusKind = 'unchanged' | 'changed' | 'new' | 'proposed' | 'removed' | 'reference';
 
 export type Visibility = '+' | '-' | '#' | '~' | '';
 

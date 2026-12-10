@@ -73,8 +73,7 @@ export const MethodRow = React.memo(function MethodRow({
               title={method.note}
               onPointerDown={(e) => e.stopPropagation()}
             >
-              i
-              <span className="dg-method-note-tooltip">{method.note}</span>
+              i<span className="dg-method-note-tooltip">{method.note}</span>
             </span>
           ) : null}
         </div>

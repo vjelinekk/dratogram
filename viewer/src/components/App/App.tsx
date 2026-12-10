@@ -8,10 +8,7 @@ import { TopBar } from '../TopBar/TopBar.js';
 import { useLayoutActions } from './hooks/useLayoutActions.js';
 import { useLayoutDocument } from './hooks/useLayoutDocument.js';
 
-function DraftBanner(props: {
-  onRestore: () => void;
-  onDiscard: () => void;
-}): React.ReactElement {
+function DraftBanner(props: { onRestore: () => void; onDiscard: () => void }): React.ReactElement {
   return (
     <div className="dg-draft-banner" role="status">
       <span>Máš neuložené lokální úpravy</span>
@@ -49,6 +46,8 @@ export function App(): React.ReactElement {
     setFitNonce,
   });
 
+  const { handleExportLayout } = actions;
+
   const handleGlobalKey = useCallback(
     (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey)) return;
@@ -59,15 +58,18 @@ export function App(): React.ReactElement {
         setSearchOpen((prev) => !prev);
       } else if (key === 's') {
         e.preventDefault();
-        void actions.handleExportLayout('download');
+        void handleExportLayout('download');
       }
     },
-    [actions.handleExportLayout],
+    [handleExportLayout],
   );
   useGlobalShortcuts(handleGlobalKey);
 
   const lightboxPage = useMemo(
-    () => (lightboxPageId ? doc.payload.diagram.pages.find((p) => p.id === lightboxPageId) ?? null : null),
+    () =>
+      lightboxPageId
+        ? (doc.payload.diagram.pages.find((p) => p.id === lightboxPageId) ?? null)
+        : null,
     [lightboxPageId, doc.payload.diagram.pages],
   );
 
@@ -87,7 +89,10 @@ export function App(): React.ReactElement {
         {...actions.topBarHandlers}
       />
       {doc.pendingDraft ? (
-        <DraftBanner onRestore={() => void doc.handleRestoreDraft()} onDiscard={doc.handleDiscardDraft} />
+        <DraftBanner
+          onRestore={() => void doc.handleRestoreDraft()}
+          onDiscard={doc.handleDiscardDraft}
+        />
       ) : null}
       <Canvas
         ref={canvasRef}

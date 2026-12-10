@@ -85,7 +85,9 @@ describe('serializeDiagram', () => {
           kind: 'enum',
           status: 'proposed',
           props: [],
-          methods: [{ id: 'label', visibility: '+', name: 'label', params: '', returnType: 'string' }],
+          methods: [
+            { id: 'label', visibility: '+', name: 'label', params: '', returnType: 'string' },
+          ],
         },
       ],
       pages: [],
@@ -179,7 +181,8 @@ describe('serializeDiagram', () => {
           viewport: 'tablet',
           source: {
             type: 'html',
-            content: '<style>\n  .bar { display: flex; }\n</style>\n<div class="bar"><h1>Order #104</h1></div>',
+            content:
+              '<style>\n  .bar { display: flex; }\n</style>\n<div class="bar"><h1>Order #104</h1></div>',
           },
           note: 'Line 1\nLine 2',
         },

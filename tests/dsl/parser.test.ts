@@ -27,10 +27,20 @@ describe('tokenize', () => {
     const tokens = tokenize('A..>B A-->B A->B [color: #3B4761]');
     const values = tokens.map((t) => t.value);
     expect(values).toEqual([
-      'A', '..>', 'B',
-      'A', '-->', 'B',
-      'A', '->', 'B',
-      '[', 'color', ':', '#3B4761', ']',
+      'A',
+      '..>',
+      'B',
+      'A',
+      '-->',
+      'B',
+      'A',
+      '->',
+      'B',
+      '[',
+      'color',
+      ':',
+      '#3B4761',
+      ']',
     ]);
   });
 
@@ -85,7 +95,9 @@ describe('parseDiagram', () => {
       file: 'src/OrderFacade.php',
       note: 'Hlavní fasáda.',
     });
-    expect(d.classes[0].props).toEqual([{ visibility: '-', name: 'repo', type: 'OrderRepository' }]);
+    expect(d.classes[0].props).toEqual([
+      { visibility: '-', name: 'repo', type: 'OrderRepository' },
+    ]);
     expect(d.classes[0].methods[0]).toMatchObject({
       id: 'createOrder',
       visibility: '+',
@@ -192,7 +204,11 @@ describe('parseDiagram', () => {
       }
     `;
     const d = parseDiagram(dg);
-    expect(d.classes[0]).toMatchObject({ id: 'PlainClass', title: 'PlainClass', status: 'unchanged' });
+    expect(d.classes[0]).toMatchObject({
+      id: 'PlainClass',
+      title: 'PlainClass',
+      status: 'unchanged',
+    });
     expect(d.classes[0].kind).toBeUndefined();
     expect(d.classes[1]).toMatchObject({ id: 'MyIface', kind: 'interface', status: 'unchanged' });
     expect(d.classes[2]).toMatchObject({ id: 'MyTrait', kind: 'trait', status: 'reference' });
@@ -208,7 +224,7 @@ describe('parseDiagram', () => {
       '    <div>',
       '      <span>ahoj</span>',
       '',
-      '      <span>světe \\\'\'\'</span>',
+      "      <span>světe \\'''</span>",
       '    </div>',
       "  '''",
       '}',
@@ -383,18 +399,34 @@ describe('parseDiagram', () => {
       { src: 'Diagram sequence "Bad"', line: 1, col: 9 },
       { src: 'Diagram classes\nClass A', line: 2, col: 1 },
       { src: 'Diagram classes "Ok"\nClass A {\n  + bad(\n}', line: 3, col: 8 },
-      { src: 'Diagram classes "Ok"\nClass A {\n  + m(): void [status: bogus]\n}', line: 3, col: 24 },
+      {
+        src: 'Diagram classes "Ok"\nClass A {\n  + m(): void [status: bogus]\n}',
+        line: 3,
+        col: 24,
+      },
       { src: 'Diagram classes "Ok"\nClass A {\n  + m(): void [unknown: 1]\n}', line: 3, col: 16 },
-      { src: 'Diagram pages "Ok"\nPage p "P" [viewport: tv] { src: "./a.html" }', line: 2, col: 23 },
-      { src: 'Diagram pages "Ok"\nPage p "P" {\n  src: "./a.html"\n  html: "<b>x</b>"\n}', line: 4, col: 3 },
+      {
+        src: 'Diagram pages "Ok"\nPage p "P" [viewport: tv] { src: "./a.html" }',
+        line: 2,
+        col: 23,
+      },
+      {
+        src: 'Diagram pages "Ok"\nPage p "P" {\n  src: "./a.html"\n  html: "<b>x</b>"\n}',
+        line: 4,
+        col: 3,
+      },
       { src: 'Diagram classes "Ok"\nClass A {\n  note: "unterminated\n}', line: 3, col: 9 },
-      { src: 'Diagram classes "Ok"\nNote n {\n  \'\'\'\n  unclosed\n}', line: 3, col: 3 },
+      { src: "Diagram classes \"Ok\"\nNote n {\n  '''\n  unclosed\n}", line: 3, col: 3 },
       { src: 'Diagram classes "Ok"\nA ->', line: 2, col: 5 },
       { src: 'Diagram classes "Ok"\nBogus Foo', line: 2, col: 1 },
       { src: 'Diagram classes "Ok"\ntoString Foo', line: 2, col: 1 },
       { src: 'Diagram classes "Ok"\nconstructor() {}', line: 2, col: 1 },
       { src: 'Diagram classes "Ok"\nClass A {\n  + noParens\n}', line: 4, col: 1 },
-      { src: 'Diagram classes "Ok"\nClass A {\n  props {\n    - repo OrderRepository\n  }\n}', line: 4, col: 12 },
+      {
+        src: 'Diagram classes "Ok"\nClass A {\n  props {\n    - repo OrderRepository\n  }\n}',
+        line: 4,
+        col: 12,
+      },
       { src: 'Diagram classes "Ok"\n@invalid', line: 2, col: 1 },
     ];
 

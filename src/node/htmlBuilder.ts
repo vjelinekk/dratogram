@@ -38,24 +38,16 @@ export function buildStandaloneHtml(options: {
   const { payload, templateHtml } = options;
 
   if (!templateHtml.includes(PAYLOAD_PLACEHOLDER)) {
-    throw new Error(
-      `Viewer template HTML is missing required ${PAYLOAD_PLACEHOLDER} placeholder`,
-    );
+    throw new Error(`Viewer template HTML is missing required ${PAYLOAD_PLACEHOLDER} placeholder`);
   }
 
   const escapedTitle = escapeHtmlText(payload.diagram.title);
   let output = templateHtml;
 
   if (/<title>[\s\S]*?<\/title>/i.test(output)) {
-    output = output.replace(
-      /<title>[\s\S]*?<\/title>/i,
-      () => `<title>${escapedTitle}</title>`,
-    );
+    output = output.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapedTitle}</title>`);
   } else if (/<\/head>/i.test(output)) {
-    output = output.replace(
-      /<\/head>/i,
-      () => `<title>${escapedTitle}</title></head>`,
-    );
+    output = output.replace(/<\/head>/i, () => `<title>${escapedTitle}</title></head>`);
   }
 
   const scriptTag = `<script id="dratogram-data" type="application/json">${escapeJsonForHtmlScript(payload)}</script>`;

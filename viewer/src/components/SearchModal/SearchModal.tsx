@@ -11,9 +11,8 @@ export interface SearchModalProps {
   onSelectTarget: (targetId: string, isHiddenNode: boolean) => void;
 }
 
-/** Command-palette modal for searching and jumping to classes, pages, and notes. */
-export function SearchModal(props: SearchModalProps): React.ReactElement | null {
-  const { open, onClose } = props;
+function SearchModalDialog(props: SearchModalProps): React.ReactElement {
+  const { onClose } = props;
   const {
     query,
     activeIndex,
@@ -25,10 +24,6 @@ export function SearchModal(props: SearchModalProps): React.ReactElement | null 
     handleQueryChange,
     handleInputKeyDown,
   } = useSearchModal(props);
-
-  if (!open) {
-    return null;
-  }
 
   return (
     <div className="dg-modal-backdrop" role="presentation" onClick={onClose}>
@@ -49,7 +44,12 @@ export function SearchModal(props: SearchModalProps): React.ReactElement | null 
             aria-hidden="true"
           >
             <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.5" />
-            <path d="m10.5 10.5 3 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <path
+              d="m10.5 10.5 3 3"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
           </svg>
           <input
             ref={inputRef}
@@ -99,4 +99,12 @@ export function SearchModal(props: SearchModalProps): React.ReactElement | null 
       </div>
     </div>
   );
+}
+
+/** Command-palette modal for searching and jumping to classes, pages, and notes. */
+export function SearchModal(props: SearchModalProps): React.ReactElement | null {
+  if (!props.open) {
+    return null;
+  }
+  return <SearchModalDialog {...props} />;
 }

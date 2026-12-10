@@ -61,7 +61,9 @@ export async function readExistingLayout(layoutPath: string): Promise<LayoutFile
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
       return null;
     }
-    throw new Error(`Invalid layout file "${layoutPath}": ${formatErrorMessage(err)}`);
+    throw new Error(`Invalid layout file "${layoutPath}": ${formatErrorMessage(err)}`, {
+      cause: err,
+    });
   }
 }
 
@@ -105,9 +107,7 @@ async function executeBuildPass(params: {
 export async function runBuild(options: BuildCommandOptions): Promise<BuildCommandResult> {
   const { cwd, stdout, stderr } = resolveStreams(options);
   const dgPath = path.resolve(cwd, options.filePath);
-  const outPath = options.outPath
-    ? path.resolve(cwd, options.outPath)
-    : defaultHtmlOutPath(dgPath);
+  const outPath = options.outPath ? path.resolve(cwd, options.outPath) : defaultHtmlOutPath(dgPath);
   const layoutPath = options.layoutPath
     ? path.resolve(cwd, options.layoutPath)
     : `${dgPath}.layout.json`;

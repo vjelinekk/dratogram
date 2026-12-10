@@ -30,22 +30,15 @@ export function useSearchModal(params: UseSearchModalParams) {
     [diagram, hiddenNodes, darkMode],
   );
   const filtered = useMemo(() => filterSearchEntries(entries, query), [entries, query]);
+  const clampedActiveIndex = filtered.length === 0 ? 0 : Math.min(activeIndex, filtered.length - 1);
 
   useEffect(() => {
     if (!open) return undefined;
-    setQuery('');
-    setActiveIndex(0);
     const id = requestAnimationFrame(() => {
       inputRef.current?.focus();
     });
     return () => cancelAnimationFrame(id);
   }, [open]);
-
-  useEffect(() => {
-    setActiveIndex((prev) =>
-      filtered.length === 0 ? 0 : Math.min(prev, filtered.length - 1),
-    );
-  }, [filtered.length]);
 
   const handleEscape = useCallback(
     (e: KeyboardEvent) => {
@@ -65,7 +58,7 @@ export function useSearchModal(params: UseSearchModalParams) {
     if (!container) return;
     const activeEl = container.querySelector<HTMLElement>('[data-active="true"]');
     activeEl?.scrollIntoView({ block: 'nearest' });
-  }, [activeIndex, open]);
+  }, [clampedActiveIndex, open]);
 
   const pickEntry = useCallback(
     (entry: SearchEntry) => {
@@ -94,18 +87,18 @@ export function useSearchModal(params: UseSearchModalParams) {
         }
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        const target = filtered[activeIndex];
+        const target = filtered[clampedActiveIndex];
         if (target) {
           pickEntry(target);
         }
       }
     },
-    [filtered, activeIndex, pickEntry],
+    [filtered, clampedActiveIndex, pickEntry],
   );
 
   return {
     query,
-    activeIndex,
+    activeIndex: clampedActiveIndex,
     setActiveIndex,
     filtered,
     inputRef,

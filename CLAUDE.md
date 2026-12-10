@@ -34,6 +34,8 @@ Projekt drží funkcionální styl rozdělený na tři zřetelné vrstvy:
 ## Ověření před commitem
 
 ```bash
+npm run lint
+npm run format:check
 npm run build
 npm run typecheck
 npx tsc -p viewer/tsconfig.json --noEmit

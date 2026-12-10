@@ -76,13 +76,7 @@ export async function computeInitialLayout(
         detailLevel,
         measuredSizes,
       )
-    : await runElkSubgraph(
-        allNodes,
-        diagram.groups,
-        diagram.edges,
-        detailLevel,
-        measuredSizes,
-      );
+    : await runElkSubgraph(allNodes, diagram.groups, diagram.edges, detailLevel, measuredSizes);
 
   const nodes: Record<string, Point> = {};
   for (const [id, pt] of Object.entries(positions)) {

@@ -193,9 +193,7 @@ function resolveMemberCallTargets(
     ) {
       return [];
     }
-    targetEntries.push(
-      ...resolvePropertyTargets(entry, propNode.text, byFqn, byFqnLower),
-    );
+    targetEntries.push(...resolvePropertyTargets(entry, propNode.text, byFqn, byFqnLower));
   } else {
     return [];
   }
@@ -262,10 +260,7 @@ function scanCallsInMethodBody(
       return;
     }
 
-    if (
-      node.type === 'member_call_expression' ||
-      node.type === 'nullsafe_member_call_expression'
-    ) {
+    if (node.type === 'member_call_expression' || node.type === 'nullsafe_member_call_expression') {
       emitCalls(resolveMemberCallTargets(node, entry, localParamTypes, byFqn, byFqnLower));
     } else if (node.type === 'scoped_call_expression') {
       emitCalls(resolveScopedCallTargets(node, entry, byFqn, byFqnLower));

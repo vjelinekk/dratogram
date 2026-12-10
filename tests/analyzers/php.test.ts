@@ -172,9 +172,7 @@ describe('phpAnalyzer & graphToDiagram', () => {
         e.kind === 'call',
     );
     expect(createCallEdges).toHaveLength(4);
-    expect(
-      createCallEdges.map((e) => `${e.to.nodeId}.${e.to.memberId}`).sort(),
-    ).toEqual([
+    expect(createCallEdges.map((e) => `${e.to.nodeId}.${e.to.memberId}`).sort()).toEqual([
       'App.Order.AuditTrait.audit',
       'App.Order.OrderFacade.normalizeId',
       'App.Order.OrderRepository.save',
@@ -376,7 +374,12 @@ describe('phpAnalyzer & graphToDiagram', () => {
 
     // Call edges: self/static -> helper, parent -> BaseWorker.init, \GlobalUtil::clean, $this->logger->info
     const runCalls = baseGraph.edges
-      .filter((e) => e.from.nodeId === 'App.Service.JobRunner' && e.from.memberId === 'run' && e.kind === 'call')
+      .filter(
+        (e) =>
+          e.from.nodeId === 'App.Service.JobRunner' &&
+          e.from.memberId === 'run' &&
+          e.kind === 'call',
+      )
       .map((e) => `${e.to.nodeId}.${e.to.memberId}`)
       .sort();
     expect(runCalls).toEqual([
@@ -445,7 +448,12 @@ describe('phpAnalyzer & graphToDiagram', () => {
     ).toBe(true);
 
     const notifyCalls = graph.edges
-      .filter((e) => e.from.nodeId === 'App.Notify.Notifier' && e.from.memberId === 'notify' && e.kind === 'call')
+      .filter(
+        (e) =>
+          e.from.nodeId === 'App.Notify.Notifier' &&
+          e.from.memberId === 'notify' &&
+          e.kind === 'call',
+      )
       .map((e) => `${e.to.nodeId}.${e.to.memberId}`)
       .sort();
     expect(notifyCalls).toEqual(['App.Mail.Mailer.findLog', 'App.Mail.Mailer.send']);
@@ -458,7 +466,9 @@ describe('phpAnalyzer & graphToDiagram', () => {
     const layered = graphToDiagram(graph, { title: 'PHP Layered' });
     expect(layered.layers?.map((l) => l.id)).toEqual(['facade', 'repository', 'model']);
     expect(layered.classes.find((c) => c.id === 'App.Order.OrderFacade')?.layer).toBe('facade');
-    expect(layered.classes.find((c) => c.id === 'App.Order.OrderRepository')?.layer).toBe('repository');
+    expect(layered.classes.find((c) => c.id === 'App.Order.OrderRepository')?.layer).toBe(
+      'repository',
+    );
     expect(layered.classes.find((c) => c.id === 'App.Order.OrderStatus')?.layer).toBe('model');
     expect(validateDiagram(layered).filter((i) => i.severity === 'error')).toEqual([]);
 

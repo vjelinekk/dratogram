@@ -10,10 +10,7 @@ import {
   graphToDiagram,
 } from '../node/analyzers/index.js';
 import { findGitTopLevel } from '../node/git.js';
-import {
-  collectSourceFilesFromDisk,
-  realpathPreservingLeaf,
-} from '../node/sourceScanner.js';
+import { collectSourceFilesFromDisk, realpathPreservingLeaf } from '../node/sourceScanner.js';
 import { runBuild } from './build.js';
 import { type CliIo, formatErrorMessage, resolveStreams, writeLine } from './io.js';
 
@@ -67,9 +64,7 @@ async function resolveDiffRepoAndPaths(
         repoDir = targetRepo;
       } else {
         const boundary = repoDir ?? targetRepo ?? cwd;
-        const badPath = rawPaths!.find(
-          (_raw, idx) => !isInsideDir(absInputPaths[idx], boundary),
-        );
+        const badPath = rawPaths!.find((_raw, idx) => !isInsideDir(absInputPaths[idx], boundary));
         throw new Error(
           `Path "${badPath ?? rawPaths![0]}" is outside git repository "${boundary}".`,
         );
@@ -85,14 +80,9 @@ async function resolveDiffRepoAndPaths(
   const scopedPaths: string[] = [];
   for (let i = 0; i < (absInputPaths?.length ?? 0); i += 1) {
     const target = realpathPreservingLeaf(absInputPaths![i]);
-    const rel = path
-      .relative(realRepoDir, target)
-      .replace(/\\/g, '/')
-      .replace(/\/+$/, '');
+    const rel = path.relative(realRepoDir, target).replace(/\\/g, '/').replace(/\/+$/, '');
     if (rel === '..' || rel.startsWith('../') || path.isAbsolute(rel)) {
-      throw new Error(
-        `Path "${rawPaths![i]}" resolves outside git repository "${realRepoDir}".`,
-      );
+      throw new Error(`Path "${rawPaths![i]}" resolves outside git repository "${realRepoDir}".`);
     }
     if (rel === '' || rel === '.') {
       coversRepoRoot = true;
@@ -107,10 +97,7 @@ async function resolveDiffRepoAndPaths(
   };
 }
 
-async function validateExplicitInputPaths(
-  cwd: string,
-  explicitPaths: string[],
-): Promise<void> {
+async function validateExplicitInputPaths(cwd: string, explicitPaths: string[]): Promise<void> {
   for (const rawPath of explicitPaths) {
     if (rawPath.trim().length === 0) {
       throw new Error('Input path cannot be empty.');
@@ -178,7 +165,8 @@ async function generateFromDisk(
 export async function runGenerate(options: GenerateCommandOptions): Promise<number> {
   const { cwd, stdout, stderr } = resolveStreams(options);
   const outPath = path.resolve(cwd, options.outPath);
-  const langs: AnalyzerLang[] = options.langs && options.langs.length > 0 ? options.langs : ['php', 'ts'];
+  const langs: AnalyzerLang[] =
+    options.langs && options.langs.length > 0 ? options.langs : ['php', 'ts'];
   const contextDepth = options.contextDepth ?? 1;
 
   try {

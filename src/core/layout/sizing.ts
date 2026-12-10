@@ -1,11 +1,4 @@
-import type {
-  ClassNode,
-  DetailLevel,
-  Edge,
-  Note,
-  PageNode,
-  Point,
-} from '../model/types.js';
+import type { ClassNode, DetailLevel, Edge, Note, PageNode, Point } from '../model/types.js';
 
 export const NOTE_DEFAULT_WIDTH = 250;
 export const NODE_VERTICAL_SPACING = 84;
@@ -51,8 +44,7 @@ export function estimateNoteSize(
 }
 
 function estimatePageNodeSize(node: PageNode, detailLevel: DetailLevel): NodeDimensions {
-  const scale =
-    detailLevel === 'methods' ? 1.4 : detailLevel === 'classes' ? 0.72 : 1;
+  const scale = detailLevel === 'methods' ? 1.4 : detailLevel === 'classes' ? 0.72 : 1;
   const width = Math.round(280 * scale);
   const header = 38;
   const routeBar = 28;

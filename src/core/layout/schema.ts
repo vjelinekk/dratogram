@@ -1,10 +1,4 @@
-import type {
-  DetailLevel,
-  EdgeMode,
-  LayoutFile,
-  Point,
-  ViewLayout,
-} from '../model/types.js';
+import type { DetailLevel, EdgeMode, LayoutFile, Point, ViewLayout } from '../model/types.js';
 
 const DETAIL_LEVELS = new Set<DetailLevel>(['all', 'methods', 'classes']);
 const EDGE_MODES = new Set<EdgeMode>(['all', 'focus', 'none']);
@@ -65,10 +59,7 @@ function parsePoint(value: unknown, context: string): Point {
   };
 }
 
-function parseNotePos(
-  value: unknown,
-  context: string,
-): Point & { width?: number } {
+function parseNotePos(value: unknown, context: string): Point & { width?: number } {
   const pt = parsePoint(value, context);
   const obj = value as Record<string, unknown>;
   if (obj.width === undefined) {
@@ -84,9 +75,7 @@ function parseNotePos(
 function parseDetailLevel(value: unknown, context: string): DetailLevel {
   if (value === undefined) return 'all';
   if (typeof value !== 'string' || !DETAIL_LEVELS.has(value as DetailLevel)) {
-    throw new Error(
-      `Invalid layout field ${context}: expected 'all' | 'methods' | 'classes'.`,
-    );
+    throw new Error(`Invalid layout field ${context}: expected 'all' | 'methods' | 'classes'.`);
   }
   return value as DetailLevel;
 }
@@ -178,9 +167,7 @@ function parseView(raw: unknown, viewId: string): ViewLayout {
     for (let i = 0; i < raw.hiddenNodes.length; i += 1) {
       const id = raw.hiddenNodes[i];
       if (typeof id !== 'string') {
-        throw new Error(
-          `Invalid layout field ${context}.hiddenNodes[${i}]: expected string.`,
-        );
+        throw new Error(`Invalid layout field ${context}.hiddenNodes[${i}]: expected string.`);
       }
       hiddenNodes.push(id);
     }
@@ -205,7 +192,7 @@ export function parseLayoutJson(raw: string): LayoutFile {
     parsed = JSON.parse(raw);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    throw new Error(`Invalid layout JSON: ${message}`);
+    throw new Error(`Invalid layout JSON: ${message}`, { cause: err });
   }
 
   if (!isPlainObject(parsed)) {

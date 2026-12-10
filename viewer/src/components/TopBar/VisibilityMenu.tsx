@@ -26,7 +26,10 @@ export function hasAnyLayerMembers(diagram: Diagram): boolean {
   );
 }
 
-function buildVisibilityData(diagram: Diagram, darkMode: boolean): {
+function buildVisibilityData(
+  diagram: Diagram,
+  darkMode: boolean,
+): {
   allNodes: NodeDescriptor[];
   layerSections: VisibilitySection[];
   groupedSections: VisibilitySection[];
@@ -155,6 +158,40 @@ export interface VisibilityMenuProps {
   onSetNodesVisibility: (nodeIds: string[], visible: boolean) => void;
 }
 
+function VisibilityLayerSections(props: {
+  layerSections: VisibilitySection[];
+  hiddenSet: Set<string>;
+  onSetNodesVisibility: (nodeIds: string[], visible: boolean) => void;
+}): React.ReactElement | null {
+  const { layerSections, hiddenSet, onSetNodesVisibility } = props;
+  if (layerSections.length === 0) return null;
+  return (
+    <div className="dg-vis-section dg-vis-layers-section">
+      <div className="dg-vis-sublabel">Vrstvy</div>
+      {layerSections.map((layer) => {
+        const visibleCount = layer.members.filter((m) => !hiddenSet.has(m.id)).length;
+        const allVisible = visibleCount === layer.members.length;
+        return (
+          <GroupCheckbox
+            key={layer.id}
+            checked={allVisible}
+            indeterminate={visibleCount > 0 && visibleCount < layer.members.length}
+            label={layer.title}
+            countText={`${visibleCount}/${layer.members.length}`}
+            color={layer.color}
+            onChange={() =>
+              onSetNodesVisibility(
+                layer.members.map((m) => m.id),
+                !allVisible,
+              )
+            }
+          />
+        );
+      })}
+    </div>
+  );
+}
+
 function VisibilitySectionList(props: {
   layerSections: VisibilitySection[];
   groupedSections: VisibilitySection[];
@@ -181,26 +218,11 @@ function VisibilitySectionList(props: {
 
   return (
     <div className="dg-vis-list">
-      {layerSections.length > 0 ? (
-        <div className="dg-vis-section dg-vis-layers-section">
-          <div className="dg-vis-sublabel">Vrstvy</div>
-          {layerSections.map((layer) => {
-            const visibleCount = layer.members.filter((m) => !hiddenSet.has(m.id)).length;
-            const allVisible = visibleCount === layer.members.length;
-            return (
-              <GroupCheckbox
-                key={layer.id}
-                checked={allVisible}
-                indeterminate={visibleCount > 0 && visibleCount < layer.members.length}
-                label={layer.title}
-                countText={`${visibleCount}/${layer.members.length}`}
-                color={layer.color}
-                onChange={() => onSetNodesVisibility(layer.members.map((m) => m.id), !allVisible)}
-              />
-            );
-          })}
-        </div>
-      ) : null}
+      <VisibilityLayerSections
+        layerSections={layerSections}
+        hiddenSet={hiddenSet}
+        onSetNodesVisibility={onSetNodesVisibility}
+      />
 
       {groupedSections.map((group) => {
         const visibleCount = group.members.filter((m) => !hiddenSet.has(m.id)).length;
@@ -215,7 +237,12 @@ function VisibilitySectionList(props: {
               label={group.title}
               countText={`${visibleCount}/${group.members.length}`}
               color={group.color}
-              onChange={() => onSetNodesVisibility(group.members.map((m) => m.id), !allVisible)}
+              onChange={() =>
+                onSetNodesVisibility(
+                  group.members.map((m) => m.id),
+                  !allVisible,
+                )
+              }
             />
             <div className="dg-vis-members">
               {filteredMembers.map((member) => (
@@ -287,14 +314,24 @@ function VisibilityPopover(props: {
           <button
             type="button"
             className="dg-link-btn"
-            onClick={() => onSetNodesVisibility(allNodes.map((n) => n.id), true)}
+            onClick={() =>
+              onSetNodesVisibility(
+                allNodes.map((n) => n.id),
+                true,
+              )
+            }
           >
             Zobrazit vše
           </button>
           <button
             type="button"
             className="dg-link-btn"
-            onClick={() => onSetNodesVisibility(allNodes.map((n) => n.id), false)}
+            onClick={() =>
+              onSetNodesVisibility(
+                allNodes.map((n) => n.id),
+                false,
+              )
+            }
           >
             Skrýt vše
           </button>

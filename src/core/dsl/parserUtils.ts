@@ -46,7 +46,15 @@ export const CLASS_KEYWORDS = new Map<string, string | undefined>([
   ['Enum', 'enum'],
 ]);
 
-export const CLASS_ATTRS = new Set(['kind', 'layer', 'status', 'color', 'file', 'namespace', 'note']);
+export const CLASS_ATTRS = new Set([
+  'kind',
+  'layer',
+  'status',
+  'color',
+  'file',
+  'namespace',
+  'note',
+]);
 export const METHOD_ATTRS = new Set(['id', 'status', 'tag', 'note']);
 export const PAGE_ATTRS = new Set(['route', 'layer', 'status', 'color', 'viewport', 'note']);
 export const EDGE_ATTRS = new Set(['id', 'style', 'direction', 'kind', 'status', 'color', 'label']);
@@ -246,11 +254,19 @@ export class TokenCursor {
 
     while (!this.check('rbracket')) {
       if (this.check('eof')) {
-        throw new DslSyntaxError(`Unclosed '[' in ${context} attributes`, lbracket.line, lbracket.col);
+        throw new DslSyntaxError(
+          `Unclosed '[' in ${context} attributes`,
+          lbracket.line,
+          lbracket.col,
+        );
       }
       const keyTok = this.expectIdent(`Expected attribute name in ${context}`);
       if (!allowedKeys.has(keyTok.value)) {
-        throw new DslSyntaxError(`Unknown attribute '${keyTok.value}' in ${context}`, keyTok.line, keyTok.col);
+        throw new DslSyntaxError(
+          `Unknown attribute '${keyTok.value}' in ${context}`,
+          keyTok.line,
+          keyTok.col,
+        );
       }
       this.expect('colon', `Expected ':' after attribute '${keyTok.value}'`);
       const valTok = this.peek();
@@ -260,7 +276,11 @@ export class TokenCursor {
         valTok.kind !== 'ident' &&
         valTok.kind !== 'number'
       ) {
-        throw new DslSyntaxError(`Expected value for attribute '${keyTok.value}'`, valTok.line, valTok.col);
+        throw new DslSyntaxError(
+          `Expected value for attribute '${keyTok.value}'`,
+          valTok.line,
+          valTok.col,
+        );
       }
       this.advance();
       attrs[keyTok.value] = { value: valTok.value, token: valTok };
@@ -319,12 +339,20 @@ export class TokenCursor {
 
     while (true) {
       const tok = this.peek();
-      const atTopDepth = angleDepth === 0 && parenDepth === 0 && bracketDepth === 0 && braceDepth === 0;
+      const atTopDepth =
+        angleDepth === 0 && parenDepth === 0 && bracketDepth === 0 && braceDepth === 0;
 
       if (tok.kind === 'eof') break;
       if (atTopDepth && tok.kind === 'rbrace') break;
-      if (atTopDepth && collected.length > 0 && tok.line > collected[collected.length - 1].line) break;
-      if (atTopDepth && stopOnAttrs && tok.kind === 'lbracket' && this.startsMethodAttributeBlock(collected.length > 0)) break;
+      if (atTopDepth && collected.length > 0 && tok.line > collected[collected.length - 1].line)
+        break;
+      if (
+        atTopDepth &&
+        stopOnAttrs &&
+        tok.kind === 'lbracket' &&
+        this.startsMethodAttributeBlock(collected.length > 0)
+      )
+        break;
 
       this.advance();
       collected.push(tok);
@@ -342,7 +370,10 @@ export class TokenCursor {
     return collected;
   }
 
-  parseMethodParamTokens(methodName: string, lparen: SpanToken): { paramTokens: SpanToken[]; rparen: SpanToken } {
+  parseMethodParamTokens(
+    methodName: string,
+    lparen: SpanToken,
+  ): { paramTokens: SpanToken[]; rparen: SpanToken } {
     const paramTokens: SpanToken[] = [];
     let parenDepth = 1;
     let braceDepth = 0;

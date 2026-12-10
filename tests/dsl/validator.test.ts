@@ -229,7 +229,9 @@ describe('validateDiagram', () => {
     expect(issues.filter((i) => i.severity === 'error')).toEqual([]);
     const warnings = issues.filter((i) => i.severity === 'warning');
     expect(warnings).toHaveLength(3);
-    expect(warnings.some((w) => w.message.includes('https://cdn.example.com/reset.css'))).toBe(true);
+    expect(warnings.some((w) => w.message.includes('https://cdn.example.com/reset.css'))).toBe(
+      true,
+    );
     expect(warnings.some((w) => w.message.includes('http://cdn.example.com/bg.jpg'))).toBe(true);
     expect(warnings.some((w) => w.message.includes('https://example.com/banner.png'))).toBe(true);
   });
@@ -339,7 +341,9 @@ describe('validateDiagram', () => {
     `);
     const issues = validateDiagram(badLayers);
     expect(issues.some((i) => i.code === 'duplicate-layer-id')).toBe(true);
-    expect(issues.some((i) => i.code === 'unknown-layer' && i.message.includes('missing_layer'))).toBe(true);
+    expect(
+      issues.some((i) => i.code === 'unknown-layer' && i.message.includes('missing_layer')),
+    ).toBe(true);
   });
 
   it('validates pure AST rules via validateDiagramAst including wrong-diagram-node and inline external URLs', () => {

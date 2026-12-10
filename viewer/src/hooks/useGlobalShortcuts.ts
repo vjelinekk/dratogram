@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 export interface GlobalShortcutsOptions {
   enabled?: boolean;
@@ -13,7 +13,9 @@ export function useGlobalShortcuts(
 ): void {
   const { enabled = true, capture = false, target = 'window' } = options;
   const handlerRef = useRef(onKeyDown);
-  handlerRef.current = onKeyDown;
+  useLayoutEffect(() => {
+    handlerRef.current = onKeyDown;
+  });
 
   useEffect(() => {
     if (!enabled) return undefined;

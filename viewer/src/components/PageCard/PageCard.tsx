@@ -8,10 +8,7 @@ import type {
 } from '../../../../src/core/model/types.js';
 import type { PageNodeRenderProps } from '../Canvas/Canvas.js';
 
-export const PAGE_VIEWPORT_DIMENSIONS: Record<
-  ViewportPreset,
-  { width: number; height: number }
-> = {
+export const PAGE_VIEWPORT_DIMENSIONS: Record<ViewportPreset, { width: number; height: number }> = {
   desktop: { width: 1280, height: 800 },
   tablet: { width: 834, height: 1112 },
   mobile: { width: 390, height: 844 },

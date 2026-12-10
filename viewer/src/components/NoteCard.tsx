@@ -52,10 +52,7 @@ export const NoteCard = React.memo(function NoteCard(props: NoteCardProps) {
           <span className="dg-note-title">{note.title}</span>
         </div>
       ) : null}
-      <div
-        className="dg-note-body"
-        dangerouslySetInnerHTML={{ __html: renderedHtml }}
-      />
+      <div className="dg-note-body" dangerouslySetInnerHTML={{ __html: renderedHtml }} />
       <div
         className="dg-note-resize-handle"
         title="Změnit šířku poznámky"

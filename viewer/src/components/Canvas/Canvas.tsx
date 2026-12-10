@@ -240,7 +240,9 @@ function CanvasWorld(props: {
   return (
     <div
       className="dg-canvas-world"
-      style={{ transform: `translate(${view.viewport.x}px, ${view.viewport.y}px) scale(${view.viewport.zoom})` }}
+      style={{
+        transform: `translate(${view.viewport.x}px, ${view.viewport.y}px) scale(${view.viewport.zoom})`,
+      }}
     >
       {showLayers ? (
         <LayerBands diagram={diagram} nodeRects={meas.nodeRects} hiddenNodes={meas.hiddenSet} />
@@ -311,8 +313,15 @@ function CanvasWorld(props: {
 
 /** Interactive pan/zoom canvas rendering layers, groups, orthogonal edges, cards, and notes. */
 export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(props, ref) {
-  const { diagram, view, darkMode, showGrid, showLayers = true, selectedNodeId, topOffsetPx = 0 } =
-    props;
+  const {
+    diagram,
+    view,
+    darkMode,
+    showGrid,
+    showLayers = true,
+    selectedNodeId,
+    topOffsetPx = 0,
+  } = props;
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const meas = useCanvasMeasurements({ diagram, view, showLayers });
@@ -352,16 +361,19 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
     onUpdateEdgeBendPoints: props.onUpdateEdgeBendPoints,
   });
 
+  const { fitToScreen, zoomBy, focusNode } = vp;
+  const { getMeasuredSizes } = meas;
+
   useImperativeHandle(
     ref,
     () => ({
-      fitToScreen: vp.fitToScreen,
-      zoomIn: () => vp.zoomBy(1.2),
-      zoomOut: () => vp.zoomBy(1 / 1.2),
-      focusNode: vp.focusNode,
-      getMeasuredSizes: meas.getMeasuredSizes,
+      fitToScreen,
+      zoomIn: () => zoomBy(1.2),
+      zoomOut: () => zoomBy(1 / 1.2),
+      focusNode,
+      getMeasuredSizes,
     }),
-    [vp.fitToScreen, vp.zoomBy, vp.focusNode, meas.getMeasuredSizes],
+    [fitToScreen, zoomBy, focusNode, getMeasuredSizes],
   );
 
   const viewportClasses = [

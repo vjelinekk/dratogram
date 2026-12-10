@@ -1,5 +1,5 @@
 :root,
-[data-theme="dark"] {
+[data-theme='dark'] {
   color-scheme: dark;
   --dg-bg: #131720;
   --dg-grid-dot: #242b3b;
@@ -27,11 +27,12 @@
   --dg-hud-border: #334059;
   --dg-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
   --dg-shadow-selected: 0 0 0 2px var(--dg-accent), 0 14px 32px rgba(0, 0, 0, 0.5);
-  --dg-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
-  --dg-font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --dg-font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+  --dg-font-mono:
+    ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
 }
 
-[data-theme="light"] {
+[data-theme='light'] {
   color-scheme: light;
   --dg-bg: #f1f5f9;
   --dg-grid-dot: #cbd5e1;
@@ -142,7 +143,9 @@ body,
   stroke-linejoin: round;
   stroke-linecap: round;
   pointer-events: none;
-  transition: opacity 0.15s ease, stroke-width 0.12s ease;
+  transition:
+    opacity 0.15s ease,
+    stroke-width 0.12s ease;
 }
 
 .dg-edge-group.is-dimmed {
@@ -175,7 +178,9 @@ body,
   border: 1.5px dashed var(--dg-group-border);
   background: var(--dg-group-bg);
   pointer-events: none;
-  transition: opacity 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .dg-group-box.is-dimmed {
@@ -220,7 +225,9 @@ body,
   pointer-events: auto;
   cursor: grab;
   overflow: hidden;
-  transition: opacity 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .dg-group-collapsed:active {
@@ -312,7 +319,10 @@ body,
   border: 1px solid var(--dg-card-border);
   box-shadow: var(--dg-shadow);
   pointer-events: auto;
-  transition: opacity 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .dg-class-card {
@@ -333,7 +343,9 @@ body,
 .dg-class-card.is-highlighted,
 .dg-page-card.is-highlighted {
   border-color: var(--dg-accent);
-  box-shadow: 0 0 0 1px var(--dg-accent), var(--dg-shadow);
+  box-shadow:
+    0 0 0 1px var(--dg-accent),
+    var(--dg-shadow);
 }
 
 .dg-class-card.is-selected,
@@ -402,7 +414,10 @@ body,
   color: rgba(255, 255, 255, 0.72);
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.12s ease, background 0.12s ease, color 0.12s ease;
+  transition:
+    opacity 0.12s ease,
+    background 0.12s ease,
+    color 0.12s ease;
   padding: 0;
   flex-shrink: 0;
 }
@@ -640,19 +655,19 @@ body,
   color: #fca5a5;
 }
 
-[data-theme="light"] .dg-method-tag.status-new {
+[data-theme='light'] .dg-method-tag.status-new {
   color: #166534;
 }
 
-[data-theme="light"] .dg-method-tag.status-changed {
+[data-theme='light'] .dg-method-tag.status-changed {
   color: #92400e;
 }
 
-[data-theme="light"] .dg-method-tag.status-proposed {
+[data-theme='light'] .dg-method-tag.status-proposed {
   color: #5b21b6;
 }
 
-[data-theme="light"] .dg-method-tag.status-removed {
+[data-theme='light'] .dg-method-tag.status-removed {
   color: #991b1b;
 }
 
@@ -1236,7 +1251,7 @@ body,
   white-space: nowrap;
 }
 
-[data-theme="light"] .dg-new-nodes-badge {
+[data-theme='light'] .dg-new-nodes-badge {
   color: #047857;
 }
 
@@ -1429,7 +1444,7 @@ body,
   cursor: pointer;
 }
 
-[data-theme="light"] .dg-reveal-banner-btn {
+[data-theme='light'] .dg-reveal-banner-btn {
   color: #047857;
 }
 
@@ -1579,7 +1594,7 @@ body,
   font-weight: 700;
 }
 
-[data-theme="light"] .dg-badge-new {
+[data-theme='light'] .dg-badge-new {
   color: #047857;
 }
 

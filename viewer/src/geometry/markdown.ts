@@ -72,9 +72,7 @@ function renderInlineMarkdown(
   return { html: result, firstSwatchColor };
 }
 
-function renderListHtml(
-  items: Array<{ html: string; swatchColor: string | null }>,
-): string {
+function renderListHtml(items: Array<{ html: string; swatchColor: string | null }>): string {
   const hasAnySwatch = items.some((item) => item.swatchColor !== null);
   const rendered = items
     .map((item) => {

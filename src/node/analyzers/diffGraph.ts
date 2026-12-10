@@ -137,9 +137,7 @@ function diffSingleClass(
     };
   }
 
-  const baseMethodById = new Map<string, AnalyzedMethod>(
-    baseCls.methods.map((m) => [m.id, m]),
-  );
+  const baseMethodById = new Map<string, AnalyzedMethod>(baseCls.methods.map((m) => [m.id, m]));
   const headMethodIds = new Set<string>(headCls.methods.map((m) => m.id));
   const mergedMethods: AnalyzedMethod[] = [];
   const newMethodIds: string[] = [];
@@ -178,11 +176,7 @@ function diffSingleClass(
   };
 }
 
-function runContextBfs(
-  seeds: Set<string>,
-  edges: AnalyzedEdge[],
-  maxDepth: number,
-): Set<string> {
+function runContextBfs(seeds: Set<string>, edges: AnalyzedEdge[], maxDepth: number): Set<string> {
   const visited = new Set<string>(seeds);
   if (maxDepth <= 0 || seeds.size === 0) {
     return visited;
@@ -322,11 +316,7 @@ export function computeDiffGraph(options: ComputeDiffGraphOptions): AnalyzedGrap
     return { classes: [], edges: [] };
   }
 
-  const visibleNodeIds = runContextBfs(
-    diffClassIds,
-    headGraph.edges,
-    Math.max(0, contextDepth),
-  );
+  const visibleNodeIds = runContextBfs(diffClassIds, headGraph.edges, Math.max(0, contextDepth));
   const includedClasses: AnalyzedClass[] = [
     ...diffedHeadClasses.filter((cls) => visibleNodeIds.has(cls.id)),
     ...removedClasses,

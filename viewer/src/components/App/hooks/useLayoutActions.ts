@@ -193,7 +193,9 @@ function useViewActions(
 
   const handleSwitchView = useCallback(
     (viewId: string) => {
-      mutateLayout((prev) => (Object.hasOwn(prev.views, viewId) ? { ...prev, currentView: viewId } : prev));
+      mutateLayout((prev) =>
+        Object.hasOwn(prev.views, viewId) ? { ...prev, currentView: viewId } : prev,
+      );
       setSelectedNodeId(null);
     },
     [mutateLayout, setSelectedNodeId],
@@ -263,11 +265,7 @@ function useLayoutIoActions(params: {
     async (mode: 'download' | 'copy' | 'fsaa') => {
       try {
         const pruned = pruneLayoutForExport(doc.layout, doc.payload.diagram);
-        const outcome = await saveLayoutExport(
-          pruned,
-          doc.payload.suggestedLayoutFilename,
-          mode,
-        );
+        const outcome = await saveLayoutExport(pruned, doc.payload.suggestedLayoutFilename, mode);
         if (outcome === 'downloaded' || outcome === 'saved') {
           doc.clearPendingDraftWrite();
           safeClearDraft(getSafeStorage(), doc.draftKey);
@@ -394,7 +392,8 @@ export function useLayoutActions(params: {
       onToggleLayers: handleToggleLayers,
       onToggleTheme: handleToggleTheme,
       onRunAutoLayout: () => void ioActions.handleRunAutoLayout(),
-      onExportLayout: (mode: 'download' | 'copy' | 'fsaa') => void ioActions.handleExportLayout(mode),
+      onExportLayout: (mode: 'download' | 'copy' | 'fsaa') =>
+        void ioActions.handleExportLayout(mode),
       onImportLayoutFile: (file: File) => void ioActions.handleImportLayoutFile(file),
     },
     canvasHandlers: {

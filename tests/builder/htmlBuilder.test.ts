@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createEmptyLayout } from '../../src/core/layout/schema.js';
-import {
-  buildStandaloneHtml,
-  escapeJsonForHtmlScript,
-} from '../../src/node/htmlBuilder.js';
+import { buildStandaloneHtml, escapeJsonForHtmlScript } from '../../src/node/htmlBuilder.js';
 import type { ViewerPayload } from '../../src/node/htmlBuilder.js';
 
 describe('htmlBuilder', () => {
@@ -84,9 +81,7 @@ describe('htmlBuilder', () => {
 
     const output = buildStandaloneHtml({ payload, templateHtml });
 
-    expect(output).toContain(
-      '<title>Orders &amp; &lt;Checkout&gt; &quot;v1&quot;</title>',
-    );
+    expect(output).toContain('<title>Orders &amp; &lt;Checkout&gt; &quot;v1&quot;</title>');
     expect(output).not.toContain('<!--DRATOGRAM_PAYLOAD-->');
 
     const match = output.match(

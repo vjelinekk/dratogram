@@ -14,8 +14,7 @@ function collectTypeClassIds(
 
   const checkSymbol = (sym: ts.Symbol | undefined): void => {
     if (!sym) return;
-    const resolved =
-      sym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(sym) : sym;
+    const resolved = sym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(sym) : sym;
     for (const decl of resolved.declarations ?? []) {
       const classId = declToClassId.get(decl);
       if (classId) out.add(classId);
@@ -31,8 +30,8 @@ function collectTypeClassIds(
     }
   }
 
-  const typeArgs = (type as ts.TypeReference).typeArguments
-    ?? checker.getTypeArguments(type as ts.TypeReference);
+  const typeArgs =
+    (type as ts.TypeReference).typeArguments ?? checker.getTypeArguments(type as ts.TypeReference);
   if (typeArgs && typeArgs.length > 0) {
     for (const arg of typeArgs) {
       collectTypeClassIds(arg, checker, declToClassId, visited, out);
@@ -90,7 +89,9 @@ function scanCallsInNode(
       const target = resolveCallTarget(node, checker, declToMethodTarget);
       if (target && !(target.nodeId === from.nodeId && target.memberId === from.memberId)) {
         edges.push({
-          from: from.memberId ? { nodeId: from.nodeId, memberId: from.memberId } : { nodeId: from.nodeId },
+          from: from.memberId
+            ? { nodeId: from.nodeId, memberId: from.memberId }
+            : { nodeId: from.nodeId },
           to: target,
           style: 'solid',
           direction: 'forward',

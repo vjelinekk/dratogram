@@ -59,9 +59,7 @@ describe('typeScriptAnalyzer & graphToDiagram', () => {
     expect(orderStatus?.kind).toBe('enum');
     expect(orderStatus?.props.map((p) => p.name)).toEqual(['Pending', 'Confirmed', 'Cancelled']);
 
-    expect(adminService?.props).toEqual([
-      { visibility: '-', name: 'repo', type: 'OrderRepo' },
-    ]);
+    expect(adminService?.props).toEqual([{ visibility: '-', name: 'repo', type: 'OrderRepo' }]);
 
     const createMethod = adminService?.methods.find((m) => m.name === 'create');
     const validateMethod = adminService?.methods.find((m) => m.name === 'validate');
@@ -372,7 +370,9 @@ describe('typeScriptAnalyzer & graphToDiagram', () => {
               file: 'src/api/Client.ts',
               namespace: 'src/api',
               props: [],
-              methods: [{ id: 'send', visibility: '+', name: 'send', params: raw, returnType: 'void' }],
+              methods: [
+                { id: 'send', visibility: '+', name: 'send', params: raw, returnType: 'void' },
+              ],
             },
           ],
           edges: [],

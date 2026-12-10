@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  computeInitialLayout,
-  placeNewNodes,
-} from '../../src/core/layout/autoLayout.js';
+import { computeInitialLayout, placeNewNodes } from '../../src/core/layout/autoLayout.js';
 import { estimateNodeSize } from '../../src/core/layout/sizing.js';
 import type { ClassNode, Diagram, PageNode, Point } from '../../src/core/model/types.js';
 
@@ -15,12 +12,7 @@ interface Box {
 }
 
 function boxesOverlap(a: Box, b: Box): boolean {
-  return (
-    a.x < b.x + b.width &&
-    a.x + a.width > b.x &&
-    a.y < b.y + b.height &&
-    a.y + a.height > b.y
-  );
+  return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
 }
 
 function assertNoOverlaps(boxes: Box[]): void {
@@ -34,11 +26,7 @@ function assertNoOverlaps(boxes: Box[]): void {
   }
 }
 
-function makeClass(
-  id: string,
-  title: string,
-  opts: Partial<ClassNode> = {},
-): ClassNode {
+function makeClass(id: string, title: string, opts: Partial<ClassNode> = {}): ClassNode {
   return {
     id,
     title,
@@ -425,10 +413,7 @@ describe('placeNewNodes', () => {
       'all',
     );
 
-    expect(Object.keys(placed).sort()).toEqual([
-      'App.Admin.AuditLog',
-      'App.Admin.OrderPresenter',
-    ]);
+    expect(Object.keys(placed).sort()).toEqual(['App.Admin.AuditLog', 'App.Admin.OrderPresenter']);
 
     const allPositions: Record<string, Point> = { ...existingPositions, ...placed };
     const boxes: Box[] = diagram.classes.map((cls) => {
@@ -492,7 +477,9 @@ describe('placeNewNodes', () => {
     });
     const repo = makeClass('OrderRepository', 'OrderRepository', {
       file: 'src/Order/OrderRepository.php',
-      methods: [{ id: 'save', visibility: '+', name: 'save', params: 'order: object', returnType: 'void' }],
+      methods: [
+        { id: 'save', visibility: '+', name: 'save', params: 'order: object', returnType: 'void' },
+      ],
     });
     const status = makeClass('OrderStatus', 'OrderStatus', {
       file: 'src/Order/OrderStatus.php',
@@ -524,7 +511,13 @@ describe('placeNewNodes', () => {
           label: 'používá stav',
         },
       ],
-      groups: [{ id: 'g', title: 'Order modul', members: ['OrderFacade', 'OrderRepository', 'OrderStatus'] }],
+      groups: [
+        {
+          id: 'g',
+          title: 'Order modul',
+          members: ['OrderFacade', 'OrderRepository', 'OrderStatus'],
+        },
+      ],
       notes: [],
     };
 
@@ -536,14 +529,21 @@ describe('placeNewNodes', () => {
 
     const { nodes } = await computeInitialLayout(diagram, 'all', measured);
     const facadeBox = { id: 'OrderFacade', ...nodes.OrderFacade, ...measured.OrderFacade };
-    const repoBox = { id: 'OrderRepository', ...nodes.OrderRepository, ...measured.OrderRepository };
+    const repoBox = {
+      id: 'OrderRepository',
+      ...nodes.OrderRepository,
+      ...measured.OrderRepository,
+    };
     const statusBox = { id: 'OrderStatus', ...nodes.OrderStatus, ...measured.OrderStatus };
 
     assertNoOverlaps([facadeBox, repoBox, statusBox]);
     // Generous horizontal gap for edge labels (>= 160px between layers)
-    expect(Math.min(repoBox.x, statusBox.x) - (facadeBox.x + facadeBox.width)).toBeGreaterThanOrEqual(160);
+    expect(
+      Math.min(repoBox.x, statusBox.x) - (facadeBox.x + facadeBox.width),
+    ).toBeGreaterThanOrEqual(160);
     // Generous vertical gap between stacked siblings in the same layer (>= 70px)
-    const [topBox, bottomBox] = repoBox.y < statusBox.y ? [repoBox, statusBox] : [statusBox, repoBox];
+    const [topBox, bottomBox] =
+      repoBox.y < statusBox.y ? [repoBox, statusBox] : [statusBox, repoBox];
     expect(bottomBox.y - (topBox.y + topBox.height)).toBeGreaterThanOrEqual(70);
   });
 
@@ -552,7 +552,9 @@ describe('placeNewNodes', () => {
     const facade = makeClass('OrderFacade', 'OrderFacade', { layer: 'facade' });
     const repo = makeClass('OrderRepository', 'OrderRepository', { layer: 'repository' });
     const billingFacade = makeClass('InvoiceFacade', 'InvoiceFacade', { layer: 'facade' });
-    const billingRepo = makeClass('InvoiceRepository', 'InvoiceRepository', { layer: 'repository' });
+    const billingRepo = makeClass('InvoiceRepository', 'InvoiceRepository', {
+      layer: 'repository',
+    });
     const helper = makeClass('LegacyHelper', 'LegacyHelper');
 
     const diagram: Diagram = {
@@ -566,11 +568,27 @@ describe('placeNewNodes', () => {
       classes: [presenter, facade, repo, billingFacade, billingRepo, helper],
       pages: [],
       edges: [
-        { from: { nodeId: 'OrderPresenter' }, to: { nodeId: 'OrderFacade' }, style: 'solid', direction: 'forward', label: 'volá fasádu' },
-        { from: { nodeId: 'OrderFacade' }, to: { nodeId: 'OrderRepository' }, style: 'solid', direction: 'forward', label: 'uloží' },
+        {
+          from: { nodeId: 'OrderPresenter' },
+          to: { nodeId: 'OrderFacade' },
+          style: 'solid',
+          direction: 'forward',
+          label: 'volá fasádu',
+        },
+        {
+          from: { nodeId: 'OrderFacade' },
+          to: { nodeId: 'OrderRepository' },
+          style: 'solid',
+          direction: 'forward',
+          label: 'uloží',
+        },
       ],
       groups: [
-        { id: 'orders', title: 'Objednávky', members: ['OrderPresenter', 'OrderFacade', 'OrderRepository'] },
+        {
+          id: 'orders',
+          title: 'Objednávky',
+          members: ['OrderPresenter', 'OrderFacade', 'OrderRepository'],
+        },
         { id: 'billing', title: 'Fakturace', members: ['InvoiceFacade', 'InvoiceRepository'] },
       ],
       notes: [],

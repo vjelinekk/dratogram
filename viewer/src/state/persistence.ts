@@ -78,11 +78,7 @@ export function safeReadDraft(storage: Storage | null, key: string): LayoutFile 
 }
 
 /** Write a layout draft to storage best-effort without throwing on quota/security errors. */
-export function safeWriteDraft(
-  storage: Storage | null,
-  key: string,
-  layout: LayoutFile,
-): boolean {
+export function safeWriteDraft(storage: Storage | null, key: string, layout: LayoutFile): boolean {
   if (!storage) {
     return false;
   }
@@ -309,11 +305,7 @@ export async function saveLayoutExport(
       typeof globalThis.window !== 'undefined'
         ? (globalThis.window as unknown as WindowWithSavePicker)
         : undefined;
-    if (
-      win &&
-      canUseFileSystemAccess(win) &&
-      typeof win.showSaveFilePicker === 'function'
-    ) {
+    if (win && canUseFileSystemAccess(win) && typeof win.showSaveFilePicker === 'function') {
       const handle = await win.showSaveFilePicker({
         suggestedName: filename,
         types: [

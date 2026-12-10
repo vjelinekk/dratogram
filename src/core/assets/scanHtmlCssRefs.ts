@@ -42,30 +42,19 @@ const CSS_COMMENT_RE = /\/\*[\s\S]*?\*\//g;
 
 const INLINE_STYLE_TAG_RE =
   /<!--[\s\S]*?-->|<style(\b(?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/style>/gi;
-const LINK_TAG_RE =
-  /<!--[\s\S]*?-->|<link\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
-const IMG_TAG_RE =
-  /<!--[\s\S]*?-->|<img\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
-const INLINE_STYLE_ATTR_RE =
-  /<!--[\s\S]*?-->|((?:^|[\s/])style\s*=\s*)(?:"([^"]*)"|'([^']*)')/gi;
+const LINK_TAG_RE = /<!--[\s\S]*?-->|<link\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
+const IMG_TAG_RE = /<!--[\s\S]*?-->|<img\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
+const INLINE_STYLE_ATTR_RE = /<!--[\s\S]*?-->|((?:^|[\s/])style\s*=\s*)(?:"([^"]*)"|'([^']*)')/gi;
 
-const CSS_URL_PATTERN =
-  'url\\(\\s*(?:"([^"]*)"|\'([^\']*)\'|([^)\\s"\']+))\\s*\\)';
-const CSS_IMPORT_CORE =
-  `@import\\s+(?:${CSS_URL_PATTERN}|"([^"]*)"|'([^']*)')([^;]*)`;
+const CSS_URL_PATTERN = 'url\\(\\s*(?:"([^"]*)"|\'([^\']*)\'|([^)\\s"\']+))\\s*\\)';
+const CSS_IMPORT_CORE = `@import\\s+(?:${CSS_URL_PATTERN}|"([^"]*)"|'([^']*)')([^;]*)`;
 
-const CSS_COMMENT_OR_IMPORT_RE = new RegExp(
-  `\\/\\*[\\s\\S]*?\\*\\/|${CSS_IMPORT_CORE};`,
-  'gi',
-);
+const CSS_COMMENT_OR_IMPORT_RE = new RegExp(`\\/\\*[\\s\\S]*?\\*\\/|${CSS_IMPORT_CORE};`, 'gi');
 const CSS_COMMENT_OR_IMPORT_SCAN_RE = new RegExp(
   `\\/\\*[\\s\\S]*?\\*\\/|${CSS_IMPORT_CORE};?`,
   'gi',
 );
-const CSS_COMMENT_OR_URL_RE = new RegExp(
-  `\\/\\*[\\s\\S]*?\\*\\/|${CSS_URL_PATTERN}`,
-  'gi',
-);
+const CSS_COMMENT_OR_URL_RE = new RegExp(`\\/\\*[\\s\\S]*?\\*\\/|${CSS_URL_PATTERN}`, 'gi');
 
 /** Strip `<!-- ... -->` comments from HTML text. */
 export function stripHtmlComments(html: string): string {
@@ -184,8 +173,7 @@ export function scanHtmlRefs(html: string): ScannedHtmlRefs {
     const rel = getHtmlAttribute(attrs, 'rel') ?? '';
     const relTokens = rel.toLowerCase().split(/\s+/).filter(Boolean);
     const hasStylesheetRel = relTokens.includes('stylesheet');
-    const isStylesheet =
-      hasStylesheetRel || stripQueryAndHash(href).toLowerCase().endsWith('.css');
+    const isStylesheet = hasStylesheetRel || stripQueryAndHash(href).toLowerCase().endsWith('.css');
     links.push({ href, hasStylesheetRel, isStylesheet });
   }
 

@@ -108,11 +108,7 @@ export function loadCompilerOptions(
     return { ...DEFAULT_COMPILER_OPTIONS };
   }
 
-  const parsed = ts.parseJsonConfigFileContent(
-    readResult.config,
-    ts.sys,
-    path.dirname(configPath),
-  );
+  const parsed = ts.parseJsonConfigFileContent(readResult.config, ts.sys, path.dirname(configPath));
   if (parsed.errors.length > 0) {
     return { ...DEFAULT_COMPILER_OPTIONS };
   }

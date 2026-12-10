@@ -88,7 +88,9 @@ function formatParameterList(
     const nameText = sanitizeDslText(param.name.getText(sf));
     const optional = param.questionToken || param.initializer ? '?' : '';
     const typeText = formatTypeNodeOrInferred(param.type, param, sf, checker);
-    formatted.push(typeText ? `${rest}${nameText}${optional}: ${typeText}` : `${rest}${nameText}${optional}`);
+    formatted.push(
+      typeText ? `${rest}${nameText}${optional}: ${typeText}` : `${rest}${nameText}${optional}`,
+    );
   }
   return formatted.join(', ');
 }
@@ -306,9 +308,7 @@ function extractDeclaration(
 ): ExtractedDeclEntry {
   const fileDir = path.posix.dirname(relPath);
   const baseDir = fileDir === '.' ? '' : fileDir;
-  const namespace = nsChain.length > 0
-    ? [baseDir, ...nsChain].filter(Boolean).join('/')
-    : baseDir;
+  const namespace = nsChain.length > 0 ? [baseDir, ...nsChain].filter(Boolean).join('/') : baseDir;
 
   const fallbackStem = path.posix.basename(relPath, path.posix.extname(relPath));
   const title = decl.name?.text ?? (fallbackStem || 'DefaultExport');
@@ -331,7 +331,16 @@ function extractDeclaration(
   let kind = 'class';
   if (ts.isInterfaceDeclaration(decl)) {
     kind = 'interface';
-    extractInterfaceMembers(decl, sf, checker, classId, addProp, methods, usedMethodIds, declToMethodTarget);
+    extractInterfaceMembers(
+      decl,
+      sf,
+      checker,
+      classId,
+      addProp,
+      methods,
+      usedMethodIds,
+      declToMethodTarget,
+    );
   } else if (ts.isEnumDeclaration(decl)) {
     kind = 'enum';
     extractEnumMembers(decl, sf, addProp);

@@ -101,7 +101,8 @@ function useMeasurementState() {
     (nodeId: string, measurement: Size & { methodOffsets: Record<string, number> }) => {
       setNodeSizes((prev) => {
         const cur = prev[nodeId];
-        if (cur && cur.width === measurement.width && cur.height === measurement.height) return prev;
+        if (cur && cur.width === measurement.width && cur.height === measurement.height)
+          return prev;
         return { ...prev, [nodeId]: { width: measurement.width, height: measurement.height } };
       });
       setMethodOffsets((prev) => {
