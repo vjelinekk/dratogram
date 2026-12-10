@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-import { runCli } from './commands.js';
+import { runCli } from './args.js';
+import { formatErrorMessage } from './io.js';
 
 runCli(process.argv.slice(2))
   .then((exitCode) => {
     process.exitCode = exitCode;
   })
   .catch((err: unknown) => {
-    const message = err instanceof Error ? err.message : String(err);
-    process.stderr.write(`Fatal error: ${message}\n`);
+    process.stderr.write(`Fatal error: ${formatErrorMessage(err)}\n`);
     process.exitCode = 1;
   });

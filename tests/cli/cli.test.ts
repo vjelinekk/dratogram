@@ -4,7 +4,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { PassThrough } from 'node:stream';
 import { afterEach, describe, expect, it } from 'vitest';
-import { runBuild, runCli, runGenerate, runValidate } from '../../src/cli/commands.js';
+import { runCli } from '../../src/cli/args.js';
+import { runBuild } from '../../src/cli/build.js';
+import { runGenerate } from '../../src/cli/generate.js';
+import { runValidate } from '../../src/cli/validate.js';
 import { parseDiagram } from '../../src/core/dsl/parser.js';
 import type { ViewerPayload } from '../../src/node/htmlBuilder.js';
 
