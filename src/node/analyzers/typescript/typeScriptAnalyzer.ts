@@ -9,6 +9,7 @@ import {
 } from './compilerHost.js';
 import { extractRelationships } from './extractCalls.js';
 import { collectClassDeclarations } from './extractDeclarations.js';
+import { collectModuleDeclarations, hasExportedRuntimeMembers } from './extractModules.js';
 import type { ExtractedDeclEntry, MethodTarget } from './types.js';
 
 /** TypeScript & TSX AST/TypeChecker code analyzer implementing `CodeAnalyzer`. */
@@ -35,6 +36,7 @@ export const typeScriptAnalyzer: CodeAnalyzer = {
         const usedClassIds = new Set<string>();
         const declToClassId = new Map<ts.Node, string>();
         const declToMethodTarget = new Map<ts.Node, MethodTarget>();
+        const serviceDeclToClassId = new Map<ts.Node, string>();
         const entries: ExtractedDeclEntry[] = [];
 
         for (const rootName of registry.rootNames) {
@@ -43,6 +45,8 @@ export const typeScriptAnalyzer: CodeAnalyzer = {
             if (!tsSourceFile || !inputFile || tsSourceFile.isDeclarationFile) continue;
 
             const relPath = inputFile.relPath.replace(/\\/g, '/');
+            const hasRuntimeExports = hasExportedRuntimeMembers(tsSourceFile);
+
             collectClassDeclarations(
                 tsSourceFile,
                 tsSourceFile,
@@ -53,10 +57,28 @@ export const typeScriptAnalyzer: CodeAnalyzer = {
                 declToClassId,
                 declToMethodTarget,
                 entries,
+                hasRuntimeExports,
             );
+
+            collectModuleDeclarations({
+                sourceFile: tsSourceFile,
+                relPath,
+                checker,
+                usedClassIds,
+                declToClassId,
+                declToMethodTarget,
+                serviceDeclToClassId,
+                entries,
+            });
         }
 
-        const edges = extractRelationships(entries, checker, declToClassId, declToMethodTarget);
+        const edges = extractRelationships(
+            entries,
+            checker,
+            declToClassId,
+            declToMethodTarget,
+            serviceDeclToClassId,
+        );
 
         return {
             classes: entries.map((entry) => entry.analyzed),

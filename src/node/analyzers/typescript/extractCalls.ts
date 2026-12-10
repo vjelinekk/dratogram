@@ -42,6 +42,23 @@ function collectTypeClassIds(
     return out;
 }
 
+function resolveSymbolClassId(
+    expr: ts.Node,
+    checker: ts.TypeChecker,
+    map: Map<ts.Node, string>,
+): string | undefined {
+    let sym = checker.getSymbolAtLocation(expr);
+    if (!sym) return undefined;
+    if (sym.flags & ts.SymbolFlags.Alias) {
+        sym = checker.getAliasedSymbol(sym);
+    }
+    for (const decl of sym.declarations ?? []) {
+        const found = map.get(decl);
+        if (found) return found;
+    }
+    return undefined;
+}
+
 function resolveCallTarget(
     callExpr: ts.CallExpression,
     checker: ts.TypeChecker,
@@ -70,33 +87,92 @@ function resolveCallTarget(
     return undefined;
 }
 
-function scanCallsInNode(
-    root: ts.Node,
-    from: { nodeId: string; memberId?: string },
-    checker: ts.TypeChecker,
-    declToMethodTarget: Map<ts.Node, MethodTarget>,
-    edges: AnalyzedEdge[],
-): void {
+interface ScanCallsContext {
+    from: { nodeId: string; memberId?: string };
+    fromKind?: string;
+    checker: ts.TypeChecker;
+    declToClassId: Map<ts.Node, string>;
+    declToMethodTarget: Map<ts.Node, MethodTarget>;
+    serviceDeclToClassId: Map<ts.Node, string>;
+    edges: AnalyzedEdge[];
+}
+
+function scanCallsInNode(root: ts.Node, scanCtx: ScanCallsContext): void {
+    const {
+        from,
+        fromKind,
+        checker,
+        declToClassId,
+        declToMethodTarget,
+        serviceDeclToClassId,
+        edges,
+    } = scanCtx;
+    const fromEndpoint = from.memberId
+        ? { nodeId: from.nodeId, memberId: from.memberId }
+        : { nodeId: from.nodeId };
+
     const visit = (node: ts.Node): void => {
         if (
-            ts.isClassDeclaration(node) ||
-            ts.isInterfaceDeclaration(node) ||
-            ts.isEnumDeclaration(node)
+            node !== root &&
+            (ts.isClassDeclaration(node) ||
+                ts.isInterfaceDeclaration(node) ||
+                ts.isEnumDeclaration(node))
         ) {
             return;
         }
 
         if (ts.isCallExpression(node)) {
             const target = resolveCallTarget(node, checker, declToMethodTarget);
-            if (target && !(target.nodeId === from.nodeId && target.memberId === from.memberId)) {
+            const isSameMember =
+                target?.nodeId === from.nodeId && target.memberId === from.memberId;
+            const isSameModule = fromKind === 'module' && target?.nodeId === from.nodeId;
+            if (target && !isSameMember && !isSameModule) {
                 edges.push({
-                    from: from.memberId
-                        ? { nodeId: from.nodeId, memberId: from.memberId }
-                        : { nodeId: from.nodeId },
+                    from: fromEndpoint,
                     to: target,
                     style: 'solid',
                     direction: 'forward',
                     kind: 'call',
+                });
+            }
+        } else if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+            const targetId = resolveSymbolClassId(node.tagName, checker, declToClassId);
+            if (targetId && targetId !== from.nodeId) {
+                edges.push({
+                    from: { nodeId: from.nodeId },
+                    to: { nodeId: targetId },
+                    style: 'solid',
+                    direction: 'forward',
+                    kind: 'render',
+                    label: 'renders',
+                });
+            }
+        } else if (ts.isNewExpression(node)) {
+            const targetId = resolveSymbolClassId(node.expression, checker, declToClassId);
+            if (targetId && targetId !== from.nodeId) {
+                edges.push({
+                    from: fromEndpoint,
+                    to: { nodeId: targetId },
+                    style: 'solid',
+                    direction: 'forward',
+                    kind: 'new',
+                    label: 'new',
+                });
+            }
+        } else if (
+            serviceDeclToClassId.size > 0 &&
+            ts.isIdentifier(node) &&
+            !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node)
+        ) {
+            const targetId = resolveSymbolClassId(node, checker, serviceDeclToClassId);
+            if (targetId && targetId !== from.nodeId) {
+                edges.push({
+                    from: { nodeId: from.nodeId },
+                    to: { nodeId: targetId },
+                    style: 'dashed',
+                    direction: 'forward',
+                    kind: 'uses',
+                    label: 'uses',
                 });
             }
         }
@@ -184,12 +260,13 @@ function extractDiAndUsesEdges(
     }
 }
 
-/** Extract heritage, DI, property `uses`, and method call edges across TypeScript declarations. */
+/** Extract heritage, DI, property `uses`, JSX render, and call edges across TypeScript entries. */
 export function extractRelationships(
     entries: ExtractedDeclEntry[],
     checker: ts.TypeChecker,
     declToClassId: Map<ts.Node, string>,
     declToMethodTarget: Map<ts.Node, MethodTarget>,
+    serviceDeclToClassId: Map<ts.Node, string> = new Map(),
 ): AnalyzedEdge[] {
     const edges: AnalyzedEdge[] = [];
 
@@ -201,18 +278,43 @@ export function extractRelationships(
             extractDiAndUsesEdges(node, analyzed.id, checker, declToClassId, edges);
         }
 
+        if (entry.typeAnnotation) {
+            const type = checker.getTypeFromTypeNode(entry.typeAnnotation);
+            for (const targetId of collectTypeClassIds(type, checker, declToClassId)) {
+                if (targetId === analyzed.id) continue;
+                edges.push({
+                    from: { nodeId: analyzed.id },
+                    to: { nodeId: targetId },
+                    style: 'dashed',
+                    direction: 'forward',
+                    kind: 'implements',
+                    label: 'implements',
+                });
+            }
+        }
+
         for (const impl of entry.methodImplementations) {
-            scanCallsInNode(
-                impl.bodyNode,
-                { nodeId: analyzed.id, memberId: impl.memberId },
+            scanCallsInNode(impl.bodyNode, {
+                from: { nodeId: analyzed.id, memberId: impl.memberId },
+                fromKind: analyzed.kind,
                 checker,
+                declToClassId,
                 declToMethodTarget,
+                serviceDeclToClassId,
                 edges,
-            );
+            });
         }
 
         for (const body of entry.extraExecutableBodies) {
-            scanCallsInNode(body, { nodeId: analyzed.id }, checker, declToMethodTarget, edges);
+            scanCallsInNode(body, {
+                from: { nodeId: analyzed.id },
+                fromKind: analyzed.kind,
+                checker,
+                declToClassId,
+                declToMethodTarget,
+                serviceDeclToClassId,
+                edges,
+            });
         }
     }
 

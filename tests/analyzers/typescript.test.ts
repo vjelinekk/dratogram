@@ -441,4 +441,196 @@ describe('typeScriptAnalyzer & graphToDiagram', () => {
         expect(reparsed).toEqual(diagram);
         expect(validateDiagram(reparsed).filter((i) => i.severity === 'error')).toEqual([]);
     });
+
+    it('extracts functional TS modules, React components, custom hooks, service objects, JSX renders, multi-root groups, and layers', async () => {
+        const virtualRoot = '/virtual/react-func-app';
+        const files: SourceFile[] = [
+            {
+                path: `${virtualRoot}/src/core/model/types.ts`,
+                relPath: 'src/core/model/types.ts',
+                content: `
+                    export interface Item { id: string; title: string; }
+                    export type ItemId = string;
+                    export interface Runner { execute(id: ItemId): void; }
+                    interface InternalOnly { secret: number; }
+                `,
+            },
+            {
+                path: `${virtualRoot}/src/core/dsl/parser.ts`,
+                relPath: 'src/core/dsl/parser.ts',
+                content: `
+                    class InternalParser {
+                        parse(): string { return 'ok'; }
+                    }
+                    export function parseSpec(raw: string): string {
+                        return new InternalParser().parse() + raw;
+                    }
+                `,
+            },
+            {
+                path: `${virtualRoot}/src/core/dsl/index.ts`,
+                relPath: 'src/core/dsl/index.ts',
+                content: `export { parseSpec } from './parser.js';`,
+            },
+            {
+                path: `${virtualRoot}/src/node/runnerService.ts`,
+                relPath: 'src/node/runnerService.ts',
+                content: `
+                    import { parseSpec } from '../core/dsl/index.js';
+                    import type { Runner } from '../core/model/types.js';
+                    export const defaultRunner: Runner = {
+                        execute(id: string): void {
+                            parseSpec(id);
+                        },
+                    };
+                `,
+            },
+            {
+                path: `${virtualRoot}/src/cli/run.ts`,
+                relPath: 'src/cli/run.ts',
+                content: `
+                    import { defaultRunner } from '../node/runnerService.js';
+                    function internalRun(id: string): void {
+                        defaultRunner.execute(id);
+                    }
+                    export function runCliCommand(id: string): void {
+                        internalRun(id);
+                    }
+                `,
+            },
+            {
+                path: `${virtualRoot}/viewer/src/state/store.ts`,
+                relPath: 'viewer/src/state/store.ts',
+                content: `
+                    export function selectLabel(id: string): string {
+                        return id.toUpperCase();
+                    }
+                `,
+            },
+            {
+                path: `${virtualRoot}/viewer/src/hooks/useDashboard.ts`,
+                relPath: 'viewer/src/hooks/useDashboard.ts',
+                content: `
+                    import { selectLabel } from '../state/store.js';
+                    export interface UseDashboardParams { id: string; }
+                    export function useDashboard(params: UseDashboardParams) {
+                        const label = selectLabel(params.id);
+                        return {
+                            label,
+                            a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 7, h: 8,
+                            longPropNameOne: 'x', longPropNameTwo: 'y', longPropNameThree: 'z',
+                        };
+                    }
+                `,
+            },
+            {
+                path: `${virtualRoot}/viewer/src/components/Badge.tsx`,
+                relPath: 'viewer/src/components/Badge.tsx',
+                content: `
+                    export interface BadgeProps { text: string; }
+                    export function Badge(props: BadgeProps): unknown {
+                        return <span>{props.text}</span>;
+                    }
+                `,
+            },
+            {
+                path: `${virtualRoot}/viewer/src/components/App.tsx`,
+                relPath: 'viewer/src/components/App.tsx',
+                content: `
+                    import { useDashboard } from '../hooks/useDashboard.js';
+                    import { Badge } from './Badge.js';
+                    export function App(): unknown {
+                        const state = useDashboard({ id: 'a' });
+                        return <Badge text={state.label} />;
+                    }
+                `,
+            },
+        ];
+
+        const graph = await typeScriptAnalyzer.analyze(files, { rootDir: virtualRoot });
+        const titles = graph.classes.map((c) => c.title);
+
+        expect(titles).toContain('Runner');
+        expect(titles).toContain('types');
+        expect(titles).toContain('parser');
+        expect(titles).toContain('defaultRunner');
+        expect(titles).toContain('run');
+        expect(titles).toContain('store');
+        expect(titles).toContain('useDashboard');
+        expect(titles).toContain('Badge');
+        expect(titles).toContain('App');
+
+        // Pure barrel, private helpers, and passive Props/Params bags are omitted
+        expect(titles).not.toContain('index');
+        expect(titles).not.toContain('InternalOnly');
+        expect(titles).not.toContain('InternalParser');
+        expect(titles).not.toContain('BadgeProps');
+        expect(titles).not.toContain('UseDashboardParams');
+
+        // Verify kinds
+        expect(graph.classes.find((c) => c.title === 'App')?.kind).toBe('component');
+        expect(graph.classes.find((c) => c.title === 'useDashboard')?.kind).toBe('hook');
+        expect(graph.classes.find((c) => c.title === 'parser')?.kind).toBe('module');
+        expect(graph.classes.find((c) => c.title === 'defaultRunner')?.kind).toBe('service');
+
+        // Verify edges: JSX render, hook call, barrel-resolved call, service implements
+        expect(
+            graph.edges.some(
+                (e) =>
+                    e.from.nodeId.endsWith('.App') &&
+                    e.to.nodeId.endsWith('.Badge') &&
+                    e.kind === 'render',
+            ),
+        ).toBe(true);
+        expect(
+            graph.edges.some(
+                (e) =>
+                    e.from.nodeId.endsWith('.App') &&
+                    e.to.nodeId.endsWith('.useDashboard') &&
+                    e.kind === 'call',
+            ),
+        ).toBe(true);
+        expect(
+            graph.edges.some(
+                (e) =>
+                    e.from.nodeId.endsWith('.defaultRunner') &&
+                    e.to.nodeId.endsWith('.parser') &&
+                    e.to.memberId === 'parseSpec',
+            ),
+        ).toBe(true);
+        expect(
+            graph.edges.some(
+                (e) =>
+                    e.from.nodeId.endsWith('.defaultRunner') &&
+                    e.to.nodeId.endsWith('.Runner') &&
+                    e.kind === 'implements',
+            ),
+        ).toBe(true);
+        expect(
+            graph.edges.some(
+                (e) => e.from.nodeId.endsWith('.run') && e.to.nodeId.endsWith('.defaultRunner'),
+            ),
+        ).toBe(true);
+
+        // Verify multi-root grouping, layers, and full DSL round-trip
+        const diagram = graphToDiagram(graph, { title: 'Functional TS App' });
+        const groupTitles = diagram.groups.map((g) => g.title);
+        expect(groupTitles).toEqual(
+            expect.arrayContaining([
+                'cli',
+                'core/dsl',
+                'core/model',
+                'node',
+                'viewer/components',
+                'viewer/hooks',
+                'viewer/state',
+            ]),
+        );
+        expect(diagram.layers?.map((l) => l.id)).toEqual(
+            expect.arrayContaining(['cli', 'ui', 'hooks', 'node', 'state', 'core', 'model']),
+        );
+
+        expect(validateDiagram(diagram).filter((i) => i.severity === 'error')).toEqual([]);
+        expect(parseDiagram(serializeDiagram(diagram))).toEqual(diagram);
+    });
 });

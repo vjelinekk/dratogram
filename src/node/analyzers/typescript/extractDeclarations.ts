@@ -15,6 +15,13 @@ interface OverloadGroup {
     overloads: ts.MethodDeclaration[];
 }
 
+const PASSIVE_INTERFACE_SUFFIX_RE = /(?:Props|Params|Options|Result|Input)$/;
+
+export function hasExportModifier(node: ts.Node): boolean {
+    if (!ts.canHaveModifiers(node)) return false;
+    return Boolean(ts.getModifiers(node)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword));
+}
+
 function getMemberVisibility(node: ts.Node, nameNode?: ts.PropertyName): Visibility {
     if (nameNode && ts.isPrivateIdentifier(nameNode)) {
         return '-';
@@ -32,7 +39,7 @@ function getMemberVisibility(node: ts.Node, nameNode?: ts.PropertyName): Visibil
     return '+';
 }
 
-function extractPropertyName(nameNode: ts.PropertyName, sf: ts.SourceFile): string {
+export function extractPropertyName(nameNode: ts.PropertyName, sf: ts.SourceFile): string {
     if (ts.isPrivateIdentifier(nameNode)) {
         return sanitizeIdentSegment(nameNode.text.replace(/^#/, ''));
     }
@@ -45,14 +52,52 @@ function extractPropertyName(nameNode: ts.PropertyName, sf: ts.SourceFile): stri
     return sanitizeIdentSegment(nameNode.getText(sf));
 }
 
-function formatTypeNodeOrInferred(
+function isBalancedTypeDelimiters(text: string): boolean {
+    const stack: string[] = [];
+    const pairs: Record<string, string> = { ')': '(', ']': '[', '}': '{' };
+    let quote: '"' | "'" | null = null;
+    let escaped = false;
+    for (let i = 0; i < text.length; i += 1) {
+        const ch = text[i];
+        if (quote !== null) {
+            if (escaped) escaped = false;
+            else if (ch === '\\') escaped = true;
+            else if (ch === quote) quote = null;
+            continue;
+        }
+        if (ch === '"' || ch === "'") {
+            quote = ch;
+        } else if (ch === '(' || ch === '[' || ch === '{') {
+            stack.push(ch);
+        } else if (ch === ')' || ch === ']' || ch === '}') {
+            if (stack.pop() !== pairs[ch]) return false;
+        }
+    }
+    return quote === null && stack.length === 0;
+}
+
+function normalizeInferredType(raw: string): string | undefined {
+    const cleaned = sanitizeDslText(raw);
+    if (cleaned.length === 0) return undefined;
+    if (!isBalancedTypeDelimiters(cleaned)) {
+        return cleaned.startsWith('{') ? 'object' : 'unknown';
+    }
+    if (cleaned.startsWith('{') && cleaned.length > 60) {
+        return 'object';
+    }
+    return cleaned;
+}
+
+export function formatTypeNodeOrInferred(
     typeNode: ts.TypeNode | undefined,
     locationNode: ts.Node,
     sf: ts.SourceFile,
     checker: ts.TypeChecker,
 ): string | undefined {
     if (typeNode) {
-        return sanitizeDslText(typeNode.getText(sf));
+        const cleaned = sanitizeDslText(typeNode.getText(sf));
+        if (!cleaned) return undefined;
+        return isBalancedTypeDelimiters(cleaned) ? cleaned : 'unknown';
     }
     const type = checker.getTypeAtLocation(locationNode);
     const raw = checker.typeToString(
@@ -60,11 +105,10 @@ function formatTypeNodeOrInferred(
         locationNode,
         ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope,
     );
-    const cleaned = sanitizeDslText(raw);
-    return cleaned.length > 0 ? cleaned : undefined;
+    return normalizeInferredType(raw);
 }
 
-function formatParameterList(
+export function formatParameterList(
     params: readonly ts.ParameterDeclaration[],
     sf: ts.SourceFile,
     checker: ts.TypeChecker,
@@ -84,13 +128,15 @@ function formatParameterList(
     return formatted.join(', ');
 }
 
-function formatReturnType(
+export function formatReturnType(
     sigDecl: ts.SignatureDeclaration,
     sf: ts.SourceFile,
     checker: ts.TypeChecker,
 ): string | undefined {
     if (sigDecl.type) {
-        return sanitizeDslText(sigDecl.type.getText(sf));
+        const cleaned = sanitizeDslText(sigDecl.type.getText(sf));
+        if (!cleaned) return undefined;
+        return isBalancedTypeDelimiters(cleaned) ? cleaned : 'unknown';
     }
     const signature = checker.getSignatureFromDeclaration(sigDecl);
     if (!signature) return undefined;
@@ -100,11 +146,13 @@ function formatReturnType(
         sigDecl,
         ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope,
     );
-    const cleaned = sanitizeDslText(raw);
-    return cleaned.length > 0 ? cleaned : undefined;
+    return normalizeInferredType(raw);
 }
 
-function computeBodySignature(body: ts.Block | undefined, sf: ts.SourceFile): string | undefined {
+export function computeBodySignature(
+    body: ts.Node | undefined,
+    sf: ts.SourceFile,
+): string | undefined {
     if (!body) return undefined;
     return body.getText(sf).replace(/\s+/g, ' ').trim();
 }
@@ -359,6 +407,21 @@ function extractDeclaration(
     };
 }
 
+export function shouldSkipInterfaceDeclaration(
+    node: ts.InterfaceDeclaration,
+    relPath: string,
+): boolean {
+    if (!hasExportModifier(node)) return true;
+    const hasMethods = node.members.some((m) => ts.isMethodSignature(m));
+    if (hasMethods) return false;
+    const stem = path.posix.basename(relPath, path.posix.extname(relPath));
+    if (stem === 'types') return true;
+    if (!node.heritageClauses?.length && PASSIVE_INTERFACE_SUFFIX_RE.test(node.name.text)) {
+        return true;
+    }
+    return false;
+}
+
 /** Recursively extract class, interface, and enum declarations from a TypeScript file or namespace. */
 export function collectClassDeclarations(
     container: ts.SourceFile | ts.ModuleBlock,
@@ -370,13 +433,27 @@ export function collectClassDeclarations(
     declToClassId: Map<ts.Node, string>,
     declToMethodTarget: Map<ts.Node, MethodTarget>,
     entries: ExtractedDeclEntry[],
+    skipNonExportedClasses = false,
 ): void {
     ts.forEachChild(container, (node) => {
-        if (
-            ts.isClassDeclaration(node) ||
-            ts.isInterfaceDeclaration(node) ||
-            ts.isEnumDeclaration(node)
-        ) {
+        if (ts.isInterfaceDeclaration(node)) {
+            if (shouldSkipInterfaceDeclaration(node, relPath)) return;
+            entries.push(
+                extractDeclaration(
+                    node,
+                    sf,
+                    relPath,
+                    nsChain,
+                    checker,
+                    usedClassIds,
+                    declToClassId,
+                    declToMethodTarget,
+                ),
+            );
+        } else if (ts.isClassDeclaration(node) || ts.isEnumDeclaration(node)) {
+            if (skipNonExportedClasses && ts.isClassDeclaration(node) && !hasExportModifier(node)) {
+                return;
+            }
             entries.push(
                 extractDeclaration(
                     node,
@@ -400,6 +477,7 @@ export function collectClassDeclarations(
                 declToClassId,
                 declToMethodTarget,
                 entries,
+                skipNonExportedClasses,
             );
         }
     });

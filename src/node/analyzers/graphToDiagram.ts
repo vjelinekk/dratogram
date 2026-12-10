@@ -41,16 +41,22 @@ function splitNamespaceSegments(cls: AnalyzedClass): string[] {
         .filter((s) => s.length > 0 && s !== '.' && s !== '..');
 }
 
+function stripGenericSegments(segs: string[]): string[] {
+    const nonGeneric = segs.filter((s) => !GENERIC_ROOT_SEGMENTS.has(s.toLowerCase()));
+    return nonGeneric.length > 0 ? nonGeneric : segs;
+}
+
 function computeGroupKeyByClassId(classes: ClassNode[]): Map<string, string> {
     const segsByClassId = new Map<string, string[]>();
     const nonEmptySegLists: string[][] = [];
 
     for (const cls of classes) {
         const raw = cls.namespace?.trim() ?? '';
-        const segs = raw
+        const rawSegs = raw
             .split(/[/\\.]+/)
             .map((s) => s.trim())
             .filter((s) => s.length > 0 && s !== '.' && s !== '..');
+        const segs = stripGenericSegments(rawSegs);
         segsByClassId.set(cls.id, segs);
         if (segs.length > 0) {
             nonEmptySegLists.push(segs);
@@ -75,29 +81,32 @@ function computeGroupKeyByClassId(classes: ClassNode[]): Map<string, string> {
         }
     }
 
-    const firstSeg = nonEmptySegLists[0][0]?.toLowerCase() ?? '';
-    const allShareGenericFirst =
-        GENERIC_ROOT_SEGMENTS.has(firstSeg) &&
-        nonEmptySegLists.every((s) => (s[0]?.toLowerCase() ?? '') === firstSeg);
+    // Track distinct second-level children per top segment so nested sub-packages
+    // like `core/dsl`, `core/layout`, `viewer/components`, `viewer/state` stay distinct.
+    const childrenByTop = new Map<string, Set<string>>();
+    for (const segs of nonEmptySegLists) {
+        const top = segs[commonPrefixLen];
+        const child = segs[commonPrefixLen + 1];
+        if (!top || !child) continue;
+        let set = childrenByTop.get(top);
+        if (!set) {
+            set = new Set<string>();
+            childrenByTop.set(top, set);
+        }
+        set.add(child);
+    }
 
     for (const cls of classes) {
         const segs = segsByClassId.get(cls.id) ?? [];
         if (segs.length === 0) continue;
 
-        let idx = commonPrefixLen;
-        if (idx === 0 && allShareGenericFirst && segs.length > 1) {
-            idx = 1;
-            if (distinctKeys.size === 1) {
-                while (
-                    idx + 1 < segs.length &&
-                    GENERIC_ROOT_SEGMENTS.has(segs[idx].toLowerCase())
-                ) {
-                    idx += 1;
-                }
-            }
-        }
-
-        const groupTitle = segs[idx] ?? segs[segs.length - 1];
+        const top = segs[commonPrefixLen] ?? segs[segs.length - 1];
+        const child = segs[commonPrefixLen + 1];
+        const hasMultipleSubPackages = Boolean(top && (childrenByTop.get(top)?.size ?? 0) >= 2);
+        const groupTitle =
+            top && child && (hasMultipleSubPackages || segs.length >= commonPrefixLen + 2)
+                ? `${top}/${child}`
+                : top;
         if (groupTitle) {
             result.set(cls.id, groupTitle);
         }
