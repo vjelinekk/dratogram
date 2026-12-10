@@ -1,16 +1,8 @@
-import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseArgs, promisify } from 'node:util';
-import {
-  type AnalyzerLang,
-  analyzeSourceFiles,
-  collectSourceFilesFromDisk,
-  generateDiffDiagram,
-  graphToDiagram,
-} from '../analyzers/index.js';
+import { parseArgs } from 'node:util';
 import {
   DslSyntaxError,
   parseDiagram,
@@ -18,10 +10,19 @@ import {
 } from '../core/dsl/index.js';
 import { mergeLayout, parseLayoutJson } from '../core/layout/index.js';
 import type { LayoutFile } from '../core/model/types.js';
+import {
+  type AnalyzerLang,
+  analyzeSourceFiles,
+  generateDiffDiagram,
+  graphToDiagram,
+} from '../node/analyzers/index.js';
 import { bundlePageAssets, validateDiagram } from '../node/fsAssets.js';
+import { findGitTopLevel } from '../node/git.js';
 import { type ViewerPayload, buildStandaloneHtml } from '../node/htmlBuilder.js';
-
-const execFileAsync = promisify(execFile);
+import {
+  collectSourceFilesFromDisk,
+  realpathPreservingLeaf,
+} from '../node/sourceScanner.js';
 
 export interface CliIo {
   cwd?: string;
@@ -369,42 +370,6 @@ export async function runBuild(options: BuildCommandOptions): Promise<BuildComma
   };
 
   return { exitCode: 0, outPath, close };
-}
-
-async function findGitTopLevel(startPath: string): Promise<string | undefined> {
-  let probe = startPath;
-  try {
-    const stat = await fsp.stat(probe);
-    if (!stat.isDirectory()) {
-      probe = path.dirname(probe);
-    }
-  } catch {
-    probe = path.dirname(probe);
-  }
-
-  if (!fs.existsSync(probe)) {
-    return undefined;
-  }
-
-  try {
-    const { stdout } = await execFileAsync('git', ['rev-parse', '--show-toplevel'], {
-      cwd: probe,
-      encoding: 'utf8',
-    });
-    return stdout.trim() || undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function realpathPreservingLeaf(absPath: string): string {
-  try {
-    return fs.realpathSync(absPath);
-  } catch {
-    const parent = path.dirname(absPath);
-    if (parent === absPath) return absPath;
-    return path.join(realpathPreservingLeaf(parent), path.basename(absPath));
-  }
 }
 
 function isInsideDir(candidate: string, dir: string): boolean {

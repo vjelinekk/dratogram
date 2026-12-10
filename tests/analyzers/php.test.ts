@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { graphToDiagram } from '../../src/analyzers/graphToDiagram.js';
-import { phpAnalyzer } from '../../src/analyzers/php.js';
-import type { SourceFile } from '../../src/analyzers/types.js';
+import { graphToDiagram } from '../../src/node/analyzers/graphToDiagram.js';
+import { phpAnalyzer } from '../../src/node/analyzers/php/index.js';
+import type { SourceFile } from '../../src/node/analyzers/types.js';
 import { parseDiagram } from '../../src/core/dsl/parser.js';
 import { serializeDiagram } from '../../src/core/dsl/serializer.js';
 import { validateDiagram } from '../../src/node/fsAssets.js';

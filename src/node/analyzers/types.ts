@@ -1,4 +1,6 @@
-import type { EdgeDirection, EdgeStyle, StatusKind, Visibility } from '../core/model/types.js';
+import type { EdgeDirection, EdgeStyle, StatusKind, Visibility } from '../../core/model/types.js';
+
+export type AnalyzerLang = 'php' | 'ts';
 
 /** In-memory source file passed to a language analyzer (from disk or git snapshot). */
 export interface SourceFile {

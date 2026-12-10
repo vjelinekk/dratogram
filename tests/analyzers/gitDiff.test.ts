@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { generateDiffDiagram } from '../../src/analyzers/gitDiff.js';
+import { generateDiffDiagram } from '../../src/node/analyzers/gitDiff.js';
 import { parseDiagram } from '../../src/core/dsl/parser.js';
 import { serializeDiagram } from '../../src/core/dsl/serializer.js';
 import { validateDiagram } from '../../src/node/fsAssets.js';
