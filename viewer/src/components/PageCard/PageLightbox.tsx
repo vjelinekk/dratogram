@@ -1,6 +1,7 @@
-import React, { useEffect } from 'react';
-import { resolveHeaderColor } from '../../../src/core/model/status.js';
-import type { BundledPageAsset, PageNode } from '../../../src/core/model/types.js';
+import React, { useCallback } from 'react';
+import { resolveHeaderColor } from '../../../../src/core/model/status.js';
+import type { BundledPageAsset, PageNode } from '../../../../src/core/model/types.js';
+import { useGlobalShortcuts } from '../../hooks/useGlobalShortcuts.js';
 import {
   PAGE_VIEWPORT_DIMENSIONS,
   resolvePagePreviewContent,
@@ -13,23 +14,21 @@ export interface PageLightboxProps {
   onClose: () => void;
 }
 
+/** Full-scale 1:1 lightbox modal preview for a selected page node. */
 export function PageLightbox(props: PageLightboxProps): React.ReactElement | null {
   const { page, asset, darkMode, onClose } = props;
 
-  useEffect(() => {
-    if (!page) return undefined;
-
-    const handleKeyDown = (e: KeyboardEvent): void => {
+  const handleEscape = useCallback(
+    (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
         onClose();
       }
-    };
-
-    window.addEventListener('keydown', handleKeyDown, { capture: true });
-    return () => window.removeEventListener('keydown', handleKeyDown, { capture: true });
-  }, [page, onClose]);
+    },
+    [onClose],
+  );
+  useGlobalShortcuts(handleEscape, { enabled: Boolean(page), capture: true });
 
   if (!page) {
     return null;
@@ -40,11 +39,7 @@ export function PageLightbox(props: PageLightboxProps): React.ReactElement | nul
   const { htmlContent, imageSrc } = resolvePagePreviewContent(page, asset);
 
   return (
-    <div
-      className="dg-modal-backdrop"
-      role="presentation"
-      onClick={onClose}
-    >
+    <div className="dg-modal-backdrop" role="presentation" onClick={onClose}>
       <div
         className="dg-lightbox-dialog"
         role="dialog"
@@ -60,9 +55,7 @@ export function PageLightbox(props: PageLightboxProps): React.ReactElement | nul
               aria-hidden="true"
             />
             <span className="dg-lightbox-title">{page.title}</span>
-            {page.route ? (
-              <span className="dg-lightbox-route">{page.route}</span>
-            ) : null}
+            {page.route ? <span className="dg-lightbox-route">{page.route}</span> : null}
             <span className="dg-lightbox-vp">
               {page.viewport} · {vp.width}×{vp.height}
             </span>
@@ -85,17 +78,10 @@ export function PageLightbox(props: PageLightboxProps): React.ReactElement | nul
               title={`1:1 náhled ${page.title}`}
               sandbox=""
               srcDoc={htmlContent}
-              style={{
-                width: vp.width,
-                height: vp.height,
-              }}
+              style={{ width: vp.width, height: vp.height }}
             />
           ) : imageSrc !== null ? (
-            <img
-              className="dg-lightbox-image"
-              src={imageSrc}
-              alt={page.title}
-            />
+            <img className="dg-lightbox-image" src={imageSrc} alt={page.title} />
           ) : (
             <div className="dg-lightbox-empty">
               Náhled pro stránku „{page.title}“ není k dispozici.

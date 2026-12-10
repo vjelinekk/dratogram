@@ -2,9 +2,9 @@ import {
   parseLayoutJson,
   serializeLayoutJson,
   setSafeProp,
-} from '../../src/core/layout/schema.js';
-import { assignEdgeKeys } from '../../src/core/model/edgeKey.js';
-import type { Diagram, LayoutFile, ViewLayout } from '../../src/core/model/types.js';
+} from '../../../src/core/layout/schema.js';
+import { assignEdgeKeys } from '../../../src/core/model/edgeKey.js';
+import type { Diagram, LayoutFile, ViewLayout } from '../../../src/core/model/types.js';
 
 export type WindowForFsaa = Pick<Window, 'location' | 'isSecureContext'> & {
   showSaveFilePicker?: unknown;
@@ -29,6 +29,7 @@ interface WindowWithSavePicker extends WindowForFsaa {
   }) => Promise<SaveFilePickerHandle>;
 }
 
+/** Return true only on http(s) secure contexts with File System Access API; never on file://. */
 export function canUseFileSystemAccess(win: WindowForFsaa): boolean {
   if (!win || !win.location) {
     return false;
@@ -43,6 +44,7 @@ export function canUseFileSystemAccess(win: WindowForFsaa): boolean {
   return Boolean(win.isSecureContext) && typeof win.showSaveFilePicker === 'function';
 }
 
+/** Safely access window.localStorage without throwing on restricted origins. */
 export function getSafeStorage(): Storage | null {
   try {
     if (typeof globalThis.window === 'undefined') {
@@ -54,10 +56,12 @@ export function getSafeStorage(): Storage | null {
   }
 }
 
+/** Build a localStorage draft key scoped by filename and diagram title. */
 export function makeDraftStorageKey(suggestedFilename: string, diagramTitle: string): string {
   return `dratogram:draft:${suggestedFilename}:${diagramTitle}`;
 }
 
+/** Read and validate a persisted layout draft, returning null on errors or missing data. */
 export function safeReadDraft(storage: Storage | null, key: string): LayoutFile | null {
   if (!storage) {
     return null;
@@ -73,6 +77,7 @@ export function safeReadDraft(storage: Storage | null, key: string): LayoutFile 
   }
 }
 
+/** Write a layout draft to storage best-effort without throwing on quota/security errors. */
 export function safeWriteDraft(
   storage: Storage | null,
   key: string,
@@ -90,6 +95,7 @@ export function safeWriteDraft(
   }
 }
 
+/** Remove a persisted draft from storage best-effort. */
 export function safeClearDraft(storage: Storage | null, key: string): boolean {
   if (!storage) {
     return false;
@@ -109,6 +115,7 @@ export interface DraftSessionState {
 
 export type DraftSessionEvent = 'viewport' | 'structural' | 'discard' | 'saved';
 
+/** Advance draft recovery session state while preserving pendingDraft across viewport moves. */
 export function advanceDraftSession(
   state: DraftSessionState,
   event: DraftSessionEvent,
@@ -128,82 +135,96 @@ export function advanceDraftSession(
   };
 }
 
+/** Return true when structural edits exist and no unresolved recovery banner blocks persistence. */
 export function shouldPersistDraft(state: DraftSessionState): boolean {
   return state.hasStructuralEdit && state.pendingDraft === null;
 }
 
+interface PruneSets {
+  validNodeIds: Set<string>;
+  validNoteIds: Set<string>;
+  validGroupIds: Set<string>;
+  validEdgeKeys: Set<string>;
+}
+
+function pruneViewForExport(view: ViewLayout, sets: PruneSets): ViewLayout {
+  const nodes: ViewLayout['nodes'] = {};
+  for (const [nodeId, pos] of Object.entries(view.nodes)) {
+    if (sets.validNodeIds.has(nodeId)) {
+      setSafeProp(nodes, nodeId, { x: pos.x, y: pos.y });
+    }
+  }
+
+  const notes: ViewLayout['notes'] = {};
+  for (const [noteId, notePos] of Object.entries(view.notes)) {
+    if (sets.validNoteIds.has(noteId)) {
+      setSafeProp(
+        notes,
+        noteId,
+        notePos.width !== undefined
+          ? { x: notePos.x, y: notePos.y, width: notePos.width }
+          : { x: notePos.x, y: notePos.y },
+      );
+    }
+  }
+
+  const groups: ViewLayout['groups'] = {};
+  for (const [groupId, groupState] of Object.entries(view.groups)) {
+    if (sets.validGroupIds.has(groupId)) {
+      setSafeProp(groups, groupId, { collapsed: groupState.collapsed });
+    }
+  }
+
+  const edges: ViewLayout['edges'] = {};
+  for (const [edgeKey, edgeState] of Object.entries(view.edges)) {
+    if (sets.validEdgeKeys.has(edgeKey)) {
+      setSafeProp(edges, edgeKey, {
+        bendPoints: edgeState.bendPoints.map((pt) => ({ x: pt.x, y: pt.y })),
+      });
+    }
+  }
+
+  const seenHidden = new Set<string>();
+  const hiddenNodes: string[] = [];
+  for (const nodeId of view.hiddenNodes) {
+    if (sets.validNodeIds.has(nodeId) && !seenHidden.has(nodeId)) {
+      seenHidden.add(nodeId);
+      hiddenNodes.push(nodeId);
+    }
+  }
+
+  return {
+    label: view.label,
+    detailLevel: view.detailLevel,
+    edgeMode: view.edgeMode,
+    viewport: {
+      x: view.viewport.x,
+      y: view.viewport.y,
+      zoom: view.viewport.zoom,
+    },
+    nodes,
+    notes,
+    groups,
+    edges,
+    hiddenNodes,
+  };
+}
+
+/** Prune layout entries for nodes, notes, groups, and edges no longer present in diagram. */
 export function pruneLayoutForExport(layout: LayoutFile, diagram: Diagram): LayoutFile {
-  const validNodeIds = new Set<string>([
-    ...diagram.classes.map((cls) => cls.id),
-    ...diagram.pages.map((page) => page.id),
-  ]);
-  const validNoteIds = new Set<string>(diagram.notes.map((note) => note.id));
-  const validGroupIds = new Set<string>(diagram.groups.map((group) => group.id));
-  const validEdgeKeys = new Set<string>(assignEdgeKeys(diagram.edges).values());
+  const sets: PruneSets = {
+    validNodeIds: new Set<string>([
+      ...diagram.classes.map((cls) => cls.id),
+      ...diagram.pages.map((page) => page.id),
+    ]),
+    validNoteIds: new Set<string>(diagram.notes.map((note) => note.id)),
+    validGroupIds: new Set<string>(diagram.groups.map((group) => group.id)),
+    validEdgeKeys: new Set<string>(assignEdgeKeys(diagram.edges).values()),
+  };
 
   const prunedViews: Record<string, ViewLayout> = {};
-
   for (const [viewId, view] of Object.entries(layout.views)) {
-    const nodes: ViewLayout['nodes'] = {};
-    for (const [nodeId, pos] of Object.entries(view.nodes)) {
-      if (validNodeIds.has(nodeId)) {
-        setSafeProp(nodes, nodeId, { x: pos.x, y: pos.y });
-      }
-    }
-
-    const notes: ViewLayout['notes'] = {};
-    for (const [noteId, notePos] of Object.entries(view.notes)) {
-      if (validNoteIds.has(noteId)) {
-        setSafeProp(
-          notes,
-          noteId,
-          notePos.width !== undefined
-            ? { x: notePos.x, y: notePos.y, width: notePos.width }
-            : { x: notePos.x, y: notePos.y },
-        );
-      }
-    }
-
-    const groups: ViewLayout['groups'] = {};
-    for (const [groupId, groupState] of Object.entries(view.groups)) {
-      if (validGroupIds.has(groupId)) {
-        setSafeProp(groups, groupId, { collapsed: groupState.collapsed });
-      }
-    }
-
-    const edges: ViewLayout['edges'] = {};
-    for (const [edgeKey, edgeState] of Object.entries(view.edges)) {
-      if (validEdgeKeys.has(edgeKey)) {
-        setSafeProp(edges, edgeKey, {
-          bendPoints: edgeState.bendPoints.map((pt) => ({ x: pt.x, y: pt.y })),
-        });
-      }
-    }
-
-    const seenHidden = new Set<string>();
-    const hiddenNodes: string[] = [];
-    for (const nodeId of view.hiddenNodes) {
-      if (validNodeIds.has(nodeId) && !seenHidden.has(nodeId)) {
-        seenHidden.add(nodeId);
-        hiddenNodes.push(nodeId);
-      }
-    }
-
-    setSafeProp(prunedViews, viewId, {
-      label: view.label,
-      detailLevel: view.detailLevel,
-      edgeMode: view.edgeMode,
-      viewport: {
-        x: view.viewport.x,
-        y: view.viewport.y,
-        zoom: view.viewport.zoom,
-      },
-      nodes,
-      notes,
-      groups,
-      edges,
-      hiddenNodes,
-    });
+    setSafeProp(prunedViews, viewId, pruneViewForExport(view, sets));
   }
 
   return {
@@ -270,6 +291,7 @@ async function copyTextToClipboard(text: string): Promise<void> {
   throw new Error('Kopírování do schránky není v tomto prohlížeči podporováno.');
 }
 
+/** Export layout JSON via Blob download, clipboard copy, or FSAA (falling back cleanly on file://). */
 export async function saveLayoutExport(
   layout: LayoutFile,
   filename: string,

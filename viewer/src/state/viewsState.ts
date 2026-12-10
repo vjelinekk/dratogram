@@ -1,8 +1,9 @@
-import { createEmptyView, setSafeProp } from '../../src/core/layout/schema.js';
-import type { LayoutFile, Point, ViewLayout } from '../../src/core/model/types.js';
+import { createEmptyView, setSafeProp } from '../../../src/core/layout/schema.js';
+import type { LayoutFile, Point, ViewLayout } from '../../../src/core/model/types.js';
 
 const RESERVED_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
+/** Deep-clone a single ViewLayout with an optional label override. */
 export function cloneViewLayout(view: ViewLayout, labelOverride?: string): ViewLayout {
   const nodes: Record<string, Point> = {};
   for (const [nodeId, pt] of Object.entries(view.nodes)) {
@@ -86,6 +87,7 @@ function createUniqueViewId(layout: LayoutFile, label: string, explicitId?: stri
   return `${base}-${counter}`;
 }
 
+/** Create a new view preserving existing node/note positions from the base view. */
 export function createView(
   layout: LayoutFile,
   label: string,
@@ -119,6 +121,7 @@ export function createView(
   };
 }
 
+/** Duplicate an existing view into a new view with a unique ID. */
 export function duplicateView(
   layout: LayoutFile,
   sourceViewId: string = layout.currentView,
@@ -142,6 +145,7 @@ export function duplicateView(
   };
 }
 
+/** Rename a view label without changing its key. */
 export function renameView(
   layout: LayoutFile,
   viewId: string,
@@ -163,6 +167,7 @@ export function renameView(
   };
 }
 
+/** Delete a non-default view and switch currentView if needed. */
 export function deleteView(layout: LayoutFile, viewId: string): LayoutFile {
   if (viewId === 'default') {
     throw new Error("Výchozí pohled 'default' nelze smazat.");
@@ -194,6 +199,7 @@ export function deleteView(layout: LayoutFile, viewId: string): LayoutFile {
   };
 }
 
+/** Toggle a single node's hidden state in the target view. */
 export function toggleNodeVisibility(
   layout: LayoutFile,
   nodeId: string,
@@ -219,6 +225,7 @@ export function toggleNodeVisibility(
   };
 }
 
+/** Set visibility for a batch of nodes in the target view. */
 export function setNodesVisibility(
   layout: LayoutFile,
   nodeIds: readonly string[],
@@ -255,6 +262,7 @@ export function setNodesVisibility(
   };
 }
 
+/** Reveal newly added nodes in a view while keeping manually hidden nodes hidden. */
 export function unhideNewNodes(
   layout: LayoutFile,
   newNodeIds: readonly string[],

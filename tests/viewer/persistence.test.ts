@@ -11,7 +11,7 @@ import {
   safeWriteDraft,
   saveLayoutExport,
   shouldPersistDraft,
-} from '../../viewer/src/persistence.js';
+} from '../../viewer/src/state/persistence.js';
 
 function createMemoryStorage(): Storage {
   const map = new Map<string, string>();

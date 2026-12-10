@@ -5,8 +5,8 @@ import {
   resolveEdgePorts,
   routeEdgeBetweenRects,
   routeOrthogonalEdge,
-} from '../../viewer/src/edgeRouter.js';
-import { renderNoteMarkdown } from '../../viewer/src/markdown.js';
+} from '../../viewer/src/geometry/edgeRouter.js';
+import { renderNoteMarkdown } from '../../viewer/src/geometry/markdown.js';
 
 function assertStrictlyOrthogonal(points: Point[]): void {
   expect(points.length).toBeGreaterThanOrEqual(2);

@@ -1,4 +1,4 @@
-import type { Point } from '../../src/core/model/types.js';
+import type { Point } from '../../../src/core/model/types.js';
 
 export interface Rect {
   x: number;
@@ -92,11 +92,7 @@ function cleanupTaggedPoints(raw: TaggedPoint[]): Point[] {
   const simplified: TaggedPoint[] = [];
   for (let i = 0; i < deduped.length; i += 1) {
     const curr = deduped[i];
-    if (
-      !curr.pinned &&
-      simplified.length > 0 &&
-      i < deduped.length - 1
-    ) {
+    if (!curr.pinned && simplified.length > 0 && i < deduped.length - 1) {
       const prev = simplified[simplified.length - 1];
       const next = deduped[i + 1];
       const sameX =
@@ -139,14 +135,12 @@ function routeWithBendPoints(
       raw.push({ pt: b, pinned: true });
       continue;
     }
-
     if (Math.abs(dx) < 1e-6) {
       raw.push({ pt: b, pinned: true });
       prevAxis = 'v';
       prevSign = Math.sign(dy);
       continue;
     }
-
     if (Math.abs(dy) < 1e-6) {
       raw.push({ pt: b, pinned: true });
       prevAxis = 'h';
@@ -191,89 +185,85 @@ function routeWithBendPoints(
   };
 }
 
-export function routeOrthogonalEdge(
+function routeSelfLoop(from: Point, to: Point, parallelIndex: number, key: string): RoutedEdge {
+  const loopW = 32 + parallelIndex * PARALLEL_STEP;
+  const loopH = 24 + parallelIndex * 10;
+  const points: Point[] = [
+    from,
+    { x: from.x + loopW, y: from.y },
+    { x: from.x + loopW, y: from.y + loopH },
+    { x: to.x, y: from.y + loopH },
+    to,
+  ];
+  return {
+    key,
+    points,
+    labelPos: { x: from.x + loopW, y: from.y + loopH / 2 },
+    pathD: buildPathD(points),
+  };
+}
+
+function routeHorizontalRun(
   from: Point,
   to: Point,
-  bendPoints: Point[],
-  parallelIndex: number,
-  parallelCount: number,
-  key = '',
+  dx: number,
+  dy: number,
+  offset: number,
+  key: string,
 ): RoutedEdge {
-  if (bendPoints.length > 0) {
-    return routeWithBendPoints(from, to, bendPoints, key);
-  }
-
-  const safeCount = Math.max(1, parallelCount);
-  const offset =
-    safeCount > 1 ? (parallelIndex - (safeCount - 1) / 2) * PARALLEL_STEP : 0;
-
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-
-  if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) {
-    const loopW = 32 + parallelIndex * PARALLEL_STEP;
-    const loopH = 24 + parallelIndex * 10;
-    const points: Point[] = [
-      from,
-      { x: from.x + loopW, y: from.y },
-      { x: from.x + loopW, y: from.y + loopH },
-      { x: to.x, y: from.y + loopH },
-      to,
-    ];
+  if (Math.abs(offset) < 0.5 && Math.abs(dy) < 1e-6) {
+    const points: Point[] = [from, to];
     return {
       key,
       points,
-      labelPos: { x: from.x + loopW, y: from.y + loopH / 2 },
+      labelPos: { x: (from.x + to.x) / 2, y: from.y },
       pathD: buildPathD(points),
     };
   }
 
-  if (Math.abs(dx) >= Math.abs(dy)) {
-    if (Math.abs(offset) < 0.5 && Math.abs(dy) < 1e-6) {
-      const points: Point[] = [from, to];
-      return {
-        key,
-        points,
-        labelPos: { x: (from.x + to.x) / 2, y: from.y },
-        pathD: buildPathD(points),
-      };
-    }
-
-    if (Math.abs(offset) >= 0.5 && Math.abs(dy) < 2) {
-      const signX = dx >= 0 ? 1 : -1;
-      const stub = Math.min(28, Math.abs(dx) * 0.25);
-      const midY = from.y + offset;
-      const points: Point[] = cleanupTaggedPoints([
-        { pt: from, pinned: true },
-        { pt: { x: from.x + signX * stub, y: from.y }, pinned: false },
-        { pt: { x: from.x + signX * stub, y: midY }, pinned: false },
-        { pt: { x: to.x - signX * stub, y: midY }, pinned: false },
-        { pt: { x: to.x - signX * stub, y: to.y }, pinned: false },
-        { pt: to, pinned: true },
-      ]);
-      return {
-        key,
-        points,
-        labelPos: { x: (from.x + to.x) / 2, y: midY },
-        pathD: buildPathD(points),
-      };
-    }
-
-    const midX = (from.x + to.x) / 2 + offset;
+  if (Math.abs(offset) >= 0.5 && Math.abs(dy) < 2) {
+    const signX = dx >= 0 ? 1 : -1;
+    const stub = Math.min(28, Math.abs(dx) * 0.25);
+    const midY = from.y + offset;
     const points = cleanupTaggedPoints([
       { pt: from, pinned: true },
-      { pt: { x: midX, y: from.y }, pinned: false },
-      { pt: { x: midX, y: to.y }, pinned: false },
+      { pt: { x: from.x + signX * stub, y: from.y }, pinned: false },
+      { pt: { x: from.x + signX * stub, y: midY }, pinned: false },
+      { pt: { x: to.x - signX * stub, y: midY }, pinned: false },
+      { pt: { x: to.x - signX * stub, y: to.y }, pinned: false },
       { pt: to, pinned: true },
     ]);
     return {
       key,
       points,
-      labelPos: { x: midX, y: (from.y + to.y) / 2 },
+      labelPos: { x: (from.x + to.x) / 2, y: midY },
       pathD: buildPathD(points),
     };
   }
 
+  const midX = (from.x + to.x) / 2 + offset;
+  const points = cleanupTaggedPoints([
+    { pt: from, pinned: true },
+    { pt: { x: midX, y: from.y }, pinned: false },
+    { pt: { x: midX, y: to.y }, pinned: false },
+    { pt: to, pinned: true },
+  ]);
+  return {
+    key,
+    points,
+    labelPos: { x: midX, y: (from.y + to.y) / 2 },
+    pathD: buildPathD(points),
+  };
+}
+
+function routeVerticalRun(
+  from: Point,
+  to: Point,
+  dx: number,
+  dy: number,
+  offset: number,
+  key: string,
+): RoutedEdge {
   if (Math.abs(offset) < 0.5 && Math.abs(dx) < 1e-6) {
     const points: Point[] = [from, to];
     return {
@@ -319,6 +309,36 @@ export function routeOrthogonalEdge(
   };
 }
 
+/** Route an orthogonal polyline between two explicit points, offsetting parallel lanes. */
+export function routeOrthogonalEdge(
+  from: Point,
+  to: Point,
+  bendPoints: Point[],
+  parallelIndex: number,
+  parallelCount: number,
+  key = '',
+): RoutedEdge {
+  if (bendPoints.length > 0) {
+    return routeWithBendPoints(from, to, bendPoints, key);
+  }
+
+  const safeCount = Math.max(1, parallelCount);
+  const offset =
+    safeCount > 1 ? (parallelIndex - (safeCount - 1) / 2) * PARALLEL_STEP : 0;
+
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+
+  if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) {
+    return routeSelfLoop(from, to, parallelIndex, key);
+  }
+  if (Math.abs(dx) >= Math.abs(dy)) {
+    return routeHorizontalRun(from, to, dx, dy, offset, key);
+  }
+  return routeVerticalRun(from, to, dx, dy, offset, key);
+}
+
+/** Resolve horizontal side ports for two card rectangles and optional member Y offsets. */
 export function resolveEdgePorts(
   fromRect: Rect,
   toRect: Rect,
@@ -392,6 +412,138 @@ function routeWithHorizontalPortStubs(
   };
 }
 
+function routeSameSideGutter(
+  ports: ResolvedPorts,
+  toRect: Rect,
+  parallelIndex: number,
+  key: string,
+): RoutedEdge {
+  const gutterX = Math.max(ports.from.x, ports.to.x) + 28 + parallelIndex * PARALLEL_STEP;
+  if (Math.abs(ports.from.y - ports.to.y) < 1) {
+    const loopH = 24 + parallelIndex * 12;
+    const entryY = Math.min(toRect.y + toRect.height - 10, ports.to.y + loopH);
+    const effectiveLoopH = Math.abs(entryY - ports.from.y) >= 8 ? entryY - ports.from.y : loopH;
+    const targetY = ports.from.y + effectiveLoopH;
+    const points = cleanupTaggedPoints([
+      { pt: ports.from, pinned: true },
+      { pt: { x: gutterX, y: ports.from.y }, pinned: false },
+      { pt: { x: gutterX, y: targetY }, pinned: false },
+      { pt: { x: ports.to.x, y: targetY }, pinned: true },
+    ]);
+    return {
+      key,
+      points,
+      labelPos: { x: gutterX, y: (ports.from.y + targetY) / 2 },
+      pathD: buildPathD(points),
+    };
+  }
+  const points = cleanupTaggedPoints([
+    { pt: ports.from, pinned: true },
+    { pt: { x: gutterX, y: ports.from.y }, pinned: false },
+    { pt: { x: gutterX, y: ports.to.y }, pinned: false },
+    { pt: ports.to, pinned: true },
+  ]);
+  return {
+    key,
+    points,
+    labelPos: { x: gutterX, y: (ports.from.y + ports.to.y) / 2 },
+    pathD: buildPathD(points),
+  };
+}
+
+function routeOppositeForwardPorts(
+  ports: ResolvedPorts,
+  forwardGap: number,
+  dy: number,
+  offset: number,
+  key: string,
+): RoutedEdge {
+  const fromDir = ports.fromSide === 'right' ? 1 : -1;
+  const toDir = ports.toSide === 'right' ? 1 : -1;
+
+  if (Math.abs(offset) < 0.5 && Math.abs(dy) < 1e-6) {
+    const points: Point[] = [ports.from, ports.to];
+    return {
+      key,
+      points,
+      labelPos: { x: (ports.from.x + ports.to.x) / 2, y: ports.from.y },
+      pathD: buildPathD(points),
+    };
+  }
+
+  if (Math.abs(offset) >= 0.5 && Math.abs(dy) < 2) {
+    const stub = Math.min(28, forwardGap * 0.25);
+    const midY = ports.from.y + offset;
+    const points = cleanupTaggedPoints([
+      { pt: ports.from, pinned: true },
+      { pt: { x: ports.from.x + fromDir * stub, y: ports.from.y }, pinned: false },
+      { pt: { x: ports.from.x + fromDir * stub, y: midY }, pinned: false },
+      { pt: { x: ports.to.x + toDir * stub, y: midY }, pinned: false },
+      { pt: { x: ports.to.x + toDir * stub, y: ports.to.y }, pinned: false },
+      { pt: ports.to, pinned: true },
+    ]);
+    return {
+      key,
+      points,
+      labelPos: { x: (ports.from.x + ports.to.x) / 2, y: midY },
+      pathD: buildPathD(points),
+    };
+  }
+
+  const stubMargin = Math.min(MIN_PORT_STUB, forwardGap * 0.35);
+  const minCorridorX = Math.min(ports.from.x, ports.to.x) + stubMargin;
+  const maxCorridorX = Math.max(ports.from.x, ports.to.x) - stubMargin;
+  const rawMidX = (ports.from.x + ports.to.x) / 2 + offset;
+  const midX = Math.max(minCorridorX, Math.min(maxCorridorX, rawMidX));
+
+  const points = cleanupTaggedPoints([
+    { pt: ports.from, pinned: true },
+    { pt: { x: midX, y: ports.from.y }, pinned: false },
+    { pt: { x: midX, y: ports.to.y }, pinned: false },
+    { pt: ports.to, pinned: true },
+  ]);
+  return {
+    key,
+    points,
+    labelPos: { x: midX, y: (ports.from.y + ports.to.y) / 2 },
+    pathD: buildPathD(points),
+  };
+}
+
+function routeTightOppositePorts(
+  ports: ResolvedPorts,
+  fromRect: Rect,
+  toRect: Rect,
+  dy: number,
+  offset: number,
+  key: string,
+): RoutedEdge {
+  const fromDir = ports.fromSide === 'right' ? 1 : -1;
+  const toDir = ports.toSide === 'right' ? 1 : -1;
+  const fromStubX = ports.from.x + fromDir * MIN_PORT_STUB;
+  const toStubX = ports.to.x + toDir * MIN_PORT_STUB;
+  const midY =
+    Math.abs(dy) >= 24
+      ? (ports.from.y + ports.to.y) / 2 + offset
+      : Math.min(fromRect.y, toRect.y) - 24 - Math.abs(offset);
+
+  const points = cleanupTaggedPoints([
+    { pt: ports.from, pinned: true },
+    { pt: { x: fromStubX, y: ports.from.y }, pinned: false },
+    { pt: { x: fromStubX, y: midY }, pinned: false },
+    { pt: { x: toStubX, y: midY }, pinned: false },
+    { pt: { x: toStubX, y: ports.to.y }, pinned: false },
+    { pt: ports.to, pinned: true },
+  ]);
+  return {
+    key,
+    points,
+    labelPos: { x: (fromStubX + toStubX) / 2, y: midY },
+    pathD: buildPathD(points),
+  };
+}
+
+/** Route an orthogonal edge between two card rects, always entering/exiting horizontal side ports. */
 export function routeEdgeBetweenRects(params: {
   key: string;
   fromRect: Rect;
@@ -430,120 +582,18 @@ export function routeEdgeBetweenRects(params: {
   }
 
   if (ports.sameSide === 'right') {
-    const gutterX = Math.max(ports.from.x, ports.to.x) + 28 + parallelIndex * PARALLEL_STEP;
-    if (Math.abs(ports.from.y - ports.to.y) < 1) {
-      const loopH = 24 + parallelIndex * 12;
-      const entryY = Math.min(toRect.y + toRect.height - 10, ports.to.y + loopH);
-      const effectiveLoopH = Math.abs(entryY - ports.from.y) >= 8 ? entryY - ports.from.y : loopH;
-      const targetY = ports.from.y + effectiveLoopH;
-      const points = cleanupTaggedPoints([
-        { pt: ports.from, pinned: true },
-        { pt: { x: gutterX, y: ports.from.y }, pinned: false },
-        { pt: { x: gutterX, y: targetY }, pinned: false },
-        { pt: { x: ports.to.x, y: targetY }, pinned: true },
-      ]);
-      return {
-        key,
-        points,
-        labelPos: { x: gutterX, y: (ports.from.y + targetY) / 2 },
-        pathD: buildPathD(points),
-      };
-    }
-    const points = cleanupTaggedPoints([
-      { pt: ports.from, pinned: true },
-      { pt: { x: gutterX, y: ports.from.y }, pinned: false },
-      { pt: { x: gutterX, y: ports.to.y }, pinned: false },
-      { pt: ports.to, pinned: true },
-    ]);
-    return {
-      key,
-      points,
-      labelPos: { x: gutterX, y: (ports.from.y + ports.to.y) / 2 },
-      pathD: buildPathD(points),
-    };
+    return routeSameSideGutter(ports, toRect, parallelIndex, key);
   }
 
-  // Opposite horizontal ports (right -> left or left -> right):
-  // ALWAYS exit horizontally from `fromSide` and enter horizontally into `toSide`,
-  // regardless of how large |dy| is relative to |dx|.
   const fromDir = ports.fromSide === 'right' ? 1 : -1;
-  const toDir = ports.toSide === 'right' ? 1 : -1;
-  const dx = ports.to.x - ports.from.x;
   const dy = ports.to.y - ports.from.y;
-  const forwardGap = dx * fromDir;
+  const forwardGap = (ports.to.x - ports.from.x) * fromDir;
 
   if (forwardGap >= 24) {
-    if (Math.abs(offset) < 0.5 && Math.abs(dy) < 1e-6) {
-      const points: Point[] = [ports.from, ports.to];
-      return {
-        key,
-        points,
-        labelPos: { x: (ports.from.x + ports.to.x) / 2, y: ports.from.y },
-        pathD: buildPathD(points),
-      };
-    }
-
-    if (Math.abs(offset) >= 0.5 && Math.abs(dy) < 2) {
-      const stub = Math.min(28, forwardGap * 0.25);
-      const midY = ports.from.y + offset;
-      const points = cleanupTaggedPoints([
-        { pt: ports.from, pinned: true },
-        { pt: { x: ports.from.x + fromDir * stub, y: ports.from.y }, pinned: false },
-        { pt: { x: ports.from.x + fromDir * stub, y: midY }, pinned: false },
-        { pt: { x: ports.to.x + toDir * stub, y: midY }, pinned: false },
-        { pt: { x: ports.to.x + toDir * stub, y: ports.to.y }, pinned: false },
-        { pt: ports.to, pinned: true },
-      ]);
-      return {
-        key,
-        points,
-        labelPos: { x: (ports.from.x + ports.to.x) / 2, y: midY },
-        pathD: buildPathD(points),
-      };
-    }
-
-    const stubMargin = Math.min(MIN_PORT_STUB, forwardGap * 0.35);
-    const minCorridorX = Math.min(ports.from.x, ports.to.x) + stubMargin;
-    const maxCorridorX = Math.max(ports.from.x, ports.to.x) - stubMargin;
-    const rawMidX = (ports.from.x + ports.to.x) / 2 + offset;
-    const midX = Math.max(minCorridorX, Math.min(maxCorridorX, rawMidX));
-
-    const points = cleanupTaggedPoints([
-      { pt: ports.from, pinned: true },
-      { pt: { x: midX, y: ports.from.y }, pinned: false },
-      { pt: { x: midX, y: ports.to.y }, pinned: false },
-      { pt: ports.to, pinned: true },
-    ]);
-    return {
-      key,
-      points,
-      labelPos: { x: midX, y: (ports.from.y + ports.to.y) / 2 },
-      pathD: buildPathD(points),
-    };
+    return routeOppositeForwardPorts(ports, forwardGap, dy, offset, key);
   }
 
-  // Tight or slightly overlapping horizontal gap: exit outward, route via midY, enter inward
-  const fromStubX = ports.from.x + fromDir * MIN_PORT_STUB;
-  const toStubX = ports.to.x + toDir * MIN_PORT_STUB;
-  const midY =
-    Math.abs(dy) >= 24
-      ? (ports.from.y + ports.to.y) / 2 + offset
-      : Math.min(fromRect.y, toRect.y) - 24 - Math.abs(offset);
-
-  const points = cleanupTaggedPoints([
-    { pt: ports.from, pinned: true },
-    { pt: { x: fromStubX, y: ports.from.y }, pinned: false },
-    { pt: { x: fromStubX, y: midY }, pinned: false },
-    { pt: { x: toStubX, y: midY }, pinned: false },
-    { pt: { x: toStubX, y: ports.to.y }, pinned: false },
-    { pt: ports.to, pinned: true },
-  ]);
-  return {
-    key,
-    points,
-    labelPos: { x: (fromStubX + toStubX) / 2, y: midY },
-    pathD: buildPathD(points),
-  };
+  return routeTightOppositePorts(ports, fromRect, toRect, dy, offset, key);
 }
 
 function pointToSegmentDistSq(p: Point, a: Point, b: Point): number {
@@ -559,6 +609,7 @@ function pointToSegmentDistSq(p: Point, a: Point, b: Point): number {
   return (p.x - projX) ** 2 + (p.y - projY) ** 2;
 }
 
+/** Find the bendPoints array index where a new point along the routed polyline should be inserted. */
 export function findSegmentInsertIndex(
   points: Point[],
   bendPoints: Point[],

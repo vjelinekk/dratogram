@@ -1,6 +1,8 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useCallback, useRef } from 'react';
 import type { Group } from '../../../src/core/model/types.js';
-import type { Rect } from '../edgeRouter.js';
+import type { Size } from '../geometry/bounds.js';
+import type { Rect } from '../geometry/edgeRouter.js';
+import { useElementSize } from '../hooks/useElementSize.js';
 
 export interface GroupBoxProps {
   group: Group;
@@ -27,6 +29,96 @@ function hexToRgba(hex: string, alpha: number): string | undefined {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
+function GroupHeaderContent(props: {
+  group: Group;
+  memberCount: number;
+  accentColor: string;
+  collapsed: boolean;
+  onToggleCollapse: (groupId: string) => void;
+}): React.ReactElement {
+  const { group, memberCount, accentColor, collapsed, onToggleCollapse } = props;
+  const label = collapsed ? 'Rozbalit skupinu' : 'Sbalit skupinu';
+  return (
+    <>
+      <div className="dg-group-title-wrap">
+        <span className="dg-group-dot" style={{ backgroundColor: accentColor }} />
+        <span className="dg-group-title" title={group.title}>
+          {group.title}
+        </span>
+        <span className="dg-group-count">{memberCount}</span>
+      </div>
+      <button
+        type="button"
+        className="dg-group-toggle-btn"
+        title={label}
+        aria-label={`${label} ${group.title}`}
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleCollapse(group.id);
+        }}
+      >
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path
+            d={collapsed ? 'M6 4l4 4-4 4' : 'M4 6l4 4 4-4'}
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
+    </>
+  );
+}
+
+function CollapsedGroupBox(props: {
+  group: Group;
+  bounds: Rect;
+  memberCount: number;
+  selected: boolean;
+  highlighted: boolean;
+  dimmed: boolean;
+  accentColor: string;
+  collapsedRef: React.RefObject<HTMLDivElement | null>;
+  onToggleCollapse: (groupId: string) => void;
+  onPointerDown: (e: React.PointerEvent, groupId: string) => void;
+  onHoverGroup: (groupId: string | null) => void;
+}): React.ReactElement {
+  const classes = [
+    'dg-group-collapsed',
+    props.selected ? 'is-selected' : '',
+    props.highlighted ? 'is-highlighted' : '',
+    props.dimmed ? 'is-dimmed' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return (
+    <div
+      ref={props.collapsedRef}
+      className={classes}
+      data-group-id={props.group.id}
+      style={{ left: props.bounds.x, top: props.bounds.y }}
+      onPointerDown={(e) => props.onPointerDown(e, props.group.id)}
+      onMouseEnter={() => props.onHoverGroup(props.group.id)}
+      onMouseLeave={() => props.onHoverGroup(null)}
+    >
+      <div className="dg-group-collapsed-bar" style={{ backgroundColor: props.accentColor }} />
+      <div className="dg-group-collapsed-body">
+        <GroupHeaderContent
+          group={props.group}
+          memberCount={props.memberCount}
+          accentColor={props.accentColor}
+          collapsed
+          onToggleCollapse={props.onToggleCollapse}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** Group container box supporting expanded bounding frame and collapsed pill mode. */
 export const GroupBox = React.memo(function GroupBox(props: GroupBoxProps) {
   const {
     group,
@@ -43,88 +135,32 @@ export const GroupBox = React.memo(function GroupBox(props: GroupBoxProps) {
   } = props;
 
   const collapsedRef = useRef<HTMLDivElement | null>(null);
-  const onMeasureRef = useRef(onMeasureCollapsed);
-  onMeasureRef.current = onMeasureCollapsed;
-
-  useLayoutEffect(() => {
-    if (!collapsed) return;
-    const el = collapsedRef.current;
-    if (!el) return;
-
-    const report = (): void => {
-      onMeasureRef.current(group.id, {
-        width: el.offsetWidth,
-        height: el.offsetHeight,
-      });
-    };
-
-    report();
-
-    if (typeof ResizeObserver === 'undefined') {
-      return undefined;
-    }
-    const observer = new ResizeObserver(() => report());
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [collapsed, group.id, group.title, memberCount]);
+  const handleCollapsedSize = useCallback(
+    (size: Size) => onMeasureCollapsed(group.id, size),
+    [group.id, onMeasureCollapsed],
+  );
+  useElementSize(collapsedRef, handleCollapsedSize, {
+    enabled: collapsed,
+    deps: [group.id, group.title, memberCount],
+  });
 
   const accentColor = group.color?.trim() || '#3B4761';
 
   if (collapsed) {
-    const classes = [
-      'dg-group-collapsed',
-      selected ? 'is-selected' : '',
-      highlighted ? 'is-highlighted' : '',
-      dimmed ? 'is-dimmed' : '',
-    ]
-      .filter(Boolean)
-      .join(' ');
-
     return (
-      <div
-        ref={collapsedRef}
-        className={classes}
-        data-group-id={group.id}
-        style={{
-          left: bounds.x,
-          top: bounds.y,
-        }}
-        onPointerDown={(e) => onPointerDown(e, group.id)}
-        onMouseEnter={() => onHoverGroup(group.id)}
-        onMouseLeave={() => onHoverGroup(null)}
-      >
-        <div className="dg-group-collapsed-bar" style={{ backgroundColor: accentColor }} />
-        <div className="dg-group-collapsed-body">
-          <div className="dg-group-title-wrap">
-            <span className="dg-group-dot" style={{ backgroundColor: accentColor }} />
-            <span className="dg-group-title" title={group.title}>
-              {group.title}
-            </span>
-            <span className="dg-group-count">{memberCount}</span>
-          </div>
-          <button
-            type="button"
-            className="dg-group-toggle-btn"
-            title="Rozbalit skupinu"
-            aria-label={`Rozbalit skupinu ${group.title}`}
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleCollapse(group.id);
-            }}
-          >
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path
-                d="M6 4l4 4-4 4"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-        </div>
-      </div>
+      <CollapsedGroupBox
+        group={group}
+        bounds={bounds}
+        memberCount={memberCount}
+        selected={selected}
+        highlighted={highlighted}
+        dimmed={dimmed}
+        accentColor={accentColor}
+        collapsedRef={collapsedRef}
+        onToggleCollapse={onToggleCollapse}
+        onPointerDown={onPointerDown}
+        onHoverGroup={onHoverGroup}
+      />
     );
   }
 
@@ -157,34 +193,13 @@ export const GroupBox = React.memo(function GroupBox(props: GroupBoxProps) {
         onMouseEnter={() => onHoverGroup(group.id)}
         onMouseLeave={() => onHoverGroup(null)}
       >
-        <div className="dg-group-title-wrap">
-          <span className="dg-group-dot" style={{ backgroundColor: accentColor }} />
-          <span className="dg-group-title" title={group.title}>
-            {group.title}
-          </span>
-          <span className="dg-group-count">{memberCount}</span>
-        </div>
-        <button
-          type="button"
-          className="dg-group-toggle-btn"
-          title="Sbalit skupinu"
-          aria-label={`Sbalit skupinu ${group.title}`}
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggleCollapse(group.id);
-          }}
-        >
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path
-              d="M4 6l4 4 4-4"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
+        <GroupHeaderContent
+          group={group}
+          memberCount={memberCount}
+          accentColor={accentColor}
+          collapsed={false}
+          onToggleCollapse={onToggleCollapse}
+        />
       </div>
     </div>
   );

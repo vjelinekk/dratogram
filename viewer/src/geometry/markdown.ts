@@ -1,5 +1,5 @@
-import { STATUS_COLORS_DARK, STATUS_COLORS_LIGHT } from '../../src/core/model/status.js';
-import type { StatusKind } from '../../src/core/model/types.js';
+import { STATUS_COLORS_DARK, STATUS_COLORS_LIGHT } from '../../../src/core/model/status.js';
+import type { StatusKind } from '../../../src/core/model/types.js';
 
 const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
@@ -72,6 +72,26 @@ function renderInlineMarkdown(
   return { html: result, firstSwatchColor };
 }
 
+function renderListHtml(
+  items: Array<{ html: string; swatchColor: string | null }>,
+): string {
+  const hasAnySwatch = items.some((item) => item.swatchColor !== null);
+  const rendered = items
+    .map((item) => {
+      if (item.swatchColor) {
+        return `<li class="dg-md-swatch-item"><span class="dg-md-swatch" style="background-color:${item.swatchColor}" aria-hidden="true"></span><span>${item.html}</span></li>`;
+      }
+      if (hasAnySwatch) {
+        return `<li class="dg-md-swatch-item"><span class="dg-md-bullet-dot" aria-hidden="true"></span><span>${item.html}</span></li>`;
+      }
+      return `<li>${item.html}</li>`;
+    })
+    .join('');
+
+  return hasAnySwatch ? `<ul class="dg-md-swatch-list">${rendered}</ul>` : `<ul>${rendered}</ul>`;
+}
+
+/** Render a small markdown subset with XSS escaping and status/hex legend swatches. */
 export function renderNoteMarkdown(md: string, darkMode = true): string {
   const lines = md.replace(/\r\n?/g, '\n').split('\n');
   const blocks: string[] = [];
@@ -80,21 +100,7 @@ export function renderNoteMarkdown(md: string, darkMode = true): string {
 
   const flushList = (): void => {
     if (listItems.length > 0) {
-      const hasAnySwatch = listItems.some((item) => item.swatchColor !== null);
-      const rendered = listItems
-        .map((item) => {
-          if (item.swatchColor) {
-            return `<li class="dg-md-swatch-item"><span class="dg-md-swatch" style="background-color:${item.swatchColor}" aria-hidden="true"></span><span>${item.html}</span></li>`;
-          }
-          if (hasAnySwatch) {
-            return `<li class="dg-md-swatch-item"><span class="dg-md-bullet-dot" aria-hidden="true"></span><span>${item.html}</span></li>`;
-          }
-          return `<li>${item.html}</li>`;
-        })
-        .join('');
-      blocks.push(
-        hasAnySwatch ? `<ul class="dg-md-swatch-list">${rendered}</ul>` : `<ul>${rendered}</ul>`,
-      );
+      blocks.push(renderListHtml(listItems));
       listItems = [];
     }
   };

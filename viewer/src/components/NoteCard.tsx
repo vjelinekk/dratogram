@@ -1,6 +1,8 @@
-import React, { useLayoutEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useMemo, useRef } from 'react';
 import type { Note, Point } from '../../../src/core/model/types.js';
-import { renderNoteMarkdown } from '../markdown.js';
+import type { Size } from '../geometry/bounds.js';
+import { renderNoteMarkdown } from '../geometry/markdown.js';
+import { useElementSize } from '../hooks/useElementSize.js';
 
 export interface NoteCardProps {
   note: Note;
@@ -12,38 +14,26 @@ export interface NoteCardProps {
   onMeasure?: (noteId: string, size: { width: number; height: number }) => void;
 }
 
+/** Draggable and horizontally resizable markdown sticky note card. */
 export const NoteCard = React.memo(function NoteCard(props: NoteCardProps) {
   const { note, position, width, darkMode = true, onDragStart, onResizeStart, onMeasure } = props;
 
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const onMeasureRef = useRef(onMeasure);
-  onMeasureRef.current = onMeasure;
-
   const renderedHtml = useMemo(
     () => renderNoteMarkdown(note.content, darkMode),
     [note.content, darkMode],
   );
 
-  useLayoutEffect(() => {
-    const el = cardRef.current;
-    if (!el || !onMeasureRef.current) return;
-
-    const report = (): void => {
-      onMeasureRef.current?.(note.id, {
-        width: el.offsetWidth,
-        height: el.offsetHeight,
-      });
-    };
-
-    report();
-
-    if (typeof ResizeObserver === 'undefined') {
-      return undefined;
-    }
-    const observer = new ResizeObserver(() => report());
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [note.id, width, renderedHtml]);
+  const handleSize = useCallback(
+    (size: Size) => {
+      onMeasure?.(note.id, size);
+    },
+    [note.id, onMeasure],
+  );
+  useElementSize(cardRef, handleSize, {
+    enabled: Boolean(onMeasure),
+    deps: [note.id, width, renderedHtml],
+  });
 
   return (
     <div

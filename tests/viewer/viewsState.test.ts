@@ -8,7 +8,7 @@ import {
   setNodesVisibility,
   toggleNodeVisibility,
   unhideNewNodes,
-} from '../../viewer/src/viewsState.js';
+} from '../../viewer/src/state/viewsState.js';
 
 function makeSampleLayout(): LayoutFile {
   return {
