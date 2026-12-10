@@ -1,6 +1,6 @@
 import path from 'node:path';
 import type Parser from 'web-tree-sitter';
-import type { Visibility } from '../../../core/model/types.js';
+import type { Visibility } from '../../../core/model/index.js';
 import {
     allocateUniqueId,
     buildQualifiedId,

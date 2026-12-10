@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Diagram } from '../../../../src/core/model/types.js';
+import type { Diagram } from '../../../../src/core/model/index.js';
 import { useSearchModal } from './hooks/useSearchModal.js';
 
 export interface SearchModalProps {

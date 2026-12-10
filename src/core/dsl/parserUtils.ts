@@ -1,65 +1,14 @@
-import type {
-    Edge,
-    EdgeDirection,
-    EdgeEndpoint,
-    EdgeStyle,
-    StatusKind,
-    ViewportPreset,
-    Visibility,
-} from '../model/types.js';
-import { DslSyntaxError, type SpanToken, type TokenKind, tokenizeWithSpans } from './lexer.js';
-
-export interface ParsedAttr {
-    value: string;
-    token: SpanToken;
-}
-
-export type AttrMap = Record<string, ParsedAttr>;
-
-export interface PendingEdge {
-    rawFrom: string;
-    rawTo: string;
-    style: EdgeStyle;
-    direction: EdgeDirection;
-    kind?: string;
-    label?: string;
-    status?: StatusKind;
-    color?: string;
-    id?: string;
-}
-
-const VALID_STATUSES = new Set<StatusKind>([
-    'unchanged',
-    'changed',
-    'new',
-    'proposed',
-    'removed',
-    'reference',
-]);
-
-const VALID_VIEWPORTS = new Set<ViewportPreset>(['desktop', 'tablet', 'mobile']);
-
-export const CLASS_KEYWORDS = new Map<string, string | undefined>([
-    ['Class', undefined],
-    ['Interface', 'interface'],
-    ['Trait', 'trait'],
-    ['Enum', 'enum'],
-]);
-
-export const CLASS_ATTRS = new Set([
-    'kind',
-    'layer',
-    'status',
-    'color',
-    'file',
-    'namespace',
-    'note',
-]);
-export const METHOD_ATTRS = new Set(['id', 'status', 'tag', 'note']);
-export const PAGE_ATTRS = new Set(['route', 'layer', 'status', 'color', 'viewport', 'note']);
-export const EDGE_ATTRS = new Set(['id', 'style', 'direction', 'kind', 'status', 'color', 'label']);
-export const GROUP_ATTRS = new Set(['color']);
-export const LAYER_ATTRS = new Set(['color']);
+import type { Edge, EdgeEndpoint, StatusKind, ViewportPreset, Visibility } from '../model/index.js';
+import { METHOD_ATTRS, VALID_STATUSES, VALID_VIEWPORTS } from './constants.js';
+import { tokenizeWithSpans } from './lexer.js';
+import {
+    type AttrMap,
+    DslSyntaxError,
+    type ParsedAttr,
+    type PendingEdge,
+    type SpanToken,
+    type TokenKind,
+} from './types.js';
 
 export function isArrowToken(tok: SpanToken): boolean {
     return tok.kind === 'arrow' || tok.kind === 'dashedArrow' || tok.kind === 'biArrow';

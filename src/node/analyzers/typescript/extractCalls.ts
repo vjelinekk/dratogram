@@ -1,6 +1,6 @@
 import ts from 'typescript';
 import type { AnalyzedEdge } from '../types.js';
-import type { ExtractedDeclEntry, MethodTarget } from './extractDeclarations.js';
+import type { ExtractedDeclEntry, MethodTarget } from './types.js';
 
 function collectTypeClassIds(
     type: ts.Type,

@@ -1,8 +1,5 @@
-import type { BundledPageAsset, ViewerPayload } from '../core/model/types.js';
-
-export type { BundledPageAsset, ViewerPayload };
-
-const PAYLOAD_PLACEHOLDER = '<!--DRATOGRAM_PAYLOAD-->';
+import { PAYLOAD_PLACEHOLDER } from './constants.js';
+import type { BuildStandaloneHtmlOptions } from './types.js';
 
 function escapeHtmlText(value: string): string {
     return value
@@ -31,10 +28,7 @@ export function escapeJsonForHtmlScript(value: unknown): string {
  * Injects the serialized ViewerPayload and escaped diagram title into the
  * pre-built single-file viewer HTML template.
  */
-export function buildStandaloneHtml(options: {
-    payload: ViewerPayload;
-    templateHtml: string;
-}): string {
+export function buildStandaloneHtml(options: BuildStandaloneHtmlOptions): string {
     const { payload, templateHtml } = options;
 
     if (!templateHtml.includes(PAYLOAD_PLACEHOLDER)) {

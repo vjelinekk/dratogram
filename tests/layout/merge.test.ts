@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { mergeLayout } from '../../src/core/layout/merge.js';
 import {
+    mergeLayout,
     createEmptyLayout,
     parseLayoutJson,
     serializeLayoutJson,
-} from '../../src/core/layout/schema.js';
-import { estimateNodeSize } from '../../src/core/layout/sizing.js';
-import type { ClassNode, Diagram, LayoutFile } from '../../src/core/model/types.js';
+    estimateNodeSize,
+} from '../../src/core/layout/index.js';
+import type { ClassNode, Diagram, LayoutFile } from '../../src/core/model/index.js';
 
 function makeClass(id: string, title: string, opts: Partial<ClassNode> = {}): ClassNode {
     return {

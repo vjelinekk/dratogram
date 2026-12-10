@@ -6,7 +6,7 @@ import type {
     PageNode,
     Point,
     ViewLayout,
-} from '../../../../src/core/model/types.js';
+} from '../../../../src/core/model/index.js';
 import { NOTE_DEFAULT_WIDTH } from '../../geometry/bounds.js';
 import { ClassCard } from '../ClassCard/ClassCard.js';
 import { EdgeLayer } from '../EdgeLayer/EdgeLayer.js';

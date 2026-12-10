@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { computeDiffGraph, edgeComparisonKey } from '../../src/node/analyzers/diffGraph.js';
+import { computeDiffGraph, edgeComparisonKey } from '../../src/node/analyzers/index.js';
 import type {
     AnalyzedClass,
     AnalyzedEdge,
     AnalyzedGraph,
     AnalyzedMethod,
-} from '../../src/node/analyzers/types.js';
+} from '../../src/node/analyzers/index.js';
 
 function makeMethod(overrides: Partial<AnalyzedMethod> & { id: string }): AnalyzedMethod {
     return {

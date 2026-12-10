@@ -1,24 +1,16 @@
-import { formatEndpoint } from '../model/edgeKey.js';
-import type {
-    ClassMethod,
-    ClassNode,
-    ClassProperty,
-    Diagram,
-    Edge,
-    Group,
-    Layer,
-    Note,
-    PageNode,
-} from '../model/types.js';
-
-const IDENT_EXACT_RE = /^(?:[\p{L}_$](?:[\p{L}\p{N}_$]|-(?=[\p{L}\p{N}_$])|\.(?=[\p{L}_$]))*)$/u;
-const HEX_COLOR_EXACT_RE = /^#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})$/;
-
-const CLASS_KEYWORD_BY_KIND = new Map<string, string>([
-    ['interface', 'Interface'],
-    ['trait', 'Trait'],
-    ['enum', 'Enum'],
-]);
+import {
+    type ClassMethod,
+    type ClassNode,
+    type ClassProperty,
+    type Diagram,
+    type Edge,
+    type Group,
+    type Layer,
+    type Note,
+    type PageNode,
+    formatEndpoint,
+} from '../model/index.js';
+import { CLASS_KEYWORD_BY_KIND, HEX_COLOR_EXACT_RE, IDENT_EXACT_RE } from './constants.js';
 
 function formatQuotedString(value: string): string {
     const escaped = value

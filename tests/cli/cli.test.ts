@@ -8,8 +8,8 @@ import { runCli } from '../../src/cli/args.js';
 import { runBuild } from '../../src/cli/build.js';
 import { runGenerate } from '../../src/cli/generate.js';
 import { runValidate } from '../../src/cli/validate.js';
-import { parseDiagram } from '../../src/core/dsl/parser.js';
-import type { ViewerPayload } from '../../src/node/htmlBuilder.js';
+import { parseDiagram } from '../../src/core/dsl/index.js';
+import type { ViewerPayload } from '../../src/core/model/index.js';
 
 const tempDirs: string[] = [];
 

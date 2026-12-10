@@ -1,12 +1,9 @@
-import type { Diagram, LayoutFile, Note, Point, ViewLayout } from '../model/types.js';
+import type { Diagram, LayoutFile, Note, Point, ViewLayout } from '../model/index.js';
 import { computeInitialLayout, placeNewNodes } from './autoLayout.js';
+import { NOTE_DEFAULT_WIDTH } from './constants.js';
 import { createEmptyLayout, setSafeProp } from './schema.js';
-import { NOTE_DEFAULT_WIDTH, estimateNodeSize, estimateNoteSize } from './sizing.js';
-
-export interface MergeResult {
-    layout: LayoutFile;
-    newNodesByView: Record<string, string[]>;
-}
+import { estimateNodeSize, estimateNoteSize } from './sizing.js';
+import type { MergeResult } from './types.js';
 
 function cloneView(view: ViewLayout): ViewLayout {
     const nodes: Record<string, Point> = {};

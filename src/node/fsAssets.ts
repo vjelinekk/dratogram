@@ -8,36 +8,11 @@ import {
     stripQueryAndHash,
     transformCssRefs,
     transformHtmlRefs,
-} from '../core/assets/scanHtmlCssRefs.js';
-import { type ValidationIssue, validateDiagramAst } from '../core/dsl/validateAst.js';
-import type { BundledPageAsset, Diagram, PageNode } from '../core/model/types.js';
-
-export type { ValidationIssue };
-
-export interface ValidateOptions {
-    baseDir?: string;
-}
-
-export interface BundledPageAssets {
-    pages: Record<string, BundledPageAsset>;
-    watchedFiles: string[];
-}
-
-const MIME_TYPES = new Map<string, string>([
-    ['.png', 'image/png'],
-    ['.jpg', 'image/jpeg'],
-    ['.jpeg', 'image/jpeg'],
-    ['.webp', 'image/webp'],
-    ['.gif', 'image/gif'],
-    ['.svg', 'image/svg+xml'],
-    ['.ico', 'image/x-icon'],
-    ['.woff2', 'font/woff2'],
-    ['.woff', 'font/woff'],
-    ['.ttf', 'font/ttf'],
-    ['.otf', 'font/otf'],
-    ['.eot', 'application/vnd.ms-fontobject'],
-    ['.css', 'text/css'],
-]);
+} from '../core/assets/index.js';
+import { type ValidationIssue, validateDiagramAst } from '../core/dsl/index.js';
+import type { BundledPageAsset, Diagram, PageNode } from '../core/model/index.js';
+import { MIME_TYPES } from './constants.js';
+import type { BundledPageAssets, ValidateOptions } from './types.js';
 
 function inferMimeType(filePath: string): string {
     const ext = path.extname(filePath).toLowerCase();

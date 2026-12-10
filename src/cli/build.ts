@@ -3,32 +3,12 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mergeLayout, parseLayoutJson } from '../core/layout/index.js';
-import type { LayoutFile } from '../core/model/types.js';
-import { bundlePageAssets } from '../node/fsAssets.js';
-import { type ViewerPayload, buildStandaloneHtml } from '../node/htmlBuilder.js';
-import {
-    type CliIo,
-    ReportedCliError,
-    formatErrorMessage,
-    resolveStreams,
-    writeLine,
-} from './io.js';
+import type { LayoutFile, ViewerPayload } from '../core/model/index.js';
+import { buildStandaloneHtml, bundlePageAssets } from '../node/index.js';
+import { ReportedCliError, formatErrorMessage, resolveStreams, writeLine } from './io.js';
+import type { BuildCommandOptions, BuildCommandResult } from './types.js';
 import { readAndValidateDiagram } from './validate.js';
 import { createBuildWatcher } from './watch.js';
-
-export interface BuildCommandOptions extends CliIo {
-    filePath: string;
-    outPath?: string;
-    layoutPath?: string;
-    watch?: boolean;
-    onBuild?: () => void;
-}
-
-export interface BuildCommandResult {
-    exitCode: number;
-    outPath: string;
-    close?: () => void;
-}
 
 function defaultHtmlOutPath(dgPath: string): string {
     if (dgPath.toLowerCase().endsWith('.dg')) {

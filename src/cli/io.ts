@@ -1,16 +1,5 @@
 import path from 'node:path';
-
-export interface CliIo {
-    cwd?: string;
-    stdout?: NodeJS.WritableStream;
-    stderr?: NodeJS.WritableStream;
-}
-
-export interface ResolvedCliIo {
-    cwd: string;
-    stdout: NodeJS.WritableStream;
-    stderr: NodeJS.WritableStream;
-}
+import type { CliIo, ResolvedCliIo } from './types.js';
 
 export class ReportedCliError extends Error {
     constructor(message: string) {

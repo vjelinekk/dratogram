@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Diagram, Edge } from '../../src/core/model/types.js';
+import type { Diagram, Edge } from '../../src/core/model/index.js';
 import { computeCanvasHighlight, edgeMatchesTarget } from '../../viewer/src/state/highlight.js';
 import { buildSearchEntries, filterSearchEntries } from '../../viewer/src/state/search.js';
 

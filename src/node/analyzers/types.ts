@@ -1,4 +1,4 @@
-import type { EdgeDirection, EdgeStyle, StatusKind, Visibility } from '../../core/model/types.js';
+import type { EdgeDirection, EdgeStyle, StatusKind, Visibility } from '../../core/model/index.js';
 
 export type AnalyzerLang = 'php' | 'ts';
 
@@ -75,4 +75,32 @@ export interface CodeAnalyzer {
     readonly id: string;
     readonly extensions: string[];
     analyze(files: SourceFile[], options: AnalyzeOptions): Promise<AnalyzedGraph>;
+}
+
+/** Options for computing a pure structural diff between two analyzed graphs. */
+export interface ComputeDiffGraphOptions {
+    baseGraph: AnalyzedGraph;
+    headGraph: AnalyzedGraph;
+    /** Optional changed repo-relative paths; when omitted, all classes are compared. */
+    changedRelPaths?: Set<string>;
+    contextDepth: number;
+}
+
+/** Options for converting an `AnalyzedGraph` into a serializable `Diagram`. */
+export interface GraphToDiagramOptions {
+    title: string;
+    includeLegend?: boolean;
+    detectLayers?: boolean;
+    note?: string;
+}
+
+/** Options for generating a class diagram from a git diff reference or commit range. */
+export interface GenerateDiffDiagramOptions {
+    repoDir: string;
+    diffRef: string;
+    paths?: string[];
+    langs: AnalyzerLang[];
+    contextDepth: number;
+    detectLayers?: boolean;
+    title?: string;
 }

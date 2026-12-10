@@ -4,15 +4,8 @@ import type {
     AnalyzedGraph,
     AnalyzedMethod,
     AnalyzedProperty,
+    ComputeDiffGraphOptions,
 } from './types.js';
-
-export interface ComputeDiffGraphOptions {
-    baseGraph: AnalyzedGraph;
-    headGraph: AnalyzedGraph;
-    /** Optional changed repo-relative paths; when omitted, all classes are compared. */
-    changedRelPaths?: Set<string>;
-    contextDepth: number;
-}
 
 interface DiffClassResult {
     diffed: AnalyzedClass;

@@ -1,50 +1,13 @@
-export type TokenKind =
-    | 'ident'
-    | 'string'
-    | 'color'
-    | 'number'
-    | 'arrow'
-    | 'dashedArrow'
-    | 'biArrow'
-    | 'fatArrow'
-    | 'lbrace'
-    | 'rbrace'
-    | 'lbracket'
-    | 'rbracket'
-    | 'lparen'
-    | 'rparen'
-    | 'colon'
-    | 'comma'
-    | 'plus'
-    | 'minus'
-    | 'hash'
-    | 'tilde'
-    | 'symbol'
-    | 'eof';
-
-export interface Token {
-    kind: TokenKind;
-    value: string;
-    line: number;
-    col: number;
-}
-
-export interface SpanToken extends Token {
-    start: number;
-    end: number;
-}
-
-export class DslSyntaxError extends Error {
-    readonly line: number;
-    readonly col: number;
-
-    constructor(message: string, line: number, col: number) {
-        super(`${message} (${line}:${col})`);
-        this.name = 'DslSyntaxError';
-        this.line = line;
-        this.col = col;
-    }
-}
+import {
+    ESCAPE_MAP,
+    HEX_COLOR_RE,
+    IDENT_RE,
+    MULTI_CHAR_TOKENS,
+    NUMBER_RE,
+    SINGLE_CHAR_TOKENS,
+    TYPE_SYMBOL_CHARS,
+} from './constants.js';
+import { DslSyntaxError, type SpanToken, type Token } from './types.js';
 
 interface LexerState {
     readonly source: string;
@@ -52,44 +15,6 @@ interface LexerState {
     line: number;
     col: number;
 }
-
-const HEX_COLOR_RE =
-    /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})(?![\p{L}\p{N}_$])/uy;
-const NUMBER_RE = /[0-9]+(?:\.[0-9]+)?/y;
-const IDENT_RE = /[\p{L}_$](?:[\p{L}\p{N}_$]|-(?=[\p{L}\p{N}_$])|\.(?=[\p{L}_$]))*/uy;
-
-const SINGLE_CHAR_TOKENS = new Map<string, TokenKind>([
-    ['{', 'lbrace'],
-    ['}', 'rbrace'],
-    ['[', 'lbracket'],
-    [']', 'rbracket'],
-    ['(', 'lparen'],
-    [')', 'rparen'],
-    [':', 'colon'],
-    [',', 'comma'],
-    ['+', 'plus'],
-    ['-', 'minus'],
-    ['~', 'tilde'],
-]);
-
-const MULTI_CHAR_TOKENS: ReadonlyArray<readonly [string, TokenKind]> = [
-    ['..>', 'dashedArrow'],
-    ['-->', 'biArrow'],
-    ['->', 'arrow'],
-    ['=>', 'fatArrow'],
-    ['...', 'symbol'],
-];
-
-const TYPE_SYMBOL_CHARS = new Set(['<', '>', '?', '|', '&', '=', '*', '\\', ';', '/', '.']);
-
-const ESCAPE_MAP = new Map<string, string>([
-    ['n', '\n'],
-    ['r', '\r'],
-    ['t', '\t'],
-    ['\\', '\\'],
-    ['"', '"'],
-    ["'", "'"],
-]);
 
 /** Normalize line endings, trim outer single newlines, and strip common indentation. */
 function dedentTripleString(raw: string): string {

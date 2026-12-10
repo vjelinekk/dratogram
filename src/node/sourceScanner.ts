@@ -1,18 +1,9 @@
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
-import { phpAnalyzer } from './analyzers/php/index.js';
+import { PHP_EXTENSIONS, TS_EXTENSIONS } from './analyzers/constants.js';
 import type { AnalyzerLang, SourceFile } from './analyzers/types.js';
-import { typeScriptAnalyzer } from './analyzers/typescript/index.js';
-
-export const IGNORED_DIRS = new Set([
-    '.git',
-    'node_modules',
-    'vendor',
-    'dist',
-    'build',
-    '.superpowers',
-]);
+import { IGNORED_DIRS } from './constants.js';
 
 function toPosix(p: string): string {
     return p.replace(/\\/g, '/');
@@ -50,11 +41,11 @@ export function getExtensionsForLangs(langs: AnalyzerLang[]): Set<string> {
     const exts = new Set<string>();
     for (const lang of langs) {
         if (lang === 'php') {
-            for (const ext of phpAnalyzer.extensions) {
+            for (const ext of PHP_EXTENSIONS) {
                 exts.add(ext.toLowerCase());
             }
         } else if (lang === 'ts') {
-            for (const ext of typeScriptAnalyzer.extensions) {
+            for (const ext of TS_EXTENSIONS) {
                 exts.add(ext.toLowerCase());
             }
         }

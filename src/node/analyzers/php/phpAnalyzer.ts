@@ -1,11 +1,10 @@
 import Parser from 'web-tree-sitter';
+import { PHP_EXTENSIONS } from '../constants.js';
 import type { AnalyzeOptions, AnalyzedGraph, CodeAnalyzer, SourceFile } from '../types.js';
 import { buildRelationships } from './extractCalls.js';
 import { collectScopeDeclarations } from './extractDeclarations.js';
 import type { ExtractedPhpEntry } from './types.js';
 import { getPhpLanguage } from './wasmRuntime.js';
-
-const PHP_EXTENSIONS = ['.php'];
 
 function isPhpFile(file: SourceFile): boolean {
     const target = (file.relPath || file.path).toLowerCase();

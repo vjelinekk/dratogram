@@ -1,4 +1,4 @@
-import type { Point } from '../../../src/core/model/types.js';
+import type { Point } from '../../../src/core/model/index.js';
 
 export interface Rect {
     x: number;

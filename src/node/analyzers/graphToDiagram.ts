@@ -8,10 +8,15 @@ import type {
     Group,
     Layer,
     Note,
-} from '../../core/model/types.js';
-import { STANDARD_LAYERS, detectClassLayer } from './layers.js';
+} from '../../core/model/index.js';
 import {
+    DEFAULT_LEGEND_CONTENT,
     DEFAULT_PARAM_MAX_LENGTH,
+    GENERIC_ROOT_SEGMENTS,
+    STANDARD_LAYERS,
+} from './constants.js';
+import { detectClassLayer } from './layers.js';
+import {
     allocateUniqueId,
     buildQualifiedId,
     needsReturnTypeParens,
@@ -20,26 +25,7 @@ import {
     sanitizeQualifiedId,
     truncateParams,
 } from './sanitize.js';
-import type { AnalyzedClass, AnalyzedEdge, AnalyzedGraph } from './types.js';
-
-export interface GraphToDiagramOptions {
-    title: string;
-    includeLegend?: boolean;
-    detectLayers?: boolean;
-    note?: string;
-}
-
-const GENERIC_ROOT_SEGMENTS = new Set(['src', 'app', 'lib', 'source', 'packages']);
-
-const DEFAULT_LEGEND_CONTENT = [
-    '**Stavy (barvy hlaviček)**',
-    '- břidlicová (`unchanged`): beze změny',
-    '- oranžová (`changed`): upraveno',
-    '- zelená (`new`): nově přidáno',
-    '- fialová (`proposed`): návrh',
-    '- červená (`removed`): odstraněno',
-    '- šedá (`reference`): reference',
-].join('\n');
+import type { AnalyzedClass, AnalyzedEdge, AnalyzedGraph, GraphToDiagramOptions } from './types.js';
 
 function splitNamespaceSegments(cls: AnalyzedClass): string[] {
     const raw =

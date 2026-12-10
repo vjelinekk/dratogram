@@ -11,10 +11,8 @@ import type {
     Note,
     PageNode,
     PageSource,
-} from '../model/types.js';
-import { DslSyntaxError } from './lexer.js';
+} from '../model/index.js';
 import {
-    type AttrMap,
     CLASS_ATTRS,
     CLASS_KEYWORDS,
     EDGE_ATTRS,
@@ -22,7 +20,8 @@ import {
     LAYER_ATTRS,
     METHOD_ATTRS,
     PAGE_ATTRS,
-    type PendingEdge,
+} from './constants.js';
+import {
     TokenCursor,
     buildEdges,
     isArrowToken,
@@ -31,6 +30,7 @@ import {
     validateStatus,
     validateViewport,
 } from './parserUtils.js';
+import { type AttrMap, DslSyntaxError, type PendingEdge } from './types.js';
 
 class Parser {
     private readonly cursor: TokenCursor;

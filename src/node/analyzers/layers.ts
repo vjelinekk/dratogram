@@ -1,12 +1,4 @@
-import type { ClassNode, Layer } from '../../core/model/types.js';
-
-export const STANDARD_LAYERS: readonly Layer[] = [
-    { id: 'presenter', title: 'Presentery', color: '#3B82F6' },
-    { id: 'facade', title: 'Fasády', color: '#D97706' },
-    { id: 'service', title: 'Služby', color: '#10B981' },
-    { id: 'repository', title: 'Repozitáře', color: '#8B5CF6' },
-    { id: 'model', title: 'Modely a DTO', color: '#64748B' },
-];
+import type { ClassNode } from '../../core/model/index.js';
 
 /** Infer an architectural layer ID from a class title or declaration kind. */
 export function detectClassLayer(cls: Pick<ClassNode, 'title' | 'kind'>): string | undefined {

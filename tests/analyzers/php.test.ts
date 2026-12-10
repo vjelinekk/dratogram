@@ -1,12 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { graphToDiagram } from '../../src/node/analyzers/graphToDiagram.js';
-import { phpAnalyzer } from '../../src/node/analyzers/php/index.js';
-import type { SourceFile } from '../../src/node/analyzers/types.js';
-import { parseDiagram } from '../../src/core/dsl/parser.js';
-import { serializeDiagram } from '../../src/core/dsl/serializer.js';
-import { validateDiagram } from '../../src/node/fsAssets.js';
+import { graphToDiagram, phpAnalyzer } from '../../src/node/analyzers/index.js';
+import type { SourceFile } from '../../src/node/analyzers/index.js';
+import { parseDiagram, serializeDiagram } from '../../src/core/dsl/index.js';
+import { validateDiagram } from '../../src/node/index.js';
 
 const SAMPLE_ROOT = path.resolve(process.cwd(), 'tests/fixtures/php-sample');
 

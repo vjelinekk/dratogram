@@ -6,19 +6,13 @@ import type {
     PageNode,
     Point,
     ViewLayout,
-} from '../model/types.js';
+} from '../model/index.js';
+import { NOTE_DEFAULT_WIDTH, NOTE_VERTICAL_GAP, PLACEMENT_GAP } from './constants.js';
 import { runElkSubgraph } from './elkLayout.js';
 import { computeLayeredSubgraph } from './layeredLayout.js';
 import { setSafeProp } from './schema.js';
-import {
-    NOTE_DEFAULT_WIDTH,
-    type NodeDimensions,
-    estimateNodeSize,
-    estimateNoteSize,
-} from './sizing.js';
-
-const PLACEMENT_GAP = 120;
-const NOTE_VERTICAL_GAP = 32;
+import { estimateNodeSize, estimateNoteSize } from './sizing.js';
+import type { NodeDimensions } from './types.js';
 
 function computeNextColumnOrigin(
     existingPositions: Record<string, Point>,

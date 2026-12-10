@@ -1,4 +1,5 @@
 import ts from 'typescript';
+import { TS_EXTENSIONS } from '../constants.js';
 import type { AnalyzeOptions, AnalyzedGraph, CodeAnalyzer, SourceFile } from '../types.js';
 import {
     buildVirtualRegistry,
@@ -7,13 +8,8 @@ import {
     normalizePath,
 } from './compilerHost.js';
 import { extractRelationships } from './extractCalls.js';
-import {
-    type ExtractedDeclEntry,
-    type MethodTarget,
-    collectClassDeclarations,
-} from './extractDeclarations.js';
-
-const TS_EXTENSIONS = ['.ts', '.tsx', '.mts', '.cts'];
+import { collectClassDeclarations } from './extractDeclarations.js';
+import type { ExtractedDeclEntry, MethodTarget } from './types.js';
 
 /** TypeScript & TSX AST/TypeChecker code analyzer implementing `CodeAnalyzer`. */
 export const typeScriptAnalyzer: CodeAnalyzer = {

@@ -4,15 +4,11 @@ import ElkExport, {
     type ElkExtendedEdge,
     type ElkNode,
 } from 'elkjs/lib/elk.bundled.js';
-import type { ClassNode, DetailLevel, Edge, Group, PageNode, Point } from '../model/types.js';
+import type { ClassNode, DetailLevel, Edge, Group, PageNode, Point } from '../model/index.js';
+import { NODE_VERTICAL_SPACING } from './constants.js';
 import { setSafeProp } from './schema.js';
-import {
-    NODE_VERTICAL_SPACING,
-    type NodeDimensions,
-    type SubgraphLayoutResult,
-    computeLayerSpacing,
-    resolveNodeDimensions,
-} from './sizing.js';
+import { computeLayerSpacing, resolveNodeDimensions } from './sizing.js';
+import type { NodeDimensions, SubgraphLayoutResult } from './types.js';
 
 type ElkConstructor = new (args?: ELKConstructorArguments) => ElkInstance;
 

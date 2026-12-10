@@ -1,4 +1,4 @@
-export const DEFAULT_PARAM_MAX_LENGTH = 80;
+import { DEFAULT_PARAM_MAX_LENGTH } from './constants.js';
 
 const IDENT_START_RE = /^[\p{L}_$]/u;
 const NON_IDENT_CHARS_RE = /[^\p{L}\p{N}_$]/gu;

@@ -1,20 +1,10 @@
+export { DEFAULT_PARAM_MAX_LENGTH, STANDARD_LAYERS } from './constants.js';
 export { computeDiffGraph, edgeComparisonKey } from './diffGraph.js';
-export type { ComputeDiffGraphOptions } from './diffGraph.js';
 export { analyzeSourceFiles, generateDiffDiagram } from './gitDiff.js';
-export type { GenerateDiffDiagramOptions } from './gitDiff.js';
 export { graphToDiagram } from './graphToDiagram.js';
-export type { GraphToDiagramOptions } from './graphToDiagram.js';
-export { STANDARD_LAYERS, detectClassLayer } from './layers.js';
-export { phpAnalyzer } from './php/index.js';
-export {
-    allocateUniqueId,
-    buildQualifiedId,
-    needsReturnTypeParens,
-    sanitizeDslText,
-    sanitizeIdentSegment,
-    sanitizeQualifiedId,
-    truncateParams,
-} from './sanitize.js';
+export { detectClassLayer } from './layers.js';
+export { phpAnalyzer } from './php/phpAnalyzer.js';
+export { truncateParams } from './sanitize.js';
 export type {
     AnalyzeOptions,
     AnalyzedClass,
@@ -24,6 +14,9 @@ export type {
     AnalyzedProperty,
     AnalyzerLang,
     CodeAnalyzer,
+    ComputeDiffGraphOptions,
+    GenerateDiffDiagramOptions,
+    GraphToDiagramOptions,
     SourceFile,
 } from './types.js';
-export { typeScriptAnalyzer } from './typescript/index.js';
+export { typeScriptAnalyzer } from './typescript/typeScriptAnalyzer.js';

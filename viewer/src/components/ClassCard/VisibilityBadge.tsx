@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Visibility } from '../../../../src/core/model/types.js';
+import type { Visibility } from '../../../../src/core/model/index.js';
 
 function visibilityLabel(vis: Visibility): string | undefined {
     switch (vis) {

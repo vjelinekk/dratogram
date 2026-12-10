@@ -1,9 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parseDiagram } from '../../src/core/dsl/parser.js';
-import { serializeDiagram } from '../../src/core/dsl/serializer.js';
-import type { Diagram } from '../../src/core/model/types.js';
+import { parseDiagram, serializeDiagram } from '../../src/core/dsl/index.js';
+import type { Diagram } from '../../src/core/model/index.js';
 
 describe('serializeDiagram', () => {
     it('round-trips a full classes diagram identically', () => {

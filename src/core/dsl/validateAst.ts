@@ -1,12 +1,12 @@
-import { classifyAssetRef, scanCssRefs, scanHtmlRefs } from '../assets/scanHtmlCssRefs.js';
-import { formatEndpoint } from '../model/edgeKey.js';
-import type { ClassNode, Diagram, EdgeEndpoint, PageNode } from '../model/types.js';
-
-export interface ValidationIssue {
-    severity: 'error' | 'warning';
-    code: string;
-    message: string;
-}
+import { classifyAssetRef, scanCssRefs, scanHtmlRefs } from '../assets/index.js';
+import {
+    type ClassNode,
+    type Diagram,
+    type EdgeEndpoint,
+    type PageNode,
+    formatEndpoint,
+} from '../model/index.js';
+import type { ValidationIssue } from './types.js';
 
 function validateUniqueIds(diagram: Diagram, issues: ValidationIssue[]): void {
     const seenTopLevel = new Map<string, string>();

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { computeInitialLayout, placeNewNodes } from '../../src/core/layout/autoLayout.js';
-import { estimateNodeSize } from '../../src/core/layout/sizing.js';
-import type { ClassNode, Diagram, PageNode, Point } from '../../src/core/model/types.js';
+import {
+    computeInitialLayout,
+    placeNewNodes,
+    estimateNodeSize,
+} from '../../src/core/layout/index.js';
+import type { ClassNode, Diagram, PageNode, Point } from '../../src/core/model/index.js';
 
 interface Box {
     id: string;

@@ -1,27 +1,14 @@
 import path from 'node:path';
 import ts from 'typescript';
-import type { Visibility } from '../../../core/model/types.js';
+import type { Visibility } from '../../../core/model/index.js';
 import {
     allocateUniqueId,
     buildQualifiedId,
     sanitizeDslText,
     sanitizeIdentSegment,
 } from '../sanitize.js';
-import type { AnalyzedClass, AnalyzedMethod, AnalyzedProperty } from '../types.js';
-
-export type MethodTarget = { nodeId: string; memberId: string };
-
-export interface ExtractedDeclEntry {
-    node: ts.ClassDeclaration | ts.InterfaceDeclaration | ts.EnumDeclaration;
-    sourceFile: ts.SourceFile;
-    relPath: string;
-    analyzed: AnalyzedClass;
-    methodImplementations: Array<{
-        memberId: string;
-        bodyNode: ts.Block;
-    }>;
-    extraExecutableBodies: ts.Node[];
-}
+import type { AnalyzedMethod, AnalyzedProperty } from '../types.js';
+import type { ExtractedDeclEntry, MethodTarget } from './types.js';
 
 interface OverloadGroup {
     primaryId: string;

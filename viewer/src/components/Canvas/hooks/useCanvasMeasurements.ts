@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Diagram, ViewLayout } from '../../../../../src/core/model/types.js';
+import type { Diagram, ViewLayout } from '../../../../../src/core/model/index.js';
 import {
     type Size,
     computeGroupBoundsAndMembership,

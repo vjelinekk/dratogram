@@ -5,7 +5,7 @@ import {
     scanCssRefs,
     scanHtmlRefs,
     stripQueryAndHash,
-} from '../../src/core/assets/scanHtmlCssRefs.js';
+} from '../../src/core/assets/index.js';
 
 describe('scanHtmlCssRefs', () => {
     it('classifies asset references and strips query/hash fragments', () => {

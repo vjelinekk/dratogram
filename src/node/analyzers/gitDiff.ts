@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Diagram } from '../../core/model/types.js';
+import type { Diagram } from '../../core/model/index.js';
 import { findGitTopLevel, listGitChangedFiles, loadGitTreeFiles, resolveDiffSpec } from '../git.js';
 import {
     collectSourceFilesFromDisk,
@@ -12,25 +12,16 @@ import {
 } from '../sourceScanner.js';
 import { computeDiffGraph } from './diffGraph.js';
 import { graphToDiagram } from './graphToDiagram.js';
-import { phpAnalyzer } from './php/index.js';
+import { phpAnalyzer } from './php/phpAnalyzer.js';
 import type {
     AnalyzedClass,
     AnalyzedEdge,
     AnalyzedGraph,
     AnalyzerLang,
+    GenerateDiffDiagramOptions,
     SourceFile,
 } from './types.js';
-import { typeScriptAnalyzer } from './typescript/index.js';
-
-export interface GenerateDiffDiagramOptions {
-    repoDir: string;
-    diffRef: string;
-    paths?: string[];
-    langs: AnalyzerLang[];
-    contextDepth: number;
-    detectLayers?: boolean;
-    title?: string;
-}
+import { typeScriptAnalyzer } from './typescript/typeScriptAnalyzer.js';
 
 /**
  * Run active language analyzers (`php`, `ts`) over `SourceFile[]` and merge

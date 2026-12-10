@@ -1,19 +1,6 @@
-import type { ClassNode, DetailLevel, Edge, Note, PageNode, Point } from '../model/types.js';
-
-export const NOTE_DEFAULT_WIDTH = 250;
-export const NODE_VERTICAL_SPACING = 84;
-const BASE_LAYER_SPACING = 180;
-const MAX_LAYER_SPACING = 260;
-
-export interface NodeDimensions {
-    width: number;
-    height: number;
-}
-
-export interface SubgraphLayoutResult {
-    positions: Record<string, Point>;
-    bounds: { minX: number; minY: number; maxRight: number; maxBottom: number } | null;
-}
+import type { ClassNode, DetailLevel, Edge, Note, PageNode } from '../model/index.js';
+import { BASE_LAYER_SPACING, MAX_LAYER_SPACING, NOTE_DEFAULT_WIDTH } from './constants.js';
+import type { NodeDimensions } from './types.js';
 
 function clamp(value: number, min: number, max: number): number {
     return Math.max(min, Math.min(max, value));

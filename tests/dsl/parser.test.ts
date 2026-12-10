@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DslSyntaxError, tokenize } from '../../src/core/dsl/lexer.js';
-import { parseDiagram } from '../../src/core/dsl/parser.js';
+import { DslSyntaxError, tokenize, parseDiagram } from '../../src/core/dsl/index.js';
 
 describe('tokenize', () => {
     it('skips line comments and tracks line and column accurately', () => {

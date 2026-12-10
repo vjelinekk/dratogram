@@ -1,19 +1,10 @@
 import fsp from 'node:fs/promises';
 import path from 'node:path';
-import { DslSyntaxError, parseDiagram } from '../core/dsl/index.js';
-import type { Diagram } from '../core/model/types.js';
-import { type ValidationIssue, validateDiagram } from '../node/fsAssets.js';
-import {
-    type CliIo,
-    ReportedCliError,
-    formatErrorMessage,
-    resolveStreams,
-    writeLine,
-} from './io.js';
-
-export interface ValidateCommandOptions extends CliIo {
-    filePath: string;
-}
+import { DslSyntaxError, type ValidationIssue, parseDiagram } from '../core/dsl/index.js';
+import type { Diagram } from '../core/model/index.js';
+import { validateDiagram } from '../node/index.js';
+import { ReportedCliError, formatErrorMessage, resolveStreams, writeLine } from './io.js';
+import type { ValidateCommandOptions } from './types.js';
 
 export async function readAndValidateDiagram(
     dgPath: string,

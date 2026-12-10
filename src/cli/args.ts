@@ -2,13 +2,8 @@ import { parseArgs } from 'node:util';
 import type { AnalyzerLang } from '../node/analyzers/index.js';
 import { runBuild } from './build.js';
 import { runGenerate } from './generate.js';
-import {
-    type CliIo,
-    type ResolvedCliIo,
-    formatErrorMessage,
-    resolveStreams,
-    writeLine,
-} from './io.js';
+import { formatErrorMessage, resolveStreams, writeLine } from './io.js';
+import type { CliIo, ResolvedCliIo } from './types.js';
 import { runValidate } from './validate.js';
 
 const HELP_TEXT = `Usage:

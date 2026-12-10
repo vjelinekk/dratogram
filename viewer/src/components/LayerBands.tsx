@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import type { Diagram } from '../../../src/core/model/types.js';
+import type { Diagram } from '../../../src/core/model/index.js';
 import { type ComputedLayerBand, computeLayerBandBounds } from '../geometry/bounds.js';
 import type { Rect } from '../geometry/edgeRouter.js';
 

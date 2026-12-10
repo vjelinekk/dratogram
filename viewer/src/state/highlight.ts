@@ -1,5 +1,5 @@
-import { assignEdgeKeys } from '../../../src/core/model/edgeKey.js';
-import type { Edge } from '../../../src/core/model/types.js';
+import { assignEdgeKeys } from '../../../src/core/model/index.js';
+import type { Edge } from '../../../src/core/model/index.js';
 
 export interface ActiveHighlightTarget {
     nodeId?: string;

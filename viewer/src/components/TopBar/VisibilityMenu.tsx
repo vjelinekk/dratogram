@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { resolveHeaderColor } from '../../../../src/core/model/status.js';
-import type { Diagram, ViewLayout } from '../../../../src/core/model/types.js';
+import { resolveHeaderColor } from '../../../../src/core/model/index.js';
+import type { Diagram, ViewLayout } from '../../../../src/core/model/index.js';
 
 interface NodeDescriptor {
     id: string;

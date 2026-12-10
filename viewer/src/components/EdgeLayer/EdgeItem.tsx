@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Point } from '../../../../src/core/model/types.js';
+import type { Point } from '../../../../src/core/model/index.js';
 import { findSegmentInsertIndex } from '../../geometry/edgeRouter.js';
 import { type PreparedEdge, markerIdForColor } from './hooks/usePreparedEdges.js';
 

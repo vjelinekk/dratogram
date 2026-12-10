@@ -1,19 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ReportedCliError, formatErrorMessage, writeLine } from './io.js';
-
-export interface BuildWatcherOptions {
-    dgPath: string;
-    layoutPath: string;
-    initialAssets: string[];
-    stdout: NodeJS.WritableStream;
-    stderr: NodeJS.WritableStream;
-    rebuild: () => Promise<string[]>;
-}
-
-export interface BuildWatcherHandle {
-    close: () => void;
-}
+import type { BuildWatcherHandle, BuildWatcherOptions } from './types.js';
 
 function groupTargetsByDir(files: string[]): Map<string, Set<string>> {
     const targetsByDir = new Map<string, Set<string>>();

@@ -1,7 +1,5 @@
-import type { DetailLevel, EdgeMode, LayoutFile, Point, ViewLayout } from '../model/types.js';
-
-const DETAIL_LEVELS = new Set<DetailLevel>(['all', 'methods', 'classes']);
-const EDGE_MODES = new Set<EdgeMode>(['all', 'focus', 'none']);
+import type { DetailLevel, EdgeMode, LayoutFile, Point, ViewLayout } from '../model/index.js';
+import { DETAIL_LEVELS, EDGE_MODES } from './constants.js';
 
 export function isPlainObject(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);

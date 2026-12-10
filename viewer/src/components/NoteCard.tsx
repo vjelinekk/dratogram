@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef } from 'react';
-import type { Note, Point } from '../../../src/core/model/types.js';
+import type { Note, Point } from '../../../src/core/model/index.js';
 import type { Size } from '../geometry/bounds.js';
 import { renderNoteMarkdown } from '../geometry/markdown.js';
 import { useElementSize } from '../hooks/useElementSize.js';

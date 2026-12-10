@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { LayoutFile } from '../../src/core/model/types.js';
+import type { LayoutFile } from '../../src/core/model/index.js';
 import {
     createView,
     deleteView,

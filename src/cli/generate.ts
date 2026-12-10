@@ -2,28 +2,21 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { serializeDiagram } from '../core/dsl/index.js';
-import type { Diagram } from '../core/model/types.js';
+import type { Diagram } from '../core/model/index.js';
 import {
     type AnalyzerLang,
     analyzeSourceFiles,
     generateDiffDiagram,
     graphToDiagram,
 } from '../node/analyzers/index.js';
-import { findGitTopLevel } from '../node/git.js';
-import { collectSourceFilesFromDisk, realpathPreservingLeaf } from '../node/sourceScanner.js';
+import {
+    collectSourceFilesFromDisk,
+    findGitTopLevel,
+    realpathPreservingLeaf,
+} from '../node/index.js';
 import { runBuild } from './build.js';
-import { type CliIo, formatErrorMessage, resolveStreams, writeLine } from './io.js';
-
-export interface GenerateCommandOptions extends CliIo {
-    paths?: string[];
-    outPath: string;
-    langs?: AnalyzerLang[];
-    diffRef?: string;
-    contextDepth?: number;
-    detectLayers?: boolean;
-    build?: boolean;
-    title?: string;
-}
+import { formatErrorMessage, resolveStreams, writeLine } from './io.js';
+import type { GenerateCommandOptions } from './types.js';
 
 function isInsideDir(candidate: string, dir: string): boolean {
     const realCand = realpathPreservingLeaf(candidate);

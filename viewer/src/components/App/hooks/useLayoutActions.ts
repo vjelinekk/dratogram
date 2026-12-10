@@ -1,14 +1,17 @@
 import type React from 'react';
 import { useCallback, useState } from 'react';
-import { computeInitialLayout } from '../../../../../src/core/layout/autoLayout.js';
-import { mergeLayout } from '../../../../../src/core/layout/merge.js';
-import { parseLayoutJson, serializeLayoutJson } from '../../../../../src/core/layout/schema.js';
+import {
+    computeInitialLayout,
+    mergeLayout,
+    parseLayoutJson,
+    serializeLayoutJson,
+} from '../../../../../src/core/layout/index.js';
 import type {
     DetailLevel,
     EdgeMode,
     LayoutFile,
     Point,
-} from '../../../../../src/core/model/types.js';
+} from '../../../../../src/core/model/index.js';
 import {
     advanceDraftSession,
     getSafeStorage,

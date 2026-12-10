@@ -6,20 +6,17 @@ import type {
     Layer,
     PageNode,
     Point,
-} from '../model/types.js';
-import { setSafeProp } from './schema.js';
+} from '../model/index.js';
 import {
+    LAYERED_GROUP_ROW_GAP,
+    LAYERED_START_X,
+    LAYERED_START_Y,
     NODE_VERTICAL_SPACING,
-    type NodeDimensions,
-    type SubgraphLayoutResult,
-    computeLayerSpacing,
-    resolveNodeDimensions,
-} from './sizing.js';
-
-const UNLAYERED_COL_ID = '__unlayered__';
-const LAYERED_START_X = 64;
-const LAYERED_START_Y = 96;
-const LAYERED_GROUP_ROW_GAP = 132;
+    UNLAYERED_COL_ID,
+} from './constants.js';
+import { setSafeProp } from './schema.js';
+import { computeLayerSpacing, resolveNodeDimensions } from './sizing.js';
+import type { NodeDimensions, SubgraphLayoutResult } from './types.js';
 
 function bucketNodesByLayer(
     allNodes: Array<ClassNode | PageNode>,

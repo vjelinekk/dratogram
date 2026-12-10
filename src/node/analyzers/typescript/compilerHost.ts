@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import type { SourceFile } from '../types.js';
+import type { VirtualRegistry } from './types.js';
 
 const EXTENSION_FALLBACKS = ['.ts', '.tsx', '.mts', '.cts', '.d.ts', '/index.ts', '/index.tsx'];
 
@@ -17,13 +18,6 @@ const DEFAULT_COMPILER_OPTIONS: ts.CompilerOptions = {
     resolveJsonModule: true,
     experimentalDecorators: true,
 };
-
-export interface VirtualRegistry {
-    overrideByPath: Map<string, SourceFile>;
-    virtualDirs: Set<string>;
-    rootNames: string[];
-    sourceFileByRootName: Map<string, SourceFile>;
-}
 
 /** Normalize a filesystem path to forward-slash POSIX form via `path.resolve`. */
 export function normalizePath(p: string): string {

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createEmptyLayout, serializeLayoutJson } from '../../src/core/layout/schema.js';
-import type { Diagram, LayoutFile } from '../../src/core/model/types.js';
+import { createEmptyLayout, serializeLayoutJson } from '../../src/core/layout/index.js';
+import type { Diagram, LayoutFile } from '../../src/core/model/index.js';
 import {
     advanceDraftSession,
     canUseFileSystemAccess,

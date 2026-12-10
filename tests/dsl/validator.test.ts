@@ -2,10 +2,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { parseDiagram } from '../../src/core/dsl/parser.js';
-import { validateDiagramAst } from '../../src/core/dsl/validateAst.js';
-import type { Diagram } from '../../src/core/model/types.js';
-import { validateDiagram } from '../../src/node/fsAssets.js';
+import { parseDiagram, validateDiagramAst } from '../../src/core/dsl/index.js';
+import type { Diagram } from '../../src/core/model/index.js';
+import { validateDiagram } from '../../src/node/index.js';
 
 const tempDirs: string[] = [];
 
