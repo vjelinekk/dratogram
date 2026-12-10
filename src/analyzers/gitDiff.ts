@@ -26,6 +26,7 @@ export interface GenerateDiffDiagramOptions {
   paths?: string[];
   langs: AnalyzerLang[];
   contextDepth: number;
+  detectLayers?: boolean;
   title?: string;
 }
 
@@ -793,6 +794,6 @@ export async function generateDiffDiagram(
 
   return graphToDiagram(
     { classes: includedClasses, edges: includedEdges },
-    { title, includeLegend: true },
+    { title, includeLegend: true, detectLayers: options.detectLayers },
   );
 }

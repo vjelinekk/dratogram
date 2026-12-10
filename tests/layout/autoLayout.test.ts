@@ -546,4 +546,57 @@ describe('placeNewNodes', () => {
     const [topBox, bottomBox] = repoBox.y < statusBox.y ? [repoBox, statusBox] : [statusBox, repoBox];
     expect(bottomBox.y - (topBox.y + topBox.height)).toBeGreaterThanOrEqual(70);
   });
+
+  it('arranges layered diagrams into ordered left-to-right columns and 2D group rows', async () => {
+    const presenter = makeClass('OrderPresenter', 'OrderPresenter', { layer: 'presenter' });
+    const facade = makeClass('OrderFacade', 'OrderFacade', { layer: 'facade' });
+    const repo = makeClass('OrderRepository', 'OrderRepository', { layer: 'repository' });
+    const billingFacade = makeClass('InvoiceFacade', 'InvoiceFacade', { layer: 'facade' });
+    const billingRepo = makeClass('InvoiceRepository', 'InvoiceRepository', { layer: 'repository' });
+    const helper = makeClass('LegacyHelper', 'LegacyHelper');
+
+    const diagram: Diagram = {
+      kind: 'classes',
+      title: 'Layered 2D',
+      layers: [
+        { id: 'presenter', title: 'Presentery' },
+        { id: 'facade', title: 'Fasády' },
+        { id: 'repository', title: 'Repozitáře' },
+      ],
+      classes: [presenter, facade, repo, billingFacade, billingRepo, helper],
+      pages: [],
+      edges: [
+        { from: { nodeId: 'OrderPresenter' }, to: { nodeId: 'OrderFacade' }, style: 'solid', direction: 'forward', label: 'volá fasádu' },
+        { from: { nodeId: 'OrderFacade' }, to: { nodeId: 'OrderRepository' }, style: 'solid', direction: 'forward', label: 'uloží' },
+      ],
+      groups: [
+        { id: 'orders', title: 'Objednávky', members: ['OrderPresenter', 'OrderFacade', 'OrderRepository'] },
+        { id: 'billing', title: 'Fakturace', members: ['InvoiceFacade', 'InvoiceRepository'] },
+      ],
+      notes: [],
+    };
+
+    const { nodes } = await computeInitialLayout(diagram, 'all');
+
+    // Columns strictly ordered left-to-right: presenter < facade < repository < unlayered
+    expect(nodes.OrderPresenter.x).toBeLessThan(nodes.OrderFacade.x);
+    expect(nodes.OrderFacade.x).toBeLessThan(nodes.OrderRepository.x);
+    expect(nodes.OrderRepository.x).toBeLessThan(nodes.LegacyHelper.x);
+
+    // Same layer aligns on the same X column across different group rows
+    expect(nodes.OrderFacade.x).toBe(nodes.InvoiceFacade.x);
+    expect(nodes.OrderRepository.x).toBe(nodes.InvoiceRepository.x);
+
+    // Group rows stay strictly separated vertically: orders row above billing row above ungrouped row
+    expect(nodes.OrderFacade.y).toBeLessThan(nodes.InvoiceFacade.y);
+    expect(nodes.InvoiceRepository.y).toBeLessThan(nodes.LegacyHelper.y);
+
+    // Zero overlaps
+    const boxes: Box[] = diagram.classes.map((cls) => ({
+      id: cls.id,
+      ...nodes[cls.id],
+      ...estimateNodeSize(cls, 'all'),
+    }));
+    assertNoOverlaps(boxes);
+  });
 });

@@ -30,6 +30,7 @@ export interface TopBarProps {
   onChangeEdgeMode: (edgeMode: EdgeMode) => void;
   onOpenSearch: () => void;
   onToggleGrid: () => void;
+  onToggleLayers?: () => void;
   onToggleTheme: () => void;
   onRunAutoLayout: () => void;
   onExportLayout: (mode: 'download' | 'copy' | 'fsaa') => void;
@@ -106,6 +107,7 @@ export function TopBar(props: TopBarProps): React.ReactElement {
     onChangeEdgeMode,
     onOpenSearch,
     onToggleGrid,
+    onToggleLayers,
     onToggleTheme,
     onRunAutoLayout,
     onExportLayout,
@@ -235,6 +237,35 @@ export function TopBar(props: TopBarProps): React.ReactElement {
   };
 
   const hiddenCount = allNodeDescriptors.filter((n) => hiddenSet.has(n.id)).length;
+  const layerSections = useMemo(() => {
+    const layers = diagram.layers ?? [];
+    if (layers.length === 0) return [];
+    const nodeById = new Map<string, NodeDescriptor>();
+    for (const d of allNodeDescriptors) nodeById.set(d.id, d);
+
+    const membersByLayer = new Map<string, NodeDescriptor[]>();
+    for (const node of [...diagram.classes, ...diagram.pages]) {
+      if (!node.layer) continue;
+      const desc = nodeById.get(node.id);
+      if (!desc) continue;
+      let list = membersByLayer.get(node.layer);
+      if (!list) {
+        list = [];
+        membersByLayer.set(node.layer, list);
+      }
+      list.push(desc);
+    }
+
+    return layers
+      .map((layer) => ({
+        id: layer.id,
+        title: layer.title,
+        color: layer.color,
+        members: membersByLayer.get(layer.id) ?? [],
+      }))
+      .filter((s) => s.members.length > 0);
+  }, [diagram.layers, diagram.classes, diagram.pages, allNodeDescriptors]);
+
   const totalCount = allNodeDescriptors.length;
   const visibleCount = totalCount - hiddenCount;
 
@@ -541,6 +572,34 @@ export function TopBar(props: TopBarProps): React.ReactElement {
               ) : null}
 
               <div className="dg-vis-list">
+                {layerSections.length > 0 ? (
+                  <div className="dg-vis-section dg-vis-layers-section">
+                    <div className="dg-vis-sublabel">Vrstvy</div>
+                    {layerSections.map((layer) => {
+                      const visibleMembers = layer.members.filter((m) => !hiddenSet.has(m.id));
+                      const allVisible = visibleMembers.length === layer.members.length;
+                      const someVisible =
+                        visibleMembers.length > 0 && visibleMembers.length < layer.members.length;
+                      return (
+                        <GroupCheckbox
+                          key={layer.id}
+                          checked={allVisible}
+                          indeterminate={someVisible}
+                          label={layer.title}
+                          countText={`${visibleMembers.length}/${layer.members.length}`}
+                          color={layer.color}
+                          onChange={() =>
+                            onSetNodesVisibility(
+                              layer.members.map((m) => m.id),
+                              !allVisible,
+                            )
+                          }
+                        />
+                      );
+                    })}
+                  </div>
+                ) : null}
+
                 {groupedSections.map((group) => {
                   const visibleMembers = group.members.filter((m) => !hiddenSet.has(m.id));
                   const allVisible = visibleMembers.length === group.members.length;
@@ -681,6 +740,17 @@ export function TopBar(props: TopBarProps): React.ReactElement {
           <span>Hledat</span>
           <kbd className="dg-kbd">⌘K</kbd>
         </button>
+
+        {layerSections.length > 0 && onToggleLayers ? (
+          <button
+            type="button"
+            className={`dg-tb-btn${layout.showLayers !== false ? ' is-active' : ''}`}
+            onClick={onToggleLayers}
+            title={layout.showLayers !== false ? 'Skrýt pruhy vrstev' : 'Zobrazit pruhy vrstev'}
+          >
+            Vrstvy
+          </button>
+        ) : null}
 
         <button
           type="button"

@@ -232,6 +232,14 @@ export function parseLayoutJson(raw: string): LayoutFile {
     showGrid = parsed.showGrid;
   }
 
+  let showLayers: boolean | undefined;
+  if (parsed.showLayers !== undefined) {
+    if (typeof parsed.showLayers !== 'boolean') {
+      throw new Error('Invalid layout field showLayers: expected boolean.');
+    }
+    showLayers = parsed.showLayers;
+  }
+
   if (!isPlainObject(parsed.views)) {
     throw new Error('Invalid layout field views: expected object.');
   }
@@ -258,13 +266,17 @@ export function parseLayoutJson(raw: string): LayoutFile {
     throw new Error(`Invalid layout field currentView: unknown view "${currentView}".`);
   }
 
-  return {
+  const result: LayoutFile = {
     version: '1.0',
     darkMode,
     showGrid,
     currentView,
     views,
   };
+  if (showLayers !== undefined) {
+    result.showLayers = showLayers;
+  }
+  return result;
 }
 
 function sortJsonValue(value: unknown): unknown {

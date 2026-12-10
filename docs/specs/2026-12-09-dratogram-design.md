@@ -98,6 +98,14 @@ Vlastní čitelný DBML-like DSL parsovaný deterministickým recursive-descent 
     OrderRepository
   }
   ```
+- **Vrstvy (`Layers`) *(rozšíření schválené uživatelem)*:** Volitelný blok definující pořadí architektonických vrstev zleva doprava (např. `Presentery` → `Fasády` → `Repozitáře`) a atribut `[layer: <id>]` na `Class` / `Page`. V auto-layoutu tvoří vrstvy svislé sloupce (při kombinaci s `Group` 2D mřížku: sloupec = vrstva, řádek = modul), na plátně se vykreslují jemné vypínatelné svislé pruhy s hlavičkami a ve **Viditelnosti** lze skrývat celé vrstvy. `dratogram generate` vrstvy detekuje automaticky při výskytu alespoň 2 konvenčních vrstev (`--no-layers` pro vypnutí).
+  ```text
+  Layers {
+    presenter "Presentery" [color: #3B82F6]
+    facade "Fasády"
+    repository "Repozitáře"
+  }
+  ```
 - **Poznámky / legenda na plátně:**
   ```text
   Note legenda "Legenda" {

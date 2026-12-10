@@ -10,6 +10,7 @@ export {
 export type { AnalyzerLang, GenerateDiffDiagramOptions } from './gitDiff.js';
 export {
   buildQualifiedId,
+  detectClassLayer,
   graphToDiagram,
   sanitizeDslText,
   sanitizeIdentSegment,

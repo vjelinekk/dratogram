@@ -1,8 +1,24 @@
 Diagram classes "Správa objednávek" {
-  note: '''Ukázkový třídní diagram zachycující návrh a code-review změn v objednávkovém modulu.'''
+  note: '''Ukázkový vrstvený třídní diagram zachycující návrh a code-review změn v objednávkovém modulu.'''
 }
 
-Class App.Order.OrderFacade "OrderFacade" [kind: service, status: changed, file: "src/Order/OrderFacade.php", namespace: "App\\Order"] {
+Layers {
+  presenter "Presentery" [color: #3B82F6]
+  facade "Fasády" [color: #D97706]
+  service "Služby" [color: #10B981]
+  repository "Repozitáře" [color: #8B5CF6]
+  model "Modely a události" [color: #64748B]
+}
+
+Class App.Order.OrderPresenter "OrderPresenter" [kind: presenter, layer: presenter, status: changed, file: "src/Order/OrderPresenter.php", namespace: "App\\Order"] {
+  props {
+    - orderFacade: OrderFacade
+  }
+  + actionCreate(): void [status: changed, tag: ZMĚNA]
+  + handleCancel(orderId: int): void [status: new, tag: NOVÁ]
+}
+
+Class App.Order.OrderFacade "OrderFacade" [kind: service, layer: facade, status: changed, file: "src/Order/OrderFacade.php", namespace: "App\\Order"] {
   props {
     - orderRepo: OrderRepository
     - invoiceService: InvoiceService
@@ -13,12 +29,12 @@ Class App.Order.OrderFacade "OrderFacade" [kind: service, status: changed, file:
   note: "Hlavní aplikační fasáda pro životní cyklus objednávky."
 }
 
-Interface App.Order.OrderRepository "OrderRepository" [status: unchanged, file: "src/Order/OrderRepository.php", namespace: "App\\Order"] {
+Interface App.Order.OrderRepository "OrderRepository" [layer: repository, status: unchanged, file: "src/Order/OrderRepository.php", namespace: "App\\Order"] {
   + save(order: object): void
   + findById(orderId: int): ?object
 }
 
-Enum App.Order.OrderStatus "OrderStatus" [status: reference, file: "src/Order/OrderStatus.php", namespace: "App\\Order"] {
+Enum App.Order.OrderStatus "OrderStatus" [layer: model, status: reference, file: "src/Order/OrderStatus.php", namespace: "App\\Order"] {
   props {
     Pending: 'pending'
     Confirmed: 'confirmed'
@@ -27,7 +43,7 @@ Enum App.Order.OrderStatus "OrderStatus" [status: reference, file: "src/Order/Or
   + label(): string
 }
 
-Class App.Billing.InvoiceService "InvoiceService" [kind: service, status: new, file: "src/Billing/InvoiceService.php", namespace: "App\\Billing"] {
+Class App.Billing.InvoiceService "InvoiceService" [kind: service, layer: service, status: new, file: "src/Billing/InvoiceService.php", namespace: "App\\Billing"] {
   props {
     - orderRepo: OrderRepository
   }
@@ -36,7 +52,7 @@ Class App.Billing.InvoiceService "InvoiceService" [kind: service, status: new, f
   note: "Nová služba pro návaznost fakturace na stav objednávky."
 }
 
-Class App.Order.OrderCancelledEvent "OrderCancelledEvent" [kind: event, status: proposed, file: "src/Order/OrderCancelledEvent.php", namespace: "App\\Order"] {
+Class App.Order.OrderCancelledEvent "OrderCancelledEvent" [kind: event, layer: model, status: proposed, file: "src/Order/OrderCancelledEvent.php", namespace: "App\\Order"] {
   props {
     + orderId: int
     + reason: string
@@ -47,6 +63,8 @@ Class App.Legacy.LegacyOrderHelper "LegacyOrderHelper" [status: removed, file: "
   + cleanupDrafts(): void [status: removed, tag: ODEBRÁNA]
 }
 
+App.Order.OrderPresenter.actionCreate -> App.Order.OrderFacade.createOrder : "vytvoří objednávku"
+App.Order.OrderPresenter.handleCancel -> App.Order.OrderFacade.cancelOrder : "stornuje" [status: new]
 App.Order.OrderFacade.createOrder -> App.Order.OrderRepository.save : "uloží objednávku"
 App.Order.OrderFacade.createOrder -> App.Billing.InvoiceService.issueAdvanceInvoice : "vystaví zálohu" [status: new]
 App.Order.OrderFacade.cancelOrder -> App.Billing.InvoiceService.voidInvoice : "stornuje fakturu" [status: new]
@@ -56,6 +74,7 @@ App.Order.OrderFacade ..> App.Order.OrderStatus : "používá" [kind: uses]
 App.Billing.InvoiceService ..> App.Order.OrderRepository : "DI" [kind: di, status: new]
 
 Group order_module "Order modul" [color: #3B4761] {
+  App.Order.OrderPresenter
   App.Order.OrderFacade
   App.Order.OrderRepository
   App.Order.OrderStatus

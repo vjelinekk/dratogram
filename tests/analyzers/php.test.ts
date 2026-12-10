@@ -450,4 +450,20 @@ describe('phpAnalyzer & graphToDiagram', () => {
       .sort();
     expect(notifyCalls).toEqual(['App.Mail.Mailer.findLog', 'App.Mail.Mailer.send']);
   });
+
+  it('auto-detects Presenter / Facade / Repository / Model layers in graphToDiagram and respects detectLayers: false', async () => {
+    const files = loadFixtureFiles(SAMPLE_ROOT);
+    const graph = await phpAnalyzer.analyze(files, { rootDir: SAMPLE_ROOT });
+
+    const layered = graphToDiagram(graph, { title: 'PHP Layered' });
+    expect(layered.layers?.map((l) => l.id)).toEqual(['facade', 'repository', 'model']);
+    expect(layered.classes.find((c) => c.id === 'App.Order.OrderFacade')?.layer).toBe('facade');
+    expect(layered.classes.find((c) => c.id === 'App.Order.OrderRepository')?.layer).toBe('repository');
+    expect(layered.classes.find((c) => c.id === 'App.Order.OrderStatus')?.layer).toBe('model');
+    expect(validateDiagram(layered).filter((i) => i.severity === 'error')).toEqual([]);
+
+    const unlayered = graphToDiagram(graph, { title: 'PHP Flat', detectLayers: false });
+    expect(unlayered.layers).toBeUndefined();
+    expect(unlayered.classes.every((c) => c.layer === undefined)).toBe(true);
+  });
 });

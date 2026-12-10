@@ -6,6 +6,7 @@ import type {
   Diagram,
   Edge,
   Group,
+  Layer,
   Note,
 } from '../model/types.js';
 import type { AnalyzedClass, AnalyzedGraph } from './types.js';
@@ -13,7 +14,43 @@ import type { AnalyzedClass, AnalyzedGraph } from './types.js';
 export interface GraphToDiagramOptions {
   title: string;
   includeLegend?: boolean;
+  detectLayers?: boolean;
   note?: string;
+}
+
+const STANDARD_LAYERS: readonly Layer[] = [
+  { id: 'presenter', title: 'Presentery', color: '#3B82F6' },
+  { id: 'facade', title: 'Fasády', color: '#D97706' },
+  { id: 'service', title: 'Služby', color: '#10B981' },
+  { id: 'repository', title: 'Repozitáře', color: '#8B5CF6' },
+  { id: 'model', title: 'Modely a DTO', color: '#64748B' },
+];
+
+export function detectClassLayer(cls: Pick<ClassNode, 'title' | 'kind'>): string | undefined {
+  const name = cls.title;
+  if (/(?:Presenter|Controller|Action|Handler|Component|Control|Form|Grid)$/.test(name)) {
+    return 'presenter';
+  }
+  if (/Facade$/.test(name)) {
+    return 'facade';
+  }
+  if (
+    /(?:Service|Manager|Checker|Builder|Calculator|Resolver|Generator|Processor|Validator|Mailer|Notifier)$/.test(
+      name,
+    )
+  ) {
+    return 'service';
+  }
+  if (/(?:Repository|Repo|Mapper|Dao|Store|Storage|Query)$/.test(name)) {
+    return 'repository';
+  }
+  if (
+    cls.kind === 'enum' ||
+    /(?:Entity|Dto|DTO|Event|Enum|Vo|VO|Model|Status|State|Exception)$/.test(name)
+  ) {
+    return 'model';
+  }
+  return undefined;
 }
 
 const DEFAULT_PARAM_MAX_LENGTH = 80;
@@ -608,6 +645,26 @@ export function graphToDiagram(
     });
   }
 
+  const detectLayers = options.detectLayers !== false;
+  let layers: Layer[] | undefined;
+  if (detectLayers && classes.length > 0) {
+    const matchedByClass = new Map<ClassNode, string>();
+    const usedLayerIds = new Set<string>();
+    for (const cls of classes) {
+      const detected = cls.layer ?? detectClassLayer(cls);
+      if (detected) {
+        matchedByClass.set(cls, detected);
+        usedLayerIds.add(detected);
+      }
+    }
+    if (usedLayerIds.size >= 2) {
+      layers = STANDARD_LAYERS.filter((layer) => usedLayerIds.has(layer.id)).map((l) => ({ ...l }));
+      for (const [cls, layerId] of matchedByClass) {
+        cls.layer = layerId;
+      }
+    }
+  }
+
   const diagram: Diagram = {
     kind: 'classes',
     title: options.title,
@@ -617,6 +674,9 @@ export function graphToDiagram(
     groups,
     notes,
   };
+  if (layers && layers.length > 0) {
+    diagram.layers = layers;
+  }
   if (options.note !== undefined) {
     diagram.note = options.note;
   }

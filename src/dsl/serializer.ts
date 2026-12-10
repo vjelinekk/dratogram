@@ -6,6 +6,7 @@ import type {
   Diagram,
   Edge,
   Group,
+  Layer,
   Note,
   PageNode,
 } from '../model/types.js';
@@ -108,6 +109,9 @@ function serializeClass(node: ClassNode): string {
   if (node.kind !== undefined && CLASS_KEYWORD_BY_KIND[node.kind] === undefined) {
     attrs.push(['kind', formatAttrValue(node.kind)]);
   }
+  if (node.layer !== undefined) {
+    attrs.push(['layer', formatAttrValue(node.layer)]);
+  }
   if (node.status !== 'unchanged') {
     attrs.push(['status', node.status]);
   }
@@ -151,6 +155,7 @@ function serializePage(page: PageNode): string {
   const titlePart = page.title !== page.id ? ` ${formatQuotedString(page.title)}` : '';
   const attrs: Array<[string, string]> = [];
   if (page.route !== undefined) attrs.push(['route', formatQuotedString(page.route)]);
+  if (page.layer !== undefined) attrs.push(['layer', formatAttrValue(page.layer)]);
   if (page.status !== 'unchanged') attrs.push(['status', page.status]);
   if (page.color !== undefined) attrs.push(['color', formatColorValue(page.color)]);
   if (page.viewport !== 'desktop') attrs.push(['viewport', page.viewport]);
@@ -223,6 +228,16 @@ function serializeNote(note: Note): string {
   return `Note ${note.id}${titlePart} {\n  ${contentStr}\n}`;
 }
 
+function serializeLayers(layers: Layer[]): string {
+  const lines = layers.map((layer) => {
+    const titlePart = layer.title !== layer.id ? ` ${formatQuotedString(layer.title)}` : '';
+    const attrs: Array<[string, string]> = [];
+    if (layer.color !== undefined) attrs.push(['color', formatColorValue(layer.color)]);
+    return `  ${layer.id}${titlePart}${formatAttrList(attrs)}`;
+  });
+  return `Layers {\n${lines.join('\n')}\n}`;
+}
+
 /** Serialize a `Diagram` AST into deterministic, round-trip safe `.dg` DSL text. */
 export function serializeDiagram(diagram: Diagram): string {
   const blocks: string[] = [];
@@ -232,6 +247,10 @@ export function serializeDiagram(diagram: Diagram): string {
     blocks.push(`${headerPrefix} {\n  note: ${formatString(diagram.note, '    ', '  ')}\n}`);
   } else {
     blocks.push(headerPrefix);
+  }
+
+  if (diagram.layers && diagram.layers.length > 0) {
+    blocks.push(serializeLayers(diagram.layers));
   }
 
   for (const cls of diagram.classes) {

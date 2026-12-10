@@ -452,4 +452,29 @@ describe('parseDiagram', () => {
     });
     expect(d.classes[0].note).toBe('   ');
   });
+
+  it('parses Layers block and node layer attributes on classes and pages', () => {
+    const dg = `
+      Diagram classes "Layered"
+      Layers {
+        presenter "Presentery" [color: #3B82F6]
+        facade "Fasády"
+        repository "Repozitáře"
+      }
+      Class OrderPresenter [layer: presenter] {
+        + actionDefault(): void
+      }
+      Class OrderFacade [layer: facade, status: changed] {
+        + create(): void
+      }
+    `;
+    const d = parseDiagram(dg);
+    expect(d.layers).toEqual([
+      { id: 'presenter', title: 'Presentery', color: '#3B82F6' },
+      { id: 'facade', title: 'Fasády' },
+      { id: 'repository', title: 'Repozitáře' },
+    ]);
+    expect(d.classes[0].layer).toBe('presenter');
+    expect(d.classes[1].layer).toBe('facade');
+  });
 });

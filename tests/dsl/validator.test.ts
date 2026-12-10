@@ -325,4 +325,19 @@ describe('validateDiagram', () => {
     expect(badErrors.some((e) => e.message.includes('https://example.com/live.html'))).toBe(true);
     expect(badErrors.some((e) => e.message.includes('/../../outside.css'))).toBe(true);
   });
+
+  it('validates duplicate layer IDs and unknown node layer references', () => {
+    const badLayers = parseDiagram(`
+      Diagram classes "Layers"
+      Layers {
+        presenter "Presentery"
+        presenter "Duplicitní"
+      }
+      Class OrderPresenter [layer: presenter]
+      Class OrderFacade [layer: missing_layer]
+    `);
+    const issues = validateDiagram(badLayers);
+    expect(issues.some((i) => i.code === 'duplicate-layer-id')).toBe(true);
+    expect(issues.some((i) => i.code === 'unknown-layer' && i.message.includes('missing_layer'))).toBe(true);
+  });
 });

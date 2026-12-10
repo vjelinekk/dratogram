@@ -658,6 +658,9 @@ export function App(): React.ReactElement {
         onToggleGrid={() =>
           mutateLayout((prev) => ({ ...prev, showGrid: !prev.showGrid }))
         }
+        onToggleLayers={() =>
+          mutateLayout((prev) => ({ ...prev, showLayers: prev.showLayers === false }))
+        }
         onToggleTheme={() =>
           mutateLayout((prev) => ({ ...prev, darkMode: !prev.darkMode }))
         }
@@ -694,6 +697,7 @@ export function App(): React.ReactElement {
         view={activeView}
         darkMode={layout.darkMode}
         showGrid={layout.showGrid}
+        showLayers={layout.showLayers !== false}
         assets={payload.assets}
         selectedNodeId={selectedNodeId}
         onSelectNode={setSelectedNodeId}

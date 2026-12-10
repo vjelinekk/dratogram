@@ -46,6 +46,7 @@ export interface ClassNode {
   id: string;
   title: string;
   kind?: string;
+  layer?: string;
   status: StatusKind;
   color?: string;
   file?: string;
@@ -64,6 +65,7 @@ export interface PageNode {
   id: string;
   title: string;
   route?: string;
+  layer?: string;
   status: StatusKind;
   color?: string;
   viewport: ViewportPreset;
@@ -88,6 +90,12 @@ export interface Edge {
   color?: string;
 }
 
+export interface Layer {
+  id: string;
+  title: string;
+  color?: string;
+}
+
 export interface Group {
   id: string;
   title: string;
@@ -105,6 +113,7 @@ export interface Diagram {
   kind: DiagramKind;
   title: string;
   note?: string;
+  layers?: Layer[];
   classes: ClassNode[];
   pages: PageNode[];
   edges: Edge[];
@@ -132,6 +141,7 @@ export interface LayoutFile {
   version: '1.0';
   darkMode: boolean;
   showGrid: boolean;
+  showLayers?: boolean;
   currentView: string;
   views: Record<string, ViewLayout>;
 }

@@ -24,6 +24,7 @@ import {
   edgeMatchesTarget,
 } from './EdgeLayer.js';
 import { GroupBox } from './GroupBox.js';
+import { LayerBands } from './LayerBands.js';
 import { NoteCard } from './NoteCard.js';
 import { PageCard } from './PageCard.js';
 
@@ -57,6 +58,7 @@ export interface CanvasProps {
   view: ViewLayout;
   darkMode: boolean;
   showGrid: boolean;
+  showLayers?: boolean;
   assets?: Record<string, BundledPageAsset>;
   selectedNodeId: string | null;
   onSelectNode: (nodeId: string | null) => void;
@@ -172,6 +174,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
     view,
     darkMode,
     showGrid,
+    showLayers = true,
     assets,
     selectedNodeId,
     onSelectNode,
@@ -549,7 +552,14 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
         maxBottom = Math.max(maxBottom, r.y + r.height);
       }
 
-      if (!Number.isFinite(minX)) {
+      if (showLayers && (diagram.layers?.length ?? 0) > 0 && Number.isFinite(minY)) {
+      minX -= 28;
+      minY -= 64;
+      maxRight += 28;
+      maxBottom += 36;
+    }
+
+    if (!Number.isFinite(minX)) {
         continue;
       }
 
@@ -736,6 +746,13 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
       maxBottom = Math.max(maxBottom, np.y + nSize.height);
     }
 
+    if (showLayers && (diagram.layers?.length ?? 0) > 0 && Number.isFinite(minY)) {
+      minX -= 28;
+      minY -= 64;
+      maxRight += 28;
+      maxBottom += 36;
+    }
+
     if (!Number.isFinite(minX)) {
       callbacksRef.current.onChangeViewport({ x: 0, y: 0, zoom: 1 });
       return;
@@ -757,6 +774,8 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
     diagram.classes,
     diagram.pages,
     diagram.notes,
+    diagram.layers,
+    showLayers,
     hiddenSet,
     collapsedGroupByNode,
     nodeRects,
@@ -1180,6 +1199,15 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
           transform: `translate(${view.viewport.x}px, ${view.viewport.y}px) scale(${view.viewport.zoom})`,
         }}
       >
+        {/* Architectural Layer Column Bands */}
+        {showLayers ? (
+          <LayerBands
+            diagram={diagram}
+            nodeRects={nodeRects}
+            hiddenNodes={hiddenSet}
+          />
+        ) : null}
+
         {/* Groups (expanded & collapsed) */}
         {renderedGroups.map(({ group, bounds, collapsed, visibleMembers }) => {
           const isSelected = selectedGroupId === group.id;

@@ -457,6 +457,29 @@ export function validateDiagram(diagram: Diagram, options?: ValidateOptions): Va
   }
 
   const validGroupNodes = diagram.kind === 'pages' ? pageMap : classMap;
+  const declaredLayers = new Set<string>();
+  for (const layer of diagram.layers ?? []) {
+    if (declaredLayers.has(layer.id)) {
+      issues.push({
+        severity: 'error',
+        code: 'duplicate-layer-id',
+        message: `Duplicate layer identifier '${layer.id}'.`,
+      });
+    } else {
+      declaredLayers.add(layer.id);
+    }
+  }
+
+  for (const node of [...diagram.classes, ...diagram.pages]) {
+    if (node.layer !== undefined && !declaredLayers.has(node.layer)) {
+      issues.push({
+        severity: 'error',
+        code: 'unknown-layer',
+        message: `Node '${node.id}' references unknown layer '${node.layer}'.`,
+      });
+    }
+  }
+
   for (const group of diagram.groups) {
     for (const memberId of group.members) {
       if (!validGroupNodes.has(memberId)) {

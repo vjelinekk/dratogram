@@ -9,6 +9,7 @@ import type {
   EdgeEndpoint,
   EdgeStyle,
   Group,
+  Layer,
   Note,
   PageNode,
   PageSource,
@@ -55,11 +56,12 @@ const CLASS_KEYWORDS = new Map<string, string | undefined>([
   ['Enum', 'enum'],
 ]);
 
-const CLASS_ATTRS = new Set(['kind', 'status', 'color', 'file', 'namespace', 'note']);
+const CLASS_ATTRS = new Set(['kind', 'layer', 'status', 'color', 'file', 'namespace', 'note']);
 const METHOD_ATTRS = new Set(['id', 'status', 'tag', 'note']);
-const PAGE_ATTRS = new Set(['route', 'status', 'color', 'viewport', 'note']);
+const PAGE_ATTRS = new Set(['route', 'layer', 'status', 'color', 'viewport', 'note']);
 const EDGE_ATTRS = new Set(['id', 'style', 'direction', 'kind', 'status', 'color', 'label']);
 const GROUP_ATTRS = new Set(['color']);
+const LAYER_ATTRS = new Set(['color']);
 
 function isArrowToken(tok: SpanToken): boolean {
   return tok.kind === 'arrow' || tok.kind === 'dashedArrow' || tok.kind === 'biArrow';
@@ -449,6 +451,7 @@ class Parser {
 
     const resolvedKind = attrs.kind?.value ?? defaultKind;
     if (resolvedKind !== undefined) node.kind = resolvedKind;
+    if (attrs.layer) node.layer = attrs.layer.value;
     if (attrs.color) node.color = validateColor(attrs.color);
     if (attrs.file) node.file = attrs.file.value;
     if (attrs.namespace) node.namespace = attrs.namespace.value;
@@ -524,10 +527,35 @@ class Parser {
       source: source ?? { type: 'html', content: '' },
     };
     if (attrs.route) page.route = attrs.route.value;
+    if (attrs.layer) page.layer = attrs.layer.value;
     if (attrs.color) page.color = validateColor(attrs.color);
     if (note !== undefined) page.note = note;
 
     return page;
+  }
+
+  private parseLayers(): Layer[] {
+    const kwTok = this.advance(); // Layers
+    const lbrace = this.expect('lbrace', `Expected '{' after '${kwTok.value}'`);
+    const layers: Layer[] = [];
+    while (!this.check('rbrace')) {
+      if (this.check('eof')) {
+        throw new DslSyntaxError("Unclosed '{' in Layers block", lbrace.line, lbrace.col);
+      }
+      const idTok = this.expectIdent('Expected layer identifier in Layers block');
+      const title = this.check('string') ? this.advance().value : idTok.value;
+      const attrs = this.check('lbracket')
+        ? this.parseAttributes(LAYER_ATTRS, `Layer '${idTok.value}'`)
+        : {};
+      const layer: Layer = { id: idTok.value, title };
+      if (attrs.color) layer.color = validateColor(attrs.color);
+      layers.push(layer);
+      if (this.check('comma')) {
+        this.advance();
+      }
+    }
+    this.advance(); // '}'
+    return layers;
   }
 
   private parseGroup(): Group {
@@ -669,6 +697,7 @@ class Parser {
       this.advance();
     }
 
+    const layers: Layer[] = [];
     const classes: ClassNode[] = [];
     const pages: PageNode[] = [];
     const groups: Group[] = [];
@@ -679,6 +708,10 @@ class Parser {
       const tok = this.peek();
       if (tok.kind === 'ident' && isArrowToken(this.peek(1))) {
         pendingEdges.push(this.parseEdge());
+        continue;
+      }
+      if (tok.kind === 'ident' && tok.value === 'Layers') {
+        layers.push(...this.parseLayers());
         continue;
       }
       if (tok.kind === 'ident' && CLASS_KEYWORDS.has(tok.value)) {
@@ -721,6 +754,7 @@ class Parser {
     });
 
     const diagram: Diagram = { kind, title, classes, pages, edges, groups, notes };
+    if (layers.length > 0) diagram.layers = layers;
     if (diagramNote !== undefined) diagram.note = diagramNote;
     return diagram;
   }

@@ -57,6 +57,7 @@ export interface GenerateCommandOptions extends CliIo {
   langs?: AnalyzerLang[];
   diffRef?: string;
   contextDepth?: number;
+  detectLayers?: boolean;
   build?: boolean;
   title?: string;
 }
@@ -499,6 +500,7 @@ export async function runGenerate(options: GenerateCommandOptions): Promise<numb
         paths: !coversRepoRoot && scopedPaths.length > 0 ? scopedPaths : undefined,
         langs,
         contextDepth,
+        detectLayers: options.detectLayers,
         title: options.title,
       });
     } else {
@@ -530,6 +532,7 @@ export async function runGenerate(options: GenerateCommandOptions): Promise<numb
       diagram = graphToDiagram(graph, {
         title: options.title ?? stem,
         includeLegend: true,
+        detectLayers: options.detectLayers,
       });
     }
 
@@ -578,7 +581,7 @@ function parseLangList(raw: string): AnalyzerLang[] {
 
 const HELP_TEXT = `Usage:
   dratogram build <file.dg> [-o <out.html>] [--layout <path>] [--watch]
-  dratogram generate [paths...] -o <out.dg> [--lang php,ts] [--diff <git-ref>] [--context-depth 1] [--build]
+  dratogram generate [paths...] -o <out.dg> [--lang php,ts] [--diff <git-ref>] [--context-depth 1] [--no-layers] [--build]
   dratogram validate <file.dg>
 `;
 
@@ -702,6 +705,7 @@ export async function runCli(argv: string[], io?: CliIo): Promise<number> {
           diff: { type: 'string' },
           'context-depth': { type: 'string' },
           title: { type: 'string' },
+          'no-layers': { type: 'boolean', default: false },
           build: { type: 'boolean', default: false },
           help: { type: 'boolean', short: 'h', default: false },
         },
@@ -716,7 +720,7 @@ export async function runCli(argv: string[], io?: CliIo): Promise<number> {
     if (parsed.values.help) {
       writeLine(
         stdout,
-        'Usage: dratogram generate [paths...] -o <out.dg> [--lang php,ts] [--diff <git-ref>] [--context-depth 1] [--build]',
+        'Usage: dratogram generate [paths...] -o <out.dg> [--lang php,ts] [--diff <git-ref>] [--context-depth 1] [--no-layers] [--build]',
       );
       return 0;
     }
@@ -756,6 +760,7 @@ export async function runCli(argv: string[], io?: CliIo): Promise<number> {
       langs,
       diffRef: parsed.values.diff,
       contextDepth,
+      detectLayers: !parsed.values['no-layers'],
       build: parsed.values.build,
       title: parsed.values.title,
       cwd,

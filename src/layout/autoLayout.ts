@@ -10,6 +10,7 @@ import type {
   Diagram,
   Edge,
   Group,
+  Layer,
   Note,
   PageNode,
   Point,
@@ -347,19 +348,251 @@ async function runElkSubgraph(
   };
 }
 
+const UNLAYERED_COL_ID = '__unlayered__';
+const LAYERED_START_X = 64;
+const LAYERED_START_Y = 96;
+const LAYERED_GROUP_ROW_GAP = 132;
+
+function computeLayeredSubgraph(
+  allNodes: Array<ClassNode | PageNode>,
+  layers: Layer[],
+  groups: Group[],
+  edges: Edge[],
+  detailLevel: DetailLevel,
+  measuredSizes?: Record<string, NodeDimensions>,
+): SubgraphLayoutResult {
+  if (allNodes.length === 0) {
+    return { positions: {}, bounds: null };
+  }
+
+  const layerIdSet = new Set(layers.map((l) => l.id));
+  const dimsById = new Map<string, NodeDimensions>();
+  for (const node of allNodes) {
+    dimsById.set(node.id, resolveNodeDimensions(node, detailLevel, measuredSizes));
+  }
+
+  // Assign each node to a column (declared layer order, plus trailing unlayered column if needed)
+  const colBucketOrder: string[] = [];
+  const colNodes = new Map<string, Array<ClassNode | PageNode>>();
+  for (const layer of layers) {
+    colNodes.set(layer.id, []);
+  }
+  const unlayered: Array<ClassNode | PageNode> = [];
+  for (const node of allNodes) {
+    if (node.layer && layerIdSet.has(node.layer)) {
+      colNodes.get(node.layer)!.push(node);
+    } else {
+      unlayered.push(node);
+    }
+  }
+  for (const layer of layers) {
+    if ((colNodes.get(layer.id)?.length ?? 0) > 0) {
+      colBucketOrder.push(layer.id);
+    }
+  }
+  if (unlayered.length > 0) {
+    colNodes.set(UNLAYERED_COL_ID, unlayered);
+    colBucketOrder.push(UNLAYERED_COL_ID);
+  }
+
+  // Assign each node to a row bucket (by Group when groups exist, then ungrouped row)
+  const nodeGroupRow = new Map<string, number>();
+  const activeGroupRows: number[] = [];
+  let nextRowIdx = 0;
+  for (const group of groups) {
+    let hasMember = false;
+    for (const memberId of group.members) {
+      if (dimsById.has(memberId) && !nodeGroupRow.has(memberId)) {
+        nodeGroupRow.set(memberId, nextRowIdx);
+        hasMember = true;
+      }
+    }
+    if (hasMember) {
+      activeGroupRows.push(nextRowIdx);
+      nextRowIdx += 1;
+    }
+  }
+  const ungroupedRowIdx = nextRowIdx;
+  let hasUngrouped = false;
+  for (const node of allNodes) {
+    if (!nodeGroupRow.has(node.id)) {
+      nodeGroupRow.set(node.id, ungroupedRowIdx);
+      hasUngrouped = true;
+    }
+  }
+  const rowCount = hasUngrouped ? ungroupedRowIdx + 1 : activeGroupRows.length;
+  const hasGroupRows = activeGroupRows.length > 0;
+
+  // Build adjacency for lightweight barycenter ordering within each (row, col) cell
+  const neighborsById = new Map<string, Set<string>>();
+  for (const edge of edges) {
+    if (!dimsById.has(edge.from.nodeId) || !dimsById.has(edge.to.nodeId)) continue;
+    if (edge.from.nodeId === edge.to.nodeId) continue;
+    let a = neighborsById.get(edge.from.nodeId);
+    if (!a) {
+      a = new Set();
+      neighborsById.set(edge.from.nodeId, a);
+    }
+    a.add(edge.to.nodeId);
+    let b = neighborsById.get(edge.to.nodeId);
+    if (!b) {
+      b = new Set();
+      neighborsById.set(edge.to.nodeId, b);
+    }
+    b.add(edge.from.nodeId);
+  }
+
+  const colIndexByNode = new Map<string, number>();
+  colBucketOrder.forEach((colId, cIdx) => {
+    for (const node of colNodes.get(colId) ?? []) {
+      colIndexByNode.set(node.id, cIdx);
+    }
+  });
+
+  // Group nodes into cells[row][col]
+  const cells: Array<Array<Array<ClassNode | PageNode>>> = Array.from(
+    { length: Math.max(1, rowCount) },
+    () => Array.from({ length: colBucketOrder.length }, () => []),
+  );
+  colBucketOrder.forEach((colId, cIdx) => {
+    for (const node of colNodes.get(colId) ?? []) {
+      const rIdx = nodeGroupRow.get(node.id) ?? 0;
+      cells[rIdx][cIdx].push(node);
+    }
+  });
+
+  // Order each cell's nodes by average vertical index of left-column neighbors to reduce crossings
+  const orderIndex = new Map<string, number>();
+  const declIndex = new Map<string, number>();
+  allNodes.forEach((n, idx) => declIndex.set(n.id, idx));
+
+  for (let r = 0; r < cells.length; r += 1) {
+    for (let c = 0; c < colBucketOrder.length; c += 1) {
+      const cell = cells[r][c];
+      if (cell.length > 1 && c > 0) {
+        cell.sort((a, b) => {
+          const avg = (nodeId: string): number => {
+            const nbrs = neighborsById.get(nodeId);
+            if (!nbrs || nbrs.size === 0) return Number.POSITIVE_INFINITY;
+            let sum = 0;
+            let count = 0;
+            for (const nbrId of nbrs) {
+              const nbrCol = colIndexByNode.get(nbrId);
+              if (nbrCol !== undefined && nbrCol < c && orderIndex.has(nbrId)) {
+                sum += orderIndex.get(nbrId)!;
+                count += 1;
+              }
+            }
+            return count > 0 ? sum / count : Number.POSITIVE_INFINITY;
+          };
+          const aScore = avg(a.id);
+          const bScore = avg(b.id);
+          if (aScore !== bScore) return aScore - bScore;
+          return (declIndex.get(a.id) ?? 0) - (declIndex.get(b.id) ?? 0);
+        });
+      }
+      cell.forEach((node, idx) => orderIndex.set(node.id, idx));
+    }
+  }
+
+  // Compute column widths & X coordinates
+  const columnGap = computeLayerSpacing(edges);
+  const colWidths = colBucketOrder.map((colId) => {
+    let maxW = 240;
+    for (const node of colNodes.get(colId) ?? []) {
+      maxW = Math.max(maxW, dimsById.get(node.id)!.width);
+    }
+    return maxW;
+  });
+  const colStartX: number[] = [];
+  let cursorX = LAYERED_START_X;
+  for (let c = 0; c < colBucketOrder.length; c += 1) {
+    colStartX.push(cursorX);
+    cursorX += colWidths[c] + columnGap;
+  }
+
+  // Compute row heights & Y coordinates
+  const cellHeights: number[][] = cells.map((row) =>
+    row.map((cell) => {
+      if (cell.length === 0) return 0;
+      let total = 0;
+      for (const node of cell) {
+        total += dimsById.get(node.id)!.height;
+      }
+      total += (cell.length - 1) * NODE_VERTICAL_SPACING;
+      return total;
+    }),
+  );
+  const rowHeights = cellHeights.map((heights) => Math.max(0, ...heights));
+  const rowGap = hasGroupRows ? LAYERED_GROUP_ROW_GAP : NODE_VERTICAL_SPACING;
+  const rowStartY: number[] = [];
+  let cursorY = LAYERED_START_Y;
+  for (let r = 0; r < cells.length; r += 1) {
+    rowStartY.push(cursorY);
+    if (rowHeights[r] > 0) {
+      cursorY += rowHeights[r] + rowGap;
+    }
+  }
+
+  // Place every node
+  const positions: Record<string, Point> = {};
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxRight = -Infinity;
+  let maxBottom = -Infinity;
+
+  for (let r = 0; r < cells.length; r += 1) {
+    for (let c = 0; c < colBucketOrder.length; c += 1) {
+      const cell = cells[r][c];
+      if (cell.length === 0) continue;
+      let y = rowStartY[r] + Math.round((rowHeights[r] - cellHeights[r][c]) / 2);
+      const x = colStartX[c];
+      for (const node of cell) {
+        const dim = dimsById.get(node.id)!;
+        setSafeProp(positions, node.id, { x, y });
+        minX = Math.min(minX, x);
+        minY = Math.min(minY, y);
+        maxRight = Math.max(maxRight, x + dim.width);
+        maxBottom = Math.max(maxBottom, y + dim.height);
+        y += dim.height + NODE_VERTICAL_SPACING;
+      }
+    }
+  }
+
+  return {
+    positions,
+    bounds: Number.isFinite(minX) ? { minX, minY, maxRight, maxBottom } : null,
+  };
+}
+
 export async function computeInitialLayout(
   diagram: Diagram,
   detailLevel: DetailLevel = 'all',
   measuredSizes?: Record<string, NodeDimensions>,
 ): Promise<Pick<ViewLayout, 'nodes' | 'notes'>> {
   const allNodes: Array<ClassNode | PageNode> = [...diagram.classes, ...diagram.pages];
-  const { positions, bounds } = await runElkSubgraph(
-    allNodes,
-    diagram.groups,
-    diagram.edges,
-    detailLevel,
-    measuredSizes,
-  );
+  const declaredLayers = diagram.layers ?? [];
+  const declaredLayerIds = new Set(declaredLayers.map((l) => l.id));
+  const hasLayeredNodes =
+    declaredLayers.length > 0 &&
+    allNodes.some((node) => node.layer !== undefined && declaredLayerIds.has(node.layer));
+
+  const { positions, bounds } = hasLayeredNodes
+    ? computeLayeredSubgraph(
+        allNodes,
+        declaredLayers,
+        diagram.groups,
+        diagram.edges,
+        detailLevel,
+        measuredSizes,
+      )
+    : await runElkSubgraph(
+        allNodes,
+        diagram.groups,
+        diagram.edges,
+        detailLevel,
+        measuredSizes,
+      );
 
   const nodes: Record<string, Point> = {};
   for (const [id, pt] of Object.entries(positions)) {

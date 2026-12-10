@@ -182,6 +182,22 @@ Note legend "Legend" {
 }
 ```
 
+### Layers
+
+Declare ordered architectural layers left-to-right (e.g. Presenters → Facades → Repositories) and assign nodes via `[layer: <id>]`. When combined with `Group`, auto-layout arranges layers as vertical columns and groups as horizontal rows (2D grid).
+
+```dg
+Layers {
+  presenter "Presentery" [color: #3B82F6]
+  facade "Fasády"
+  repository "Repozitáře"
+}
+
+Class OrderPresenter [layer: presenter] {
+  + actionDefault(): void
+}
+```
+
 ### Page Diagram Example
 
 ```dg

@@ -267,4 +267,25 @@ describe('serializeDiagram', () => {
       }
     }
   });
+
+  it('round-trips Layers block and class layer attributes', () => {
+    const d = parseDiagram(`
+      Diagram classes "Layered App"
+      Layers {
+        presenter "Presentery" [color: #3B82F6]
+        facade "Fasády"
+        repository "Repozitáře"
+      }
+      Class OrderPresenter [kind: presenter, layer: presenter] {
+        + renderDefault(): void
+      }
+      Class OrderFacade [layer: facade, status: changed] {
+        + createOrder(): void
+      }
+    `);
+    const text = serializeDiagram(d);
+    expect(text).toContain('Layers {');
+    expect(text).toContain('layer: presenter');
+    expect(parseDiagram(text)).toEqual(d);
+  });
 });
