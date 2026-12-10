@@ -1,4 +1,4 @@
-import type { EdgeDirection, EdgeStyle, StatusKind, Visibility } from '../model/types.js';
+import type { EdgeDirection, EdgeStyle, StatusKind, Visibility } from '../core/model/types.js';
 
 /** In-memory source file passed to a language analyzer (from disk or git snapshot). */
 export interface SourceFile {

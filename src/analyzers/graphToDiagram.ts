@@ -8,7 +8,7 @@ import type {
   Group,
   Layer,
   Note,
-} from '../model/types.js';
+} from '../core/model/types.js';
 import type { AnalyzedClass, AnalyzedGraph } from './types.js';
 
 export interface GraphToDiagramOptions {

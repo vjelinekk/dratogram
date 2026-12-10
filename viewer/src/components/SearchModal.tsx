@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { resolveHeaderColor } from '../../../src/model/status.js';
-import type { Diagram } from '../../../src/model/types.js';
+import { resolveHeaderColor } from '../../../src/core/model/status.js';
+import type { Diagram } from '../../../src/core/model/types.js';
 
 export interface SearchModalProps {
   open: boolean;

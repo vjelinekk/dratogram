@@ -12,18 +12,14 @@ import {
   graphToDiagram,
 } from '../analyzers/index.js';
 import {
-  type ViewerPayload,
-  buildStandaloneHtml,
-  bundlePageAssets,
-} from '../builder/index.js';
-import {
   DslSyntaxError,
   parseDiagram,
   serializeDiagram,
-  validateDiagram,
-} from '../dsl/index.js';
-import { mergeLayout, parseLayoutJson } from '../layout/index.js';
-import type { LayoutFile } from '../model/types.js';
+} from '../core/dsl/index.js';
+import { mergeLayout, parseLayoutJson } from '../core/layout/index.js';
+import type { LayoutFile } from '../core/model/types.js';
+import { bundlePageAssets, validateDiagram } from '../node/fsAssets.js';
+import { type ViewerPayload, buildStandaloneHtml } from '../node/htmlBuilder.js';
 
 const execFileAsync = promisify(execFile);
 

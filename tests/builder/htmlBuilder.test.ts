@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { createEmptyLayout } from '../../src/core/layout/schema.js';
 import {
   buildStandaloneHtml,
   escapeJsonForHtmlScript,
-} from '../../src/builder/htmlBuilder.js';
-import type { ViewerPayload } from '../../src/builder/htmlBuilder.js';
-import { createEmptyLayout } from '../../src/layout/schema.js';
+} from '../../src/node/htmlBuilder.js';
+import type { ViewerPayload } from '../../src/node/htmlBuilder.js';
 
 describe('htmlBuilder', () => {
   it('escapes HTML-significant characters and line separators in escapeJsonForHtmlScript', () => {

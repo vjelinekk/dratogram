@@ -2,9 +2,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { parseDiagram } from '../../src/dsl/parser.js';
-import { validateDiagram } from '../../src/dsl/validator.js';
-import type { Diagram } from '../../src/model/types.js';
+import { parseDiagram } from '../../src/core/dsl/parser.js';
+import { validateDiagramAst } from '../../src/core/dsl/validateAst.js';
+import type { Diagram } from '../../src/core/model/types.js';
+import { validateDiagram } from '../../src/node/fsAssets.js';
 
 const tempDirs: string[] = [];
 
@@ -339,5 +340,26 @@ describe('validateDiagram', () => {
     const issues = validateDiagram(badLayers);
     expect(issues.some((i) => i.code === 'duplicate-layer-id')).toBe(true);
     expect(issues.some((i) => i.code === 'unknown-layer' && i.message.includes('missing_layer'))).toBe(true);
+  });
+
+  it('validates pure AST rules via validateDiagramAst including wrong-diagram-node and inline external URLs', () => {
+    const wrongNode = parseDiagram(`
+      Diagram classes "Mixed"
+      Page p1 "P1" { html: "<p>Hi</p>" }
+    `);
+    const wrongIssues = validateDiagramAst(wrongNode);
+    expect(wrongIssues).toHaveLength(1);
+    expect(wrongIssues[0].code).toBe('wrong-diagram-node');
+
+    const inlineExternal = parseDiagram(`
+      Diagram pages "Inline"
+      Page p1 "P1" {
+        html: '<img src="https://cdn.example.com/a.png"><img src="./local.png">'
+      }
+    `);
+    const astIssues = validateDiagramAst(inlineExternal);
+    expect(astIssues).toHaveLength(1);
+    expect(astIssues[0].severity).toBe('warning');
+    expect(astIssues[0].code).toBe('external-url');
   });
 });

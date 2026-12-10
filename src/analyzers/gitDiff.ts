@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import type { Diagram } from '../model/types.js';
+import type { Diagram } from '../core/model/types.js';
 import { graphToDiagram } from './graphToDiagram.js';
 import { phpAnalyzer } from './php.js';
 import type {

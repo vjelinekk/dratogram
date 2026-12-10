@@ -7,7 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { assignEdgeKeys } from '../../../src/model/edgeKey.js';
+import { assignEdgeKeys } from '../../../src/core/model/edgeKey.js';
 import type {
   BundledPageAsset,
   DetailLevel,
@@ -15,7 +15,7 @@ import type {
   PageNode,
   Point,
   ViewLayout,
-} from '../../../src/model/types.js';
+} from '../../../src/core/model/types.js';
 import type { Rect } from '../edgeRouter.js';
 import { ClassCard, type ClassCardMeasurement } from './ClassCard.js';
 import {

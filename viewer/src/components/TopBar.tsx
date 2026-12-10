@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { resolveHeaderColor } from '../../../src/model/status.js';
+import { resolveHeaderColor } from '../../../src/core/model/status.js';
 import type {
   DetailLevel,
   Diagram,
   EdgeMode,
   LayoutFile,
   ViewLayout,
-} from '../../../src/model/types.js';
+} from '../../../src/core/model/types.js';
 
 export interface TopBarProps {
   diagram: Diagram;

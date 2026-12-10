@@ -1,5 +1,6 @@
 import type { Edge } from './types.js';
 
+/** Format an edge endpoint as `nodeId` or `nodeId.memberId`. */
 export function formatEndpoint(nodeId: string, memberId?: string): string {
   return memberId && memberId.length > 0 ? `${nodeId}.${memberId}` : nodeId;
 }
@@ -25,6 +26,7 @@ function resolveCandidateSlug(edge: Edge): string {
   return slug.length > 0 ? slug : 'edge';
 }
 
+/** Assign deterministic, collision-free layout keys for each edge. */
 export function assignEdgeKeys(edges: Edge[]): Map<Edge, string> {
   const result = new Map<Edge, string>();
   const grouped = new Map<string, Edge[]>();

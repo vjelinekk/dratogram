@@ -1,12 +1,12 @@
 import React, { useMemo } from 'react';
-import { assignEdgeKeys, formatEndpoint } from '../../../src/model/edgeKey.js';
+import { assignEdgeKeys, formatEndpoint } from '../../../src/core/model/edgeKey.js';
 import type {
   DetailLevel,
   Edge,
   EdgeMode,
   Point,
   StatusKind,
-} from '../../../src/model/types.js';
+} from '../../../src/core/model/types.js';
 import {
   type Rect,
   type RoutedEdge,

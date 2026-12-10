@@ -1,5 +1,5 @@
-import { createEmptyView, setSafeProp } from '../../src/layout/schema.js';
-import type { LayoutFile, Point, ViewLayout } from '../../src/model/types.js';
+import { createEmptyView, setSafeProp } from '../../src/core/layout/schema.js';
+import type { LayoutFile, Point, ViewLayout } from '../../src/core/model/types.js';
 
 const RESERVED_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { assignEdgeKeys, formatEndpoint } from '../../src/model/edgeKey.js';
-import { resolveHeaderColor, STATUS_COLORS_DARK, STATUS_COLORS_LIGHT } from '../../src/model/status.js';
-import type { Edge } from '../../src/model/types.js';
+import { assignEdgeKeys, formatEndpoint } from '../../src/core/model/edgeKey.js';
+import { resolveHeaderColor, STATUS_COLORS_DARK, STATUS_COLORS_LIGHT } from '../../src/core/model/status.js';
+import type { Edge } from '../../src/core/model/types.js';
 
 describe('edgeKey', () => {
   it('uses plain source->target when edge pair is unique', () => {

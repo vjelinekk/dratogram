@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import type { Group } from '../../../src/model/types.js';
+import type { Group } from '../../../src/core/model/types.js';
 import type { Rect } from '../edgeRouter.js';
 
 export interface GroupBoxProps {

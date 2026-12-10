@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { estimateNodeSize } from '../../src/layout/autoLayout.js';
-import { mergeLayout } from '../../src/layout/merge.js';
+import { mergeLayout } from '../../src/core/layout/merge.js';
 import {
   createEmptyLayout,
   parseLayoutJson,
   serializeLayoutJson,
-} from '../../src/layout/schema.js';
-import type { ClassNode, Diagram, LayoutFile } from '../../src/model/types.js';
+} from '../../src/core/layout/schema.js';
+import { estimateNodeSize } from '../../src/core/layout/sizing.js';
+import type { ClassNode, Diagram, LayoutFile } from '../../src/core/model/types.js';
 
 function makeClass(
   id: string,

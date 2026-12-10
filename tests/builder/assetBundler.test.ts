@@ -2,8 +2,8 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { bundlePageAssets } from '../../src/builder/assetBundler.js';
-import type { Diagram, PageNode } from '../../src/model/types.js';
+import type { Diagram, PageNode } from '../../src/core/model/types.js';
+import { bundlePageAssets } from '../../src/node/fsAssets.js';
 
 const tempDirs: string[] = [];
 

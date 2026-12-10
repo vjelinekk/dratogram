@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { graphToDiagram } from '../../src/analyzers/graphToDiagram.js';
 import { phpAnalyzer } from '../../src/analyzers/php.js';
 import type { SourceFile } from '../../src/analyzers/types.js';
-import { parseDiagram } from '../../src/dsl/parser.js';
-import { serializeDiagram } from '../../src/dsl/serializer.js';
-import { validateDiagram } from '../../src/dsl/validator.js';
+import { parseDiagram } from '../../src/core/dsl/parser.js';
+import { serializeDiagram } from '../../src/core/dsl/serializer.js';
+import { validateDiagram } from '../../src/node/fsAssets.js';
 
 const SAMPLE_ROOT = path.resolve(process.cwd(), 'tests/fixtures/php-sample');
 

@@ -4,9 +4,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { PassThrough } from 'node:stream';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { ViewerPayload } from '../../src/builder/htmlBuilder.js';
 import { runBuild, runCli, runGenerate, runValidate } from '../../src/cli/commands.js';
-import { parseDiagram } from '../../src/dsl/parser.js';
+import { parseDiagram } from '../../src/core/dsl/parser.js';
+import type { ViewerPayload } from '../../src/node/htmlBuilder.js';
 
 const tempDirs: string[] = [];
 

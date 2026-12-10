@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import { resolveHeaderColor } from '../../../src/model/status.js';
-import type { ClassNode, DetailLevel, Point, Visibility } from '../../../src/model/types.js';
+import { resolveHeaderColor } from '../../../src/core/model/status.js';
+import type { ClassNode, DetailLevel, Point, Visibility } from '../../../src/core/model/types.js';
 
 export interface ClassCardMeasurement {
   width: number;

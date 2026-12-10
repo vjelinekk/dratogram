@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Point } from '../../src/model/types.js';
+import type { Point } from '../../src/core/model/types.js';
 import {
   findSegmentInsertIndex,
   resolveEdgePorts,

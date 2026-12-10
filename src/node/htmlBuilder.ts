@@ -1,4 +1,4 @@
-import type { BundledPageAsset, ViewerPayload } from '../model/types.js';
+import type { BundledPageAsset, ViewerPayload } from '../core/model/types.js';
 
 export type { BundledPageAsset, ViewerPayload };
 

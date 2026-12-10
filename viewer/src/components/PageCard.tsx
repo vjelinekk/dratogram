@@ -1,11 +1,11 @@
 import React from 'react';
-import { resolveHeaderColor } from '../../../src/model/status.js';
+import { resolveHeaderColor } from '../../../src/core/model/status.js';
 import type {
   BundledPageAsset,
   DetailLevel,
   PageNode,
   ViewportPreset,
-} from '../../../src/model/types.js';
+} from '../../../src/core/model/types.js';
 import type { PageNodeRenderProps } from './Canvas.js';
 
 export const PAGE_VIEWPORT_DIMENSIONS: Record<

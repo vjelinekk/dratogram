@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
-import { resolveHeaderColor } from '../../../src/model/status.js';
-import type { BundledPageAsset, PageNode } from '../../../src/model/types.js';
+import { resolveHeaderColor } from '../../../src/core/model/status.js';
+import type { BundledPageAsset, PageNode } from '../../../src/core/model/types.js';
 import {
   PAGE_VIEWPORT_DIMENSIONS,
   resolvePagePreviewContent,

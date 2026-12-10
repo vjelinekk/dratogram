@@ -1,12 +1,11 @@
 import type { Diagram, LayoutFile, Note, Point, ViewLayout } from '../model/types.js';
+import { computeInitialLayout, placeNewNodes } from './autoLayout.js';
+import { createEmptyLayout, setSafeProp } from './schema.js';
 import {
   NOTE_DEFAULT_WIDTH,
-  computeInitialLayout,
   estimateNodeSize,
   estimateNoteSize,
-  placeNewNodes,
-} from './autoLayout.js';
-import { createEmptyLayout, setSafeProp } from './schema.js';
+} from './sizing.js';
 
 export interface MergeResult {
   layout: LayoutFile;
@@ -104,6 +103,57 @@ function placeMissingNotes(
   }
 }
 
+async function mergeSingleView(
+  diagram: Diagram,
+  viewId: string,
+  existingView: ViewLayout,
+  diagramNodeIds: string[],
+): Promise<{ view: ViewLayout; addedHidden?: string[] }> {
+  const view = cloneView(existingView);
+
+  const missingNodeIds = diagramNodeIds.filter((id) => !Object.hasOwn(view.nodes, id));
+  let addedHidden: string[] | undefined;
+
+  if (missingNodeIds.length > 0) {
+    const occupied: Record<string, Point> = {};
+    for (const [noteId, notePos] of Object.entries(view.notes)) {
+      setSafeProp(occupied, noteId, notePos);
+    }
+    for (const [nodeId, nodePos] of Object.entries(view.nodes)) {
+      setSafeProp(occupied, nodeId, nodePos);
+    }
+
+    const placed = await placeNewNodes(diagram, occupied, missingNodeIds, view.detailLevel);
+    for (const id of missingNodeIds) {
+      if (Object.hasOwn(placed, id)) {
+        setSafeProp(view.nodes, id, placed[id]);
+      }
+    }
+
+    if (viewId !== 'default') {
+      addedHidden = [];
+      for (const id of missingNodeIds) {
+        if (!view.hiddenNodes.includes(id)) {
+          view.hiddenNodes.push(id);
+        }
+        addedHidden.push(id);
+      }
+    }
+  }
+
+  const missingNotes = diagram.notes.filter((note) => !Object.hasOwn(view.notes, note.id));
+  placeMissingNotes(diagram, view, missingNotes);
+
+  for (const group of diagram.groups) {
+    if (!Object.hasOwn(view.groups, group.id)) {
+      setSafeProp(view.groups, group.id, { collapsed: false });
+    }
+  }
+
+  return { view, addedHidden };
+}
+
+/** Merge a regenerated `Diagram` into an existing `LayoutFile` without mutating it. */
 export async function mergeLayout(
   diagram: Diagram,
   existing: LayoutFile | null,
@@ -131,54 +181,10 @@ export async function mergeLayout(
   const newNodesByView: Record<string, string[]> = {};
 
   for (const [viewId, existingView] of Object.entries(existing.views)) {
-    const view = cloneView(existingView);
-
-    const missingNodeIds = diagramNodeIds.filter((id) => !Object.hasOwn(view.nodes, id));
-    if (missingNodeIds.length > 0) {
-      const occupied: Record<string, Point> = {};
-      for (const [noteId, notePos] of Object.entries(view.notes)) {
-        setSafeProp(occupied, noteId, notePos);
-      }
-      for (const [nodeId, nodePos] of Object.entries(view.nodes)) {
-        setSafeProp(occupied, nodeId, nodePos);
-      }
-
-      const placed = await placeNewNodes(
-        diagram,
-        occupied,
-        missingNodeIds,
-        view.detailLevel,
-      );
-
-      for (const id of missingNodeIds) {
-        if (Object.hasOwn(placed, id)) {
-          setSafeProp(view.nodes, id, placed[id]);
-        }
-      }
-
-      if (viewId !== 'default') {
-        const addedHidden: string[] = [];
-        for (const id of missingNodeIds) {
-          if (!view.hiddenNodes.includes(id)) {
-            view.hiddenNodes.push(id);
-          }
-          addedHidden.push(id);
-        }
-        if (addedHidden.length > 0) {
-          setSafeProp(newNodesByView, viewId, addedHidden);
-        }
-      }
+    const { view, addedHidden } = await mergeSingleView(diagram, viewId, existingView, diagramNodeIds);
+    if (addedHidden && addedHidden.length > 0) {
+      setSafeProp(newNodesByView, viewId, addedHidden);
     }
-
-    const missingNotes = diagram.notes.filter((note) => !Object.hasOwn(view.notes, note.id));
-    placeMissingNotes(diagram, view, missingNotes);
-
-    for (const group of diagram.groups) {
-      if (!Object.hasOwn(view.groups, group.id)) {
-        setSafeProp(view.groups, group.id, { collapsed: false });
-      }
-    }
-
     setSafeProp(views, viewId, view);
   }
 

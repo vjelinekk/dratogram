@@ -5,9 +5,9 @@ import { describe, expect, it } from 'vitest';
 import { graphToDiagram, truncateParams } from '../../src/analyzers/graphToDiagram.js';
 import type { SourceFile } from '../../src/analyzers/types.js';
 import { typeScriptAnalyzer } from '../../src/analyzers/typescript.js';
-import { parseDiagram } from '../../src/dsl/parser.js';
-import { serializeDiagram } from '../../src/dsl/serializer.js';
-import { validateDiagram } from '../../src/dsl/validator.js';
+import { parseDiagram } from '../../src/core/dsl/parser.js';
+import { serializeDiagram } from '../../src/core/dsl/serializer.js';
+import { validateDiagram } from '../../src/node/fsAssets.js';
 
 const SAMPLE_ROOT = path.resolve(process.cwd(), 'tests/fixtures/ts-sample');
 

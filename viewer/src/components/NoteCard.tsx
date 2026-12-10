@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useMemo, useRef } from 'react';
-import type { Note, Point } from '../../../src/model/types.js';
+import type { Note, Point } from '../../../src/core/model/types.js';
 import { renderNoteMarkdown } from '../markdown.js';
 
 export interface NoteCardProps {

@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import Parser from 'web-tree-sitter';
-import type { Visibility } from '../model/types.js';
+import type { Visibility } from '../core/model/types.js';
 import {
   buildQualifiedId,
   sanitizeDslText,

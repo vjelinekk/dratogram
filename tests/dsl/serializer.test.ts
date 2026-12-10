@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parseDiagram } from '../../src/dsl/parser.js';
-import { serializeDiagram } from '../../src/dsl/serializer.js';
-import type { Diagram } from '../../src/model/types.js';
+import { parseDiagram } from '../../src/core/dsl/parser.js';
+import { serializeDiagram } from '../../src/core/dsl/serializer.js';
+import type { Diagram } from '../../src/core/model/types.js';
 
 describe('serializeDiagram', () => {
   it('round-trips a full classes diagram identically', () => {
@@ -259,12 +259,20 @@ describe('serializeDiagram', () => {
     const text = serializeDiagram(diagram);
     expect(parseDiagram(text)).toEqual(diagram);
 
-    for (const file of ['lexer.ts', 'parser.ts', 'serializer.ts']) {
-      const fullPath = path.resolve(process.cwd(), 'src/dsl', file);
-      if (fs.existsSync(fullPath)) {
-        const src = fs.readFileSync(fullPath, 'utf8');
-        expect(src, file).not.toMatch(/['"]node:/);
+    const coreRoot = path.resolve(process.cwd(), 'src/core');
+    const coreFiles: string[] = [];
+    const collectTsFiles = (dir: string): void => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) collectTsFiles(full);
+        else if (entry.isFile() && entry.name.endsWith('.ts')) coreFiles.push(full);
       }
+    };
+    collectTsFiles(coreRoot);
+    expect(coreFiles.length).toBeGreaterThan(0);
+    for (const fullPath of coreFiles) {
+      const src = fs.readFileSync(fullPath, 'utf8');
+      expect(src, path.relative(process.cwd(), fullPath)).not.toMatch(/['"]node:/);
     }
   });
 

@@ -16,11 +16,11 @@ const IDENT_EXACT_RE =
 const HEX_COLOR_EXACT_RE =
   /^#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})$/;
 
-const CLASS_KEYWORD_BY_KIND: Record<string, string> = {
-  interface: 'Interface',
-  trait: 'Trait',
-  enum: 'Enum',
-};
+const CLASS_KEYWORD_BY_KIND = new Map<string, string>([
+  ['interface', 'Interface'],
+  ['trait', 'Trait'],
+  ['enum', 'Enum'],
+]);
 
 function formatQuotedString(value: string): string {
   const escaped = value
@@ -102,11 +102,12 @@ function serializeMethod(method: ClassMethod): string {
 }
 
 function serializeClass(node: ClassNode): string {
-  const keyword = node.kind ? (CLASS_KEYWORD_BY_KIND[node.kind] ?? 'Class') : 'Class';
+  const mappedKeyword = node.kind ? CLASS_KEYWORD_BY_KIND.get(node.kind) : undefined;
+  const keyword = mappedKeyword ?? 'Class';
   const titlePart = node.title !== node.id ? ` ${formatQuotedString(node.title)}` : '';
 
   const attrs: Array<[string, string]> = [];
-  if (node.kind !== undefined && CLASS_KEYWORD_BY_KIND[node.kind] === undefined) {
+  if (node.kind !== undefined && mappedKeyword === undefined) {
     attrs.push(['kind', formatAttrValue(node.kind)]);
   }
   if (node.layer !== undefined) {

@@ -18,6 +18,7 @@ export const STATUS_COLORS_LIGHT: Record<StatusKind, string> = {
   reference: '#64748B',
 };
 
+/** Resolve card header color from custom color override or status palette. */
 export function resolveHeaderColor(
   status: StatusKind,
   customColor: string | undefined,

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
-import type { Visibility } from '../model/types.js';
+import type { Visibility } from '../core/model/types.js';
 import {
   buildQualifiedId,
   sanitizeDslText,

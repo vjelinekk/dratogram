@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import type { Diagram, Layer } from '../../../src/model/types.js';
+import type { Diagram, Layer } from '../../../src/core/model/types.js';
 import type { Rect } from '../edgeRouter.js';
 
 export interface LayerBandsProps {

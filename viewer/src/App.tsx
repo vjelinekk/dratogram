@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { computeInitialLayout } from '../../src/layout/autoLayout.js';
-import { mergeLayout } from '../../src/layout/merge.js';
-import { parseLayoutJson, serializeLayoutJson } from '../../src/layout/schema.js';
+import { computeInitialLayout } from '../../src/core/layout/autoLayout.js';
+import { mergeLayout } from '../../src/core/layout/merge.js';
+import { parseLayoutJson, serializeLayoutJson } from '../../src/core/layout/schema.js';
 import type {
   DetailLevel,
   EdgeMode,
   LayoutFile,
   Point,
   ViewerPayload,
-} from '../../src/model/types.js';
+} from '../../src/core/model/types.js';
 import { Canvas, type CanvasHandle } from './components/Canvas.js';
 import { PageLightbox } from './components/PageLightbox.js';
 import { SearchModal } from './components/SearchModal.js';
