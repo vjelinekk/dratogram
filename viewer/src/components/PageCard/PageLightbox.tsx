@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
-import { resolveHeaderColor } from '../../../../src/core/model/index.js';
-import type { BundledPageAsset, PageNode } from '../../../../src/core/model/index.js';
+import { resolveHeaderColor } from '@core/model/index.js';
+import type { BundledPageAsset, PageNode } from '@core/model/index.js';
 import { useGlobalShortcuts } from '../../hooks/useGlobalShortcuts.js';
 import { PAGE_VIEWPORT_DIMENSIONS, resolvePagePreviewContent } from './PageCard.js';
 

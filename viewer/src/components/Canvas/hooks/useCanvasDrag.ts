@@ -1,6 +1,6 @@
 import type React from 'react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { Group, Point, ViewLayout } from '../../../../../src/core/model/index.js';
+import type { Group, Point, ViewLayout } from '@core/model/index.js';
 import {
     NOTE_DEFAULT_WIDTH,
     NOTE_MAX_WIDTH,

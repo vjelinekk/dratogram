@@ -1,0 +1,135 @@
+/* Page Card (Variant A1) */
+.dg-page-route-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 10px;
+    background: var(--dg-secondary-bg);
+    border-bottom: 1px solid var(--dg-divider);
+    font-family: var(--dg-font-mono);
+    font-size: 11px;
+    color: var(--dg-text-muted);
+}
+
+.dg-page-route-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dg-page-lightbox-btn {
+    flex-shrink: 0;
+    border: 1px solid var(--dg-card-border);
+    border-radius: 4px;
+    background: var(--dg-card-bg);
+    color: var(--dg-text);
+    font-family: var(--dg-font-mono);
+    font-size: 10.5px;
+    padding: 2px 6px;
+    cursor: pointer;
+}
+
+.dg-page-lightbox-btn:hover {
+    border-color: var(--dg-accent);
+    color: var(--dg-accent);
+}
+
+.dg-page-preview {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: #ffffff;
+    cursor: grab;
+}
+
+.dg-page-preview:active {
+    cursor: grabbing;
+}
+
+.dg-page-iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border: none;
+    transform-origin: top left;
+    pointer-events: none;
+    background: #ffffff;
+}
+
+.dg-page-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: top center;
+    background: var(--dg-secondary-bg);
+    pointer-events: none;
+}
+
+.dg-page-preview-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    font-size: 12px;
+    background: var(--dg-secondary-bg);
+    color: var(--dg-text-subtle);
+    text-align: center;
+}
+
+/* Bottom-right Canvas Zoom / Fit HUD */
+.dg-canvas-hud {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 8px;
+    background: var(--dg-hud-bg);
+    border: 1px solid var(--dg-hud-border);
+    box-shadow: var(--dg-shadow);
+    backdrop-filter: blur(8px);
+}
+
+.dg-hud-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    min-width: 26px;
+    padding: 0 7px;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--dg-text);
+    font-family: var(--dg-font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.dg-hud-btn:hover {
+    background: var(--dg-hover-row);
+}
+
+.dg-hud-zoom {
+    min-width: 44px;
+    text-align: center;
+    font-family: var(--dg-font-mono);
+    font-size: 11px;
+    color: var(--dg-text-muted);
+}
+
+.dg-hud-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--dg-divider);
+    margin: 0 2px;
+}

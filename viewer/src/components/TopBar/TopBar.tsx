@@ -1,11 +1,5 @@
 import React, { useMemo } from 'react';
-import type {
-    DetailLevel,
-    Diagram,
-    EdgeMode,
-    LayoutFile,
-    ViewLayout,
-} from '../../../../src/core/model/index.js';
+import type { DetailLevel, Diagram, EdgeMode, LayoutFile, ViewLayout } from '@core/model/index.js';
 import { ExportMenu } from './ExportMenu.js';
 import { ViewsMenu } from './ViewsMenu.js';
 import { VisibilityMenu, hasAnyLayerMembers } from './VisibilityMenu.js';

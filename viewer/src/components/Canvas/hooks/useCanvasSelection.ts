@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { assignEdgeKeys } from '../../../../../src/core/model/index.js';
-import type { Edge } from '../../../../../src/core/model/index.js';
+import { assignEdgeKeys } from '@core/model/index.js';
+import type { Edge } from '@core/model/index.js';
 import { useGlobalShortcuts } from '../../../hooks/useGlobalShortcuts.js';
 import { computeCanvasHighlight } from '../../../state/highlight.js';
 

@@ -1,6 +1,6 @@
 import React, { useCallback, useRef } from 'react';
-import { resolveHeaderColor } from '../../../../src/core/model/index.js';
-import type { ClassNode, DetailLevel, Point } from '../../../../src/core/model/index.js';
+import { resolveHeaderColor } from '@core/model/index.js';
+import type { ClassNode, DetailLevel, Point } from '@core/model/index.js';
 import type { Size } from '../../geometry/bounds.js';
 import { useElementSize } from '../../hooks/useElementSize.js';
 import { MethodRow } from './MethodRow.js';

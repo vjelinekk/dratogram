@@ -5,13 +5,8 @@ import {
     mergeLayout,
     parseLayoutJson,
     serializeLayoutJson,
-} from '../../../../../src/core/layout/index.js';
-import type {
-    DetailLevel,
-    EdgeMode,
-    LayoutFile,
-    Point,
-} from '../../../../../src/core/model/index.js';
+} from '@core/layout/index.js';
+import type { DetailLevel, EdgeMode, LayoutFile, Point } from '@core/model/index.js';
 import {
     advanceDraftSession,
     getSafeStorage,

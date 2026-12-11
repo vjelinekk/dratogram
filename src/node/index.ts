@@ -1,13 +1,14 @@
+export { bundlePageAssets } from './builder/bundleAssets.js';
+export { buildStandaloneHtml, escapeJsonForHtmlScript } from './builder/htmlBuilder.js';
+export { validateDiagram } from './builder/validateFs.js';
 export { IGNORED_DIRS } from './constants.js';
-export { bundlePageAssets, validateDiagram } from './fsAssets.js';
 export {
     findGitTopLevel,
     listGitChangedFiles,
     loadGitTreeFiles,
     resolveDiffSpec,
     runGit,
-} from './git.js';
-export { buildStandaloneHtml, escapeJsonForHtmlScript } from './htmlBuilder.js';
+} from './io/git.js';
 export {
     collectSourceFilesFromDisk,
     getExtensionsForLangs,
@@ -17,7 +18,7 @@ export {
     normalizeScopePaths,
     realpathPreservingLeaf,
     tryRealpath,
-} from './sourceScanner.js';
+} from './io/sourceScanner.js';
 export type {
     BuildStandaloneHtmlOptions,
     BundledPageAssets,

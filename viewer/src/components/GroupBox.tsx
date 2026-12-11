@@ -1,5 +1,5 @@
 import React, { useCallback, useRef } from 'react';
-import type { Group } from '../../../src/core/model/index.js';
+import type { Group } from '@core/model/index.js';
 import type { Size } from '../geometry/bounds.js';
 import type { Rect } from '../geometry/edgeRouter.js';
 import { useElementSize } from '../hooks/useElementSize.js';

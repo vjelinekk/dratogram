@@ -11,7 +11,10 @@
         "forceConsistentCasingInFileNames": true,
         "resolveJsonModule": true,
         "declaration": true,
-        "sourceMap": true
+        "sourceMap": true,
+        "paths": {
+            "@core/*": ["./src/core/*"]
+        }
     },
     "include": ["src/**/*.ts"],
     "exclude": ["viewer", "tests", "dist", "node_modules"]

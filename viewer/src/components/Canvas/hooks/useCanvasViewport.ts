@@ -1,6 +1,6 @@
 import type React from 'react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { Diagram, Point, ViewLayout } from '../../../../../src/core/model/index.js';
+import type { Diagram, Point, ViewLayout } from '@core/model/index.js';
 import {
     MAX_ZOOM,
     MIN_ZOOM,

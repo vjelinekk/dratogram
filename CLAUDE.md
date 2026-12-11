@@ -9,19 +9,18 @@ Projekt drží funkcionální styl rozdělený na tři zřetelné vrstvy:
     - `assets/` – jediný zdroj pravdy pro skenování HTML/CSS referencí (`<link>`, `<img>`, `@import`, `url()`).
     - `dsl/` – lexer, parser, serializer a čistý AST validátor (`validateAst.ts`).
     - `layout/` – schéma `.dg.layout.json`, výpočet rozměrů (`sizing.ts`), ELK rozložení (`elkLayout.ts`), 2D vrstvené rozložení (`layeredLayout.ts`) a multi-view merge (`merge.ts`).
-- **`src/node/` — Node-only I/O a adaptéry nad `src/core/`**
+- **`src/node/` — Node-only I/O, build a analyzátory nad `src/core/`**
     - `types.ts`, `constants.ts`, `index.ts` – datové typy, doménové konstanty a čistý veřejný barrel modulu `src/node/`.
-    - `fsAssets.ts` – kontrola i tranzitivní zabalení lokálních assetů stránek nad sdíleným `src/core/assets/`.
-    - `htmlBuilder.ts` – sestavení jednoho offline `.html` (bezpečné escapování JSON payloadu do šablony prohlížeče).
-    - `git.ts` – izolovaný git adaptér (`ls-tree`, `cat-file --batch`, `diff --name-status`).
-    - `sourceScanner.ts` – sběr zdrojových souborů z disku a validace rozsahu cest.
-    - `analyzers/` – jednotný seam `CodeAnalyzer`, `types.ts`, `constants.ts`, `index.ts`, modulární adaptéry `typescript/` (`typeScriptAnalyzer.ts`, `types.ts`) a `php/` (`phpAnalyzer.ts`, `types.ts` nad `web-tree-sitter` WASM), `layers.ts`, `sanitize.ts`, `graphToDiagram.ts` a čistý `diffGraph.ts` bez git I/O.
+    - `io/` – nízkoúrovňové OS/Git adaptéry (`git.ts`, `sourceScanner.ts`, `localPath.ts`).
+    - `builder/` – disková validace (`validateFs.ts`), tranzitivní balení lokálních assetů stránek (`bundleAssets.ts`) a sestavení jednoho offline `.html` (`htmlBuilder.ts`).
+    - `analyzers/` – jednotný seam `CodeAnalyzer`, `types.ts`, `constants.ts`, `index.ts`, modulární adaptéry `typescript/` (`typeScriptAnalyzer.ts`, `extractDeclarations.ts`, `extractModules.ts`, `extractCalls.ts`, `compilerHost.ts`, `types.ts`) a `php/` (`phpAnalyzer.ts`, `types.ts` nad `web-tree-sitter` WASM), `layers.ts`, `sanitize.ts`, `graphToDiagram.ts` a čistý `diffGraph.ts` bez git I/O.
 - **`src/cli/` — tenké CLI příkazy**
     - `index.ts` (binární vstup), `types.ts`, `args.ts`, `io.ts`, `validate.ts`, `build.ts`, `watch.ts`, `generate.ts`.
-- **`viewer/src/` — React + Vite single-file prohlížeč (smí importovat jen z `src/core/`, nikdy ze `src/node/`)**
+- **`viewer/src/` — React + Vite single-file prohlížeč (importuje jádro přes alias `@core/*`, nikdy ze `src/node/`)**
     - `state/` – čisté reducery a doménová logika bez Reactu (`viewsState`, `persistence`, `highlight`, `search`).
     - `geometry/` – čistá geometrie a formátování (`edgeRouter`, `bounds`, `markdown`).
     - `hooks/` – sdílené znovupoužitelné custom hooky (`useGlobalShortcuts`, `useClickOutside`, `useElementSize`, `useToast`).
+    - `styles/` – modulární CSS (`tokens.css`, `canvas.css`, `groups.css`, `class-card.css`, `layers.css`, `note-card.css`, `page-card.css`, `topbar.css`, `modals.css`, `index.css`).
     - `components/` – tenké deklarativní komponenty; logika specifická pro jednu komponentu patří do její podsložky `hooks/` (např. `Canvas/hooks/*`, `App/hooks/*`, `TopBar/hooks/*`, `EdgeLayer/hooks/*`).
 
 ## Pravidla pro kód

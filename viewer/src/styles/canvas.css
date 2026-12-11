@@ -1,0 +1,78 @@
+.dg-canvas-viewport {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--dg-bg);
+    user-select: none;
+    cursor: grab;
+    touch-action: none;
+}
+
+.dg-canvas-viewport.is-panning {
+    cursor: grabbing;
+}
+
+.dg-canvas-viewport.is-space-pan {
+    cursor: grab;
+}
+
+.dg-canvas-world {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+}
+
+.dg-edge-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.dg-edge-hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 14;
+    pointer-events: stroke;
+    cursor: pointer;
+}
+
+.dg-edge-path {
+    fill: none;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    pointer-events: none;
+    transition:
+        opacity 0.15s ease,
+        stroke-width 0.12s ease;
+}
+
+.dg-edge-group.is-dimmed {
+    opacity: 0.18;
+}
+
+.dg-edge-group.is-highlighted {
+    opacity: 1;
+}
+
+.dg-edge-label-pill {
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.dg-edge-bend-handle {
+    pointer-events: auto;
+    cursor: move;
+    transition: r 0.1s ease;
+}
+
+.dg-edge-bend-handle:hover {
+    r: 7;
+}

@@ -1,5 +1,5 @@
-import { STATUS_COLORS_DARK, STATUS_COLORS_LIGHT } from '../../../src/core/model/index.js';
-import type { StatusKind } from '../../../src/core/model/index.js';
+import { STATUS_COLORS_DARK, STATUS_COLORS_LIGHT } from '@core/model/index.js';
+import type { StatusKind } from '@core/model/index.js';
 
 const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 

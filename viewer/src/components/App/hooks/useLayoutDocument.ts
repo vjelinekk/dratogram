@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { mergeLayout, serializeLayoutJson } from '../../../../../src/core/layout/index.js';
-import type { Diagram, LayoutFile, ViewerPayload } from '../../../../../src/core/model/index.js';
+import { mergeLayout, serializeLayoutJson } from '@core/layout/index.js';
+import type { Diagram, LayoutFile, ViewerPayload } from '@core/model/index.js';
 import {
     type DraftSessionState,
     advanceDraftSession,

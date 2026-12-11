@@ -1,12 +1,6 @@
 import { useMemo } from 'react';
-import { assignEdgeKeys, formatEndpoint } from '../../../../../src/core/model/index.js';
-import type {
-    DetailLevel,
-    Edge,
-    EdgeMode,
-    Point,
-    StatusKind,
-} from '../../../../../src/core/model/index.js';
+import { assignEdgeKeys, formatEndpoint } from '@core/model/index.js';
+import type { DetailLevel, Edge, EdgeMode, Point, StatusKind } from '@core/model/index.js';
 import { type Rect, type RoutedEdge, routeEdgeBetweenRects } from '../../../geometry/edgeRouter.js';
 import { type ActiveHighlightTarget, edgeMatchesTarget } from '../../../state/highlight.js';
 

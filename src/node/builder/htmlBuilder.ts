@@ -1,5 +1,5 @@
-import { PAYLOAD_PLACEHOLDER } from './constants.js';
-import type { BuildStandaloneHtmlOptions } from './types.js';
+import { PAYLOAD_PLACEHOLDER } from '../constants.js';
+import type { BuildStandaloneHtmlOptions } from '../types.js';
 
 function escapeHtmlText(value: string): string {
     return value

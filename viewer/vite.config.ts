@@ -8,6 +8,11 @@ const viewerRoot = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
     root: viewerRoot,
+    resolve: {
+        alias: {
+            '@core': path.resolve(viewerRoot, '../src/core'),
+        },
+    },
     plugins: [
         react(),
         viteSingleFile({

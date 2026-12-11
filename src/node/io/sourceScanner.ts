@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
-import { PHP_EXTENSIONS, TS_EXTENSIONS } from './analyzers/constants.js';
-import type { AnalyzerLang, SourceFile } from './analyzers/types.js';
-import { IGNORED_DIRS } from './constants.js';
+import { PHP_EXTENSIONS, TS_EXTENSIONS } from '../analyzers/constants.js';
+import type { AnalyzerLang, SourceFile } from '../analyzers/types.js';
+import { IGNORED_DIRS } from '../constants.js';
 
 function toPosix(p: string): string {
     return p.replace(/\\/g, '/');

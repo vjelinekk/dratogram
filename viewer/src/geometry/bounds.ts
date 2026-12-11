@@ -7,7 +7,7 @@ import type {
     PageNode,
     Point,
     ViewLayout,
-} from '../../../src/core/model/index.js';
+} from '@core/model/index.js';
 import type { Rect } from './edgeRouter.js';
 
 export const MIN_ZOOM = 0.15;

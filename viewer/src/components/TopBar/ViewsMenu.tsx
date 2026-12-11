@@ -1,5 +1,5 @@
 import React from 'react';
-import type { LayoutFile, ViewLayout } from '../../../../src/core/model/index.js';
+import type { LayoutFile, ViewLayout } from '@core/model/index.js';
 
 export interface ViewsMenuProps {
     layout: LayoutFile;

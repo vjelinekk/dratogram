@@ -1,0 +1,93 @@
+:root,
+[data-theme='dark'] {
+    color-scheme: dark;
+    --dg-bg: #131720;
+    --dg-grid-dot: #242b3b;
+    --dg-card-bg: #1b2230;
+    --dg-card-border: #334059;
+    --dg-secondary-bg: #161c28;
+    --dg-divider: #283347;
+    --dg-text: #e2e8f0;
+    --dg-text-muted: #94a3b8;
+    --dg-text-subtle: #64748b;
+    --dg-hover-row: rgba(56, 189, 248, 0.08);
+    --dg-accent: #38bdf8;
+    --dg-accent-ring: rgba(56, 189, 248, 0.35);
+    --dg-edge-default: #64748b;
+    --dg-edge-pill-bg: #161c28;
+    --dg-edge-pill-border: #334059;
+    --dg-edge-pill-text: #cbd5e1;
+    --dg-note-bg: #1e2536;
+    --dg-note-border: #3b4761;
+    --dg-note-accent: #d97706;
+    --dg-group-bg: rgba(51, 64, 89, 0.14);
+    --dg-group-border: #475569;
+    --dg-group-header-bg: #1b2230;
+    --dg-hud-bg: rgba(22, 28, 40, 0.92);
+    --dg-hud-border: #334059;
+    --dg-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+    --dg-shadow-selected: 0 0 0 2px var(--dg-accent), 0 14px 32px rgba(0, 0, 0, 0.5);
+    --dg-font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+    --dg-font-mono:
+        ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+}
+
+[data-theme='light'] {
+    color-scheme: light;
+    --dg-bg: #f1f5f9;
+    --dg-grid-dot: #cbd5e1;
+    --dg-card-bg: #ffffff;
+    --dg-card-border: #cbd5e1;
+    --dg-secondary-bg: #f8fafc;
+    --dg-divider: #e2e8f0;
+    --dg-text: #0f172a;
+    --dg-text-muted: #475569;
+    --dg-text-subtle: #64748b;
+    --dg-hover-row: rgba(2, 132, 199, 0.08);
+    --dg-accent: #0284c7;
+    --dg-accent-ring: rgba(2, 132, 199, 0.28);
+    --dg-edge-default: #64748b;
+    --dg-edge-pill-bg: #ffffff;
+    --dg-edge-pill-border: #cbd5e1;
+    --dg-edge-pill-text: #334155;
+    --dg-note-bg: #fffdf5;
+    --dg-note-border: #e2d9b8;
+    --dg-note-accent: #d97706;
+    --dg-group-bg: rgba(148, 163, 184, 0.12);
+    --dg-group-border: #94a3b8;
+    --dg-group-header-bg: #ffffff;
+    --dg-hud-bg: rgba(255, 255, 255, 0.94);
+    --dg-hud-border: #cbd5e1;
+    --dg-shadow: 0 6px 18px rgba(15, 23, 42, 0.09);
+    --dg-shadow-selected: 0 0 0 2px var(--dg-accent), 0 10px 26px rgba(15, 23, 42, 0.16);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--dg-font-sans);
+    background: var(--dg-bg);
+    color: var(--dg-text);
+    -webkit-font-smoothing: antialiased;
+}
+
+.dg-app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--dg-bg);
+    color: var(--dg-text);
+}

@@ -1,5 +1,5 @@
-import { resolveHeaderColor } from '../../../src/core/model/index.js';
-import type { Diagram } from '../../../src/core/model/index.js';
+import { resolveHeaderColor } from '@core/model/index.js';
+import type { Diagram } from '@core/model/index.js';
 
 export interface SearchEntry {
     id: string;

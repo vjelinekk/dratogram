@@ -1,5 +1,5 @@
 import React from 'react';
-import type { ClassMethod, DetailLevel } from '../../../../src/core/model/index.js';
+import type { ClassMethod, DetailLevel } from '@core/model/index.js';
 import { VisibilityBadge } from './VisibilityBadge.js';
 
 export interface MethodRowProps {

@@ -1,0 +1,138 @@
+/* Group boxes */
+.dg-group-box {
+    position: absolute;
+    border-radius: 10px;
+    border: 1.5px dashed var(--dg-group-border);
+    background: var(--dg-group-bg);
+    pointer-events: none;
+    transition:
+        opacity 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.dg-group-box.is-dimmed {
+    opacity: 0.25;
+}
+
+.dg-group-box.is-highlighted {
+    box-shadow: 0 0 0 1.5px var(--dg-accent-ring);
+}
+
+.dg-group-header {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    right: 10px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: var(--dg-group-header-bg);
+    border: 1px solid var(--dg-card-border);
+    pointer-events: auto;
+    cursor: grab;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.dg-group-header:active {
+    cursor: grabbing;
+}
+
+.dg-group-collapsed {
+    position: absolute;
+    min-width: 220px;
+    max-width: 300px;
+    border-radius: 8px;
+    background: var(--dg-card-bg);
+    border: 1.5px solid var(--dg-card-border);
+    box-shadow: var(--dg-shadow);
+    pointer-events: auto;
+    cursor: grab;
+    overflow: hidden;
+    transition:
+        opacity 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.dg-group-collapsed:active {
+    cursor: grabbing;
+}
+
+.dg-group-collapsed.is-dimmed {
+    opacity: 0.25;
+}
+
+.dg-group-collapsed.is-highlighted,
+.dg-group-collapsed.is-selected {
+    box-shadow: var(--dg-shadow-selected);
+}
+
+.dg-group-collapsed-bar {
+    height: 4px;
+    width: 100%;
+}
+
+.dg-group-collapsed-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+}
+
+.dg-group-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.dg-group-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.dg-group-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--dg-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dg-group-count {
+    font-size: 11px;
+    font-family: var(--dg-font-mono);
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--dg-secondary-bg);
+    border: 1px solid var(--dg-card-border);
+    color: var(--dg-text-muted);
+    flex-shrink: 0;
+}
+
+.dg-group-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--dg-text-muted);
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+.dg-group-toggle-btn:hover {
+    background: var(--dg-hover-row);
+    color: var(--dg-text);
+}

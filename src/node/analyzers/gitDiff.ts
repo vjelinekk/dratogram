@@ -1,7 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Diagram } from '../../core/model/index.js';
-import { findGitTopLevel, listGitChangedFiles, loadGitTreeFiles, resolveDiffSpec } from '../git.js';
+import {
+    findGitTopLevel,
+    listGitChangedFiles,
+    loadGitTreeFiles,
+    resolveDiffSpec,
+} from '../io/git.js';
 import {
     collectSourceFilesFromDisk,
     getExtensionsForLangs,
@@ -9,7 +14,7 @@ import {
     isSupportedSourceRelPath,
     normalizeScopePaths,
     tryRealpath,
-} from '../sourceScanner.js';
+} from '../io/sourceScanner.js';
 import { computeDiffGraph } from './diffGraph.js';
 import { graphToDiagram } from './graphToDiagram.js';
 import { phpAnalyzer } from './php/phpAnalyzer.js';

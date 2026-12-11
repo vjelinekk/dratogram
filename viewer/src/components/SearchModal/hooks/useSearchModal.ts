@@ -1,6 +1,6 @@
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Diagram } from '../../../../../src/core/model/index.js';
+import type { Diagram } from '@core/model/index.js';
 import { useGlobalShortcuts } from '../../../hooks/useGlobalShortcuts.js';
 import {
     type SearchEntry,

@@ -1,10 +1,6 @@
-import {
-    parseLayoutJson,
-    serializeLayoutJson,
-    setSafeProp,
-} from '../../../src/core/layout/index.js';
-import { assignEdgeKeys } from '../../../src/core/model/index.js';
-import type { Diagram, LayoutFile, ViewLayout } from '../../../src/core/model/index.js';
+import { parseLayoutJson, serializeLayoutJson, setSafeProp } from '@core/layout/index.js';
+import { assignEdgeKeys } from '@core/model/index.js';
+import type { Diagram, LayoutFile, ViewLayout } from '@core/model/index.js';
 
 export type WindowForFsaa = Pick<Window, 'location' | 'isSecureContext'> & {
     showSaveFilePicker?: unknown;

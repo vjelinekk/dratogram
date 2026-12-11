@@ -3,14 +3,14 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { GIT_MAX_BUFFER } from './constants.js';
+import { GIT_MAX_BUFFER } from '../constants.js';
 import type {
     DiffSpec,
     GitChangedFile,
     GitTreeFile,
     ListGitChangedFilesOptions,
     LoadGitTreeFilesOptions,
-} from './types.js';
+} from '../types.js';
 
 const execFileAsync = promisify(execFile);
 

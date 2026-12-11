@@ -1,0 +1,62 @@
+/* Architectural Layer Column Bands */
+.dg-layer-band {
+    position: absolute;
+    border-radius: 12px;
+    background: rgba(148, 163, 184, 0.045);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-top: 3px solid rgba(148, 163, 184, 0.42);
+    pointer-events: none;
+    z-index: 0;
+}
+
+[data-theme='light'] .dg-layer-band {
+    background: rgba(15, 23, 42, 0.03);
+    border-color: rgba(15, 23, 42, 0.1);
+    border-top-color: rgba(100, 116, 139, 0.45);
+}
+
+.dg-layer-band-header {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 10px 14px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--dg-secondary-bg);
+    border: 1px solid var(--dg-card-border);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--dg-text);
+}
+
+.dg-layer-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.dg-layer-count {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--dg-text-muted);
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--dg-hover-row);
+}
+
+.dg-vis-layers-section {
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--dg-divider);
+}
+
+.dg-vis-sublabel {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--dg-text-subtle);
+    padding: 2px 6px 4px;
+}
