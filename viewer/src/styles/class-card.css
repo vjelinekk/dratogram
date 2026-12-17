@@ -90,6 +90,13 @@
     flex-shrink: 0;
 }
 
+.dg-card-header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
 .dg-card-hide-btn {
     display: inline-flex;
     align-items: center;
@@ -123,13 +130,91 @@
     color: #ffffff;
 }
 
+.dg-copy-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--dg-text-muted);
+    cursor: pointer;
+    opacity: 0;
+    transition:
+        opacity 0.12s ease,
+        background 0.12s ease,
+        color 0.12s ease;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+.dg-copy-btn:hover {
+    background: var(--dg-hover-row);
+    color: var(--dg-text);
+}
+
+.dg-copy-btn.is-copied {
+    opacity: 1;
+    color: var(--dg-copy-success);
+}
+
+.dg-copy-btn.is-always-visible {
+    opacity: 0.82;
+}
+
+.dg-copy-btn.is-always-visible:hover {
+    opacity: 1;
+}
+
+.dg-copy-btn:focus-visible {
+    opacity: 1;
+    outline: 1.5px solid var(--dg-accent);
+    outline-offset: -1px;
+}
+
+.dg-copy-btn.is-on-header {
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.dg-copy-btn.is-on-header:hover {
+    background: rgba(0, 0, 0, 0.24);
+    color: #ffffff;
+}
+
+.dg-copy-btn.is-on-header.is-copied {
+    color: #86efac;
+}
+
+.dg-card-header:hover .dg-copy-btn.is-on-header,
+.dg-class-card.is-selected .dg-copy-btn.is-on-header,
+.dg-page-card.is-selected .dg-copy-btn.is-on-header,
+.dg-card-file-bar:hover .dg-copy-btn,
+.dg-prop-row:hover .dg-copy-btn,
+.dg-method-row:hover .dg-copy-btn,
+.dg-method-row.is-hovered .dg-copy-btn,
+.dg-method-row.is-selected .dg-copy-btn,
+.dg-page-route-bar:hover .dg-copy-btn {
+    opacity: 1;
+}
+
 .dg-card-file-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
     padding: 4px 11px;
     background: var(--dg-secondary-bg);
     border-bottom: 1px solid var(--dg-divider);
     font-family: var(--dg-font-mono);
     font-size: 11px;
     color: var(--dg-text-muted);
+}
+
+.dg-card-file-text {
+    min-width: 0;
+    flex: 1 1 auto;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -137,7 +222,7 @@
     text-align: left;
 }
 
-.dg-card-file-bar > span {
+.dg-card-file-text > span {
     direction: ltr;
     unicode-bidi: embed;
 }
@@ -162,13 +247,27 @@
 .dg-prop-row {
     display: flex;
     align-items: center;
-    gap: 5px;
+    justify-content: space-between;
+    gap: 6px;
     min-width: 0;
     padding: 2px 11px;
     font-family: var(--dg-font-mono);
     font-size: 11.5px;
     line-height: 1.45;
     color: var(--dg-text-muted);
+    transition: background 0.1s ease;
+}
+
+.dg-prop-row:hover {
+    background: var(--dg-hover-row);
+}
+
+.dg-prop-main {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    flex: 1 1 auto;
 }
 
 .dg-prop-text {
@@ -291,6 +390,22 @@
 .dg-vis-protected,
 .dg-vis-internal {
     color: var(--dg-text-subtle);
+}
+
+.dg-method-static-badge {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: var(--dg-static-bg);
+    border: 1px solid var(--dg-static-border);
+    color: var(--dg-static-text);
+    font-family: var(--dg-font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0.01em;
 }
 
 .dg-method-name {
@@ -435,6 +550,87 @@
     background: var(--dg-secondary-bg);
     border-top: 1px solid var(--dg-divider);
     border-radius: 0 0 7px 7px;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: var(--dg-text-muted);
+}
+
+/* Zoom-independent 1:1 method signature popover */
+.dg-signature-popover-shell {
+    position: fixed;
+    z-index: 60;
+}
+
+.dg-signature-popover-shell::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 10px;
+}
+
+.dg-signature-popover-shell.is-below::before {
+    top: -10px;
+}
+
+.dg-signature-popover-shell.is-above::before {
+    bottom: -10px;
+}
+
+.dg-signature-popover {
+    min-width: 240px;
+    max-width: min(560px, calc(100vw - 24px));
+    max-height: min(360px, calc(100vh - 24px));
+    overflow: auto;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: var(--dg-card-bg);
+    border: 1px solid var(--dg-card-border);
+    box-shadow: var(--dg-shadow);
+    color: var(--dg-text);
+    font-family: var(--dg-font-mono);
+    font-size: 12px;
+    line-height: 1.5;
+    user-select: text;
+    cursor: default;
+}
+
+.dg-signature-popover-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.dg-signature-popover-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-width: 0;
+}
+
+.dg-signature-popover-params {
+    padding: 2px 0 2px 18px;
+    color: var(--dg-text-muted);
+}
+
+.dg-signature-popover-param {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.dg-signature-popover-close {
+    padding-left: 2px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.dg-signature-popover-note {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--dg-divider);
+    font-family: var(--dg-font-sans);
     font-size: 11.5px;
     line-height: 1.4;
     color: var(--dg-text-muted);

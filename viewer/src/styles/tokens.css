@@ -13,6 +13,10 @@
     --dg-hover-row: rgba(56, 189, 248, 0.08);
     --dg-accent: #38bdf8;
     --dg-accent-ring: rgba(56, 189, 248, 0.35);
+    --dg-static-bg: rgba(56, 189, 248, 0.16);
+    --dg-static-border: rgba(56, 189, 248, 0.42);
+    --dg-static-text: #7dd3fc;
+    --dg-copy-success: #34d399;
     --dg-edge-default: #64748b;
     --dg-edge-pill-bg: #161c28;
     --dg-edge-pill-border: #334059;
@@ -46,6 +50,10 @@
     --dg-hover-row: rgba(2, 132, 199, 0.08);
     --dg-accent: #0284c7;
     --dg-accent-ring: rgba(2, 132, 199, 0.28);
+    --dg-static-bg: rgba(2, 132, 199, 0.12);
+    --dg-static-border: rgba(2, 132, 199, 0.35);
+    --dg-static-text: #0369a1;
+    --dg-copy-success: #15803d;
     --dg-edge-default: #64748b;
     --dg-edge-pill-bg: #ffffff;
     --dg-edge-pill-border: #cbd5e1;

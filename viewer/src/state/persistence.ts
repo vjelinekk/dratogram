@@ -1,6 +1,7 @@
 import { parseLayoutJson, serializeLayoutJson, setSafeProp } from '@core/layout/index.js';
 import { assignEdgeKeys } from '@core/model/index.js';
 import type { Diagram, LayoutFile, ViewLayout } from '@core/model/index.js';
+import { copyTextToClipboard } from './clipboard.js';
 
 export type WindowForFsaa = Pick<Window, 'location' | 'isSecureContext'> & {
     showSaveFilePicker?: unknown;
@@ -245,42 +246,6 @@ function triggerJsonDownload(json: string, filename: string): void {
             // Ignore cleanup errors
         }
     }, 1000);
-}
-
-async function copyTextToClipboard(text: string): Promise<void> {
-    if (
-        typeof globalThis.navigator !== 'undefined' &&
-        globalThis.navigator.clipboard &&
-        typeof globalThis.navigator.clipboard.writeText === 'function'
-    ) {
-        try {
-            await globalThis.navigator.clipboard.writeText(text);
-            return;
-        } catch {
-            // Fall through to execCommand fallback on file:// or restricted origins
-        }
-    }
-
-    if (typeof globalThis.document !== 'undefined') {
-        const textarea = globalThis.document.createElement('textarea');
-        textarea.value = text;
-        textarea.setAttribute('readonly', '');
-        textarea.style.position = 'fixed';
-        textarea.style.top = '-9999px';
-        textarea.style.left = '-9999px';
-        globalThis.document.body.appendChild(textarea);
-        textarea.select();
-        const ok =
-            typeof globalThis.document.execCommand === 'function'
-                ? globalThis.document.execCommand('copy')
-                : false;
-        textarea.remove();
-        if (ok) {
-            return;
-        }
-    }
-
-    throw new Error('Kopírování do schránky není v tomto prohlížeči podporováno.');
 }
 
 /** Export layout JSON via Blob download, clipboard copy, or FSAA (falling back cleanly on file://). */

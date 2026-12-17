@@ -2,6 +2,7 @@ import React from 'react';
 import { resolveHeaderColor } from '@core/model/index.js';
 import type { BundledPageAsset, DetailLevel, PageNode, ViewportPreset } from '@core/model/index.js';
 import type { PageNodeRenderProps } from '../Canvas/Canvas.js';
+import { CopyButton } from '../CopyButton.js';
 
 export const PAGE_VIEWPORT_DIMENSIONS: Record<ViewportPreset, { width: number; height: number }> = {
     desktop: { width: 1280, height: 800 },
@@ -45,9 +46,12 @@ export function resolvePagePreviewContent(
 function PageCardHeader(props: {
     page: PageNode;
     headerColor: string;
+    copiedKey?: string | null;
+    onCopyText?: (key: string, text: string) => void;
     onHideNode?: (nodeId: string) => void;
 }): React.ReactElement {
-    const { page, headerColor, onHideNode } = props;
+    const { page, headerColor, copiedKey, onCopyText, onHideNode } = props;
+    const titleCopyKey = `${page.id}:title`;
     return (
         <div className="dg-card-header" style={{ backgroundColor: headerColor }}>
             <div className="dg-card-title-group">
@@ -56,34 +60,52 @@ function PageCardHeader(props: {
                 </span>
                 <span className="dg-card-kind-badge">{page.viewport}</span>
             </div>
-            {onHideNode ? (
-                <button
-                    type="button"
-                    className="dg-card-hide-btn"
-                    title="Skrýt v pohledu"
-                    aria-label={`Skrýt ${page.title}`}
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onDoubleClick={(e) => e.stopPropagation()}
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onHideNode(page.id);
-                    }}
-                >
-                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <path
-                            d="M2 8s2.4-4 6-4 6 4 6 4-2.4 4-6 4-6-4-6-4Z"
-                            stroke="currentColor"
-                            strokeWidth="1.4"
-                        />
-                        <path
-                            d="M3 13 13 3"
-                            stroke="currentColor"
-                            strokeWidth="1.4"
-                            strokeLinecap="round"
-                        />
-                    </svg>
-                </button>
-            ) : null}
+            <div className="dg-card-header-actions">
+                {onCopyText ? (
+                    <CopyButton
+                        text={page.title}
+                        copyKey={titleCopyKey}
+                        label={`Kopírovat název stránky ${page.title}`}
+                        copied={copiedKey === titleCopyKey}
+                        onCopy={onCopyText}
+                        className="is-on-header"
+                    />
+                ) : null}
+                {onHideNode ? (
+                    <button
+                        type="button"
+                        className="dg-card-hide-btn"
+                        title="Skrýt v pohledu"
+                        aria-label={`Skrýt ${page.title}`}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onDoubleClick={(e) => e.stopPropagation()}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onHideNode(page.id);
+                        }}
+                    >
+                        <svg
+                            width="13"
+                            height="13"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M2 8s2.4-4 6-4 6 4 6 4-2.4 4-6 4-6-4-6-4Z"
+                                stroke="currentColor"
+                                strokeWidth="1.4"
+                            />
+                            <path
+                                d="M3 13 13 3"
+                                stroke="currentColor"
+                                strokeWidth="1.4"
+                                strokeLinecap="round"
+                            />
+                        </svg>
+                    </button>
+                ) : null}
+            </div>
         </div>
     );
 }
@@ -141,12 +163,15 @@ export const PageCard = React.memo(function PageCard(props: PageNodeRenderProps)
         highlighted,
         dimmed,
         onPointerDown,
-        onMouseEnter,
-        onMouseLeave,
+        copiedKey,
+        onCopyText,
         onHideNode,
         onOpenLightbox,
         registerElement,
     } = props;
+
+    const routeText = page.route ?? page.id;
+    const routeCopyKey = `${page.id}:route`;
 
     const cardWidth = resolvePageCardWidth(detailLevel);
     const innerWidth = Math.max(120, cardWidth - 2);
@@ -172,29 +197,44 @@ export const PageCard = React.memo(function PageCard(props: PageNodeRenderProps)
             data-node-id={page.id}
             style={{ left: position.x, top: position.y, width: cardWidth }}
             onPointerDown={onPointerDown}
-            onMouseEnter={onMouseEnter}
-            onMouseLeave={onMouseLeave}
         >
-            <PageCardHeader page={page} headerColor={headerColor} onHideNode={onHideNode} />
+            <PageCardHeader
+                page={page}
+                headerColor={headerColor}
+                copiedKey={copiedKey}
+                onCopyText={onCopyText}
+                onHideNode={onHideNode}
+            />
 
             <div className="dg-page-route-bar">
-                <span className="dg-page-route-text" title={page.route ?? page.id}>
-                    {page.route ?? page.id}
+                <span className="dg-page-route-text" title={routeText}>
+                    {routeText}
                 </span>
-                <button
-                    type="button"
-                    className="dg-page-lightbox-btn"
-                    title="Otevřít náhled 1:1"
-                    aria-label={`Otevřít 1:1 náhled ${page.title}`}
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onDoubleClick={(e) => e.stopPropagation()}
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onOpenLightbox?.(page.id);
-                    }}
-                >
-                    1:1 ↗
-                </button>
+                <div className="dg-page-route-actions">
+                    {onCopyText ? (
+                        <CopyButton
+                            text={routeText}
+                            copyKey={routeCopyKey}
+                            label={`Kopírovat cestu ${routeText}`}
+                            copied={copiedKey === routeCopyKey}
+                            onCopy={onCopyText}
+                        />
+                    ) : null}
+                    <button
+                        type="button"
+                        className="dg-page-lightbox-btn"
+                        title="Otevřít náhled 1:1"
+                        aria-label={`Otevřít 1:1 náhled ${page.title}`}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onDoubleClick={(e) => e.stopPropagation()}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenLightbox?.(page.id);
+                        }}
+                    >
+                        1:1 ↗
+                    </button>
+                </div>
             </div>
 
             <PagePreviewStage

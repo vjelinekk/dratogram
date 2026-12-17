@@ -304,4 +304,21 @@ describe('serializeDiagram', () => {
         expect(text).toContain('layer: presenter');
         expect(parseDiagram(text)).toEqual(d);
     });
+
+    it('round-trips static methods including omitted visibility and method named static()', () => {
+        const dg = [
+            'Diagram classes "Static Roundtrip"',
+            '',
+            'Class Factory {',
+            '  + static create(raw: string): Factory',
+            '  static defaultInstance(): Factory',
+            '  + static(): void',
+            '}',
+            '',
+        ].join('\n');
+        const parsed = parseDiagram(dg);
+        const serialized = serializeDiagram(parsed);
+        expect(serialized).toBe(dg);
+        expect(parseDiagram(serialized)).toEqual(parsed);
+    });
 });

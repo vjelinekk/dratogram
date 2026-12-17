@@ -42,6 +42,10 @@ function extractVisibility(node: Parser.SyntaxNode): Visibility {
     return '+';
 }
 
+function hasStaticModifier(node: Parser.SyntaxNode): boolean {
+    return node.namedChildren.some((child) => child.type === 'static_modifier');
+}
+
 function hasInjectAttribute(node: Parser.SyntaxNode): boolean {
     const attrList = node.childForFieldName('attributes');
     if (!attrList) return false;
@@ -290,6 +294,7 @@ function extractMethodMember(member: Parser.SyntaxNode, ctx: MemberExtractionCon
     }
 
     const visibility = extractVisibility(member);
+    const isStatic = hasStaticModifier(member);
     const isConstructor = rawMethodName.toLowerCase() === '__construct';
     const { paramsText, localParamTypes } = parseFormalParameters(
         member.childForFieldName('parameters'),
@@ -309,6 +314,7 @@ function extractMethodMember(member: Parser.SyntaxNode, ctx: MemberExtractionCon
     ctx.methods.push({
         id: methodId,
         visibility,
+        ...(isStatic ? { isStatic: true } : {}),
         name: cleanMethodName,
         params: paramsText,
         ...(returnType && returnType.length > 0 ? { returnType } : {}),

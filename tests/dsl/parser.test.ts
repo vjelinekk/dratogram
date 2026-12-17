@@ -516,4 +516,50 @@ describe('parseDiagram', () => {
         expect(d.classes[0].layer).toBe('presenter');
         expect(d.classes[1].layer).toBe('facade');
     });
+
+    it('parses static method modifier and preserves methods named static()', () => {
+        const dg = `
+      Diagram classes "Static"
+      Class Factory {
+        + static create(raw: string): Factory
+        static fromDefault(): Factory
+        + static(): void
+        + static static(): void
+      }
+    `;
+        const diagram = parseDiagram(dg);
+        expect(diagram.classes[0].methods).toEqual([
+            {
+                id: 'create',
+                visibility: '+',
+                isStatic: true,
+                name: 'create',
+                params: 'raw: string',
+                returnType: 'Factory',
+            },
+            {
+                id: 'fromDefault',
+                visibility: '',
+                isStatic: true,
+                name: 'fromDefault',
+                params: '',
+                returnType: 'Factory',
+            },
+            {
+                id: 'static',
+                visibility: '+',
+                name: 'static',
+                params: '',
+                returnType: 'void',
+            },
+            {
+                id: 'static',
+                visibility: '+',
+                isStatic: true,
+                name: 'static',
+                params: '',
+                returnType: 'void',
+            },
+        ]);
+    });
 });

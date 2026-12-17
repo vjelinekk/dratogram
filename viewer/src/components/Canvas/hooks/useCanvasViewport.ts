@@ -57,6 +57,7 @@ function useWheelZoom(
     viewportRef: React.RefObject<HTMLDivElement | null>,
     latestViewportRef: React.RefObject<ViewLayout['viewport']>,
     onChangeViewportRef: React.RefObject<(vp: ViewLayout['viewport']) => void>,
+    onViewportTransformRef: React.RefObject<(() => void) | undefined>,
 ): void {
     useEffect(() => {
         const el = viewportRef.current;
@@ -64,6 +65,7 @@ function useWheelZoom(
 
         const handleWheel = (e: WheelEvent): void => {
             e.preventDefault();
+            onViewportTransformRef.current?.();
             const rect = el.getBoundingClientRect();
             const vp = latestViewportRef.current;
             const sensitivity = e.ctrlKey ? 0.006 : 0.0018;
@@ -83,7 +85,7 @@ function useWheelZoom(
 
         el.addEventListener('wheel', handleWheel, { passive: false });
         return () => el.removeEventListener('wheel', handleWheel);
-    }, [viewportRef, latestViewportRef, onChangeViewportRef]);
+    }, [viewportRef, latestViewportRef, onChangeViewportRef, onViewportTransformRef]);
 }
 
 function computeCenterZoomViewport(
@@ -171,6 +173,7 @@ export interface UseCanvasViewportParams {
     topOffsetPx: number;
     onChangeViewport: (vp: ViewLayout['viewport']) => void;
     onFocusSelection: (nodeId: string | null) => void;
+    onViewportTransform?: () => void;
 }
 
 function useFocusNodeCallback(
@@ -231,13 +234,15 @@ export function useCanvasViewport(params: UseCanvasViewportParams) {
 
     const latestViewportRef = useRef(viewViewport);
     const onChangeViewportRef = useRef(params.onChangeViewport);
+    const onViewportTransformRef = useRef(params.onViewportTransform);
     useLayoutEffect(() => {
         latestViewportRef.current = viewViewport;
         onChangeViewportRef.current = params.onChangeViewport;
+        onViewportTransformRef.current = params.onViewportTransform;
     });
 
     const { spacePressed, spacePressedRef } = useSpacePanKey();
-    useWheelZoom(viewportRef, latestViewportRef, onChangeViewportRef);
+    useWheelZoom(viewportRef, latestViewportRef, onChangeViewportRef, onViewportTransformRef);
 
     const clientToWorld = useCallback(
         (clientX: number, clientY: number): Point => {
@@ -256,6 +261,7 @@ export function useCanvasViewport(params: UseCanvasViewportParams) {
         (factor: number) => {
             const el = viewportRef.current;
             if (!el) return;
+            onViewportTransformRef.current?.();
             onChangeViewportRef.current(
                 computeCenterZoomViewport(
                     el.getBoundingClientRect(),
@@ -270,6 +276,7 @@ export function useCanvasViewport(params: UseCanvasViewportParams) {
     const fitToScreen = useCallback(() => {
         const el = viewportRef.current;
         if (!el) return;
+        onViewportTransformRef.current?.();
         const rect = el.getBoundingClientRect();
         onChangeViewportRef.current(
             computeFitViewport({

@@ -85,6 +85,10 @@ class Parser {
     private parseMethod(): ClassMethod {
         const c = this.cursor;
         const visibility = c.consumeVisibility();
+        const isStatic = c.check('ident', 'static') && c.peek(1).kind === 'ident';
+        if (isStatic) {
+            c.advance();
+        }
         const nameTok = c.expectIdent('Expected method name');
         const lparen = c.expect('lparen', `Expected '(' after method name '${nameTok.value}'`);
         const { paramTokens, rparen } = c.parseMethodParamTokens(nameTok.value, lparen);
@@ -127,6 +131,7 @@ class Parser {
             name: nameTok.value,
             params: joinTokens(paramTokens, c.source),
         };
+        if (isStatic) method.isStatic = true;
         if (returnType !== undefined) method.returnType = returnType;
         if (attrs.status) method.status = validateStatus(attrs.status.value, attrs.status.token);
         if (attrs.tag) method.tag = attrs.tag.value;

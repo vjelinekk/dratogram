@@ -14,7 +14,6 @@ export interface GroupBoxProps {
     dimmed: boolean;
     onToggleCollapse: (groupId: string) => void;
     onPointerDown: (e: React.PointerEvent, groupId: string) => void;
-    onHoverGroup: (groupId: string | null) => void;
     onMeasureCollapsed: (groupId: string, size: { width: number; height: number }) => void;
 }
 
@@ -83,7 +82,6 @@ function CollapsedGroupBox({
     collapsedRef,
     onToggleCollapse,
     onPointerDown,
-    onHoverGroup,
 }: {
     group: Group;
     bounds: Rect;
@@ -95,7 +93,6 @@ function CollapsedGroupBox({
     collapsedRef: React.RefObject<HTMLDivElement | null>;
     onToggleCollapse: (groupId: string) => void;
     onPointerDown: (e: React.PointerEvent, groupId: string) => void;
-    onHoverGroup: (groupId: string | null) => void;
 }): React.ReactElement {
     const classes = [
         'dg-group-collapsed',
@@ -113,8 +110,6 @@ function CollapsedGroupBox({
             data-group-id={group.id}
             style={{ left: bounds.x, top: bounds.y }}
             onPointerDown={(e) => onPointerDown(e, group.id)}
-            onMouseEnter={() => onHoverGroup(group.id)}
-            onMouseLeave={() => onHoverGroup(null)}
         >
             <div className="dg-group-collapsed-bar" style={{ backgroundColor: accentColor }} />
             <div className="dg-group-collapsed-body">
@@ -142,7 +137,6 @@ export const GroupBox = React.memo(function GroupBox(props: GroupBoxProps) {
         dimmed,
         onToggleCollapse,
         onPointerDown,
-        onHoverGroup,
         onMeasureCollapsed,
     } = props;
 
@@ -171,7 +165,6 @@ export const GroupBox = React.memo(function GroupBox(props: GroupBoxProps) {
                 collapsedRef={collapsedRef}
                 onToggleCollapse={onToggleCollapse}
                 onPointerDown={onPointerDown}
-                onHoverGroup={onHoverGroup}
             />
         );
     }
@@ -199,12 +192,7 @@ export const GroupBox = React.memo(function GroupBox(props: GroupBoxProps) {
                 backgroundColor: tintBg,
             }}
         >
-            <div
-                className="dg-group-header"
-                onPointerDown={(e) => onPointerDown(e, group.id)}
-                onMouseEnter={() => onHoverGroup(group.id)}
-                onMouseLeave={() => onHoverGroup(null)}
-            >
+            <div className="dg-group-header" onPointerDown={(e) => onPointerDown(e, group.id)}>
                 <GroupHeaderContent
                     group={group}
                     memberCount={memberCount}

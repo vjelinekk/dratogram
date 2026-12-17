@@ -28,6 +28,7 @@ export interface ClassProperty {
 export interface ClassMethod {
     id: string;
     visibility: Visibility;
+    isStatic?: boolean;
     name: string;
     params: string;
     returnType?: string;

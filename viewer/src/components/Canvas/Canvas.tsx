@@ -1,4 +1,4 @@
-import React, { forwardRef, useImperativeHandle, useRef } from 'react';
+import React, { forwardRef, useCallback, useImperativeHandle, useRef } from 'react';
 import type {
     BundledPageAsset,
     DetailLevel,
@@ -14,10 +14,12 @@ import { GroupBox } from '../GroupBox.js';
 import { LayerBands } from '../LayerBands.js';
 import { NoteCard } from '../NoteCard.js';
 import { PageCard } from '../PageCard/PageCard.js';
+import { MethodSignaturePopover } from './MethodSignaturePopover.js';
 import { useCanvasDrag } from './hooks/useCanvasDrag.js';
 import { useCanvasMeasurements } from './hooks/useCanvasMeasurements.js';
 import { useCanvasSelection } from './hooks/useCanvasSelection.js';
 import { useCanvasViewport } from './hooks/useCanvasViewport.js';
+import { useMethodSignaturePopover } from './hooks/useMethodSignaturePopover.js';
 
 export interface PageNodeRenderProps {
     page: PageNode;
@@ -29,8 +31,8 @@ export interface PageNodeRenderProps {
     highlighted: boolean;
     dimmed: boolean;
     onPointerDown: (e: React.PointerEvent) => void;
-    onMouseEnter: () => void;
-    onMouseLeave: () => void;
+    copiedKey?: string | null;
+    onCopyText?: (key: string, text: string) => void;
     onHideNode?: (nodeId: string) => void;
     onOpenLightbox?: (pageId: string) => void;
     registerElement: (el: HTMLDivElement | null) => void;
@@ -63,6 +65,8 @@ export interface CanvasProps {
     onToggleGroupCollapse: (groupId: string) => void;
     onUpdateEdgeBendPoints: (edgeKey: string, bendPoints: Point[]) => void;
     onChangeViewport: (viewport: ViewLayout['viewport']) => void;
+    copiedKey?: string | null;
+    onCopyText?: (key: string, text: string) => void;
     onHideNode?: (nodeId: string) => void;
     onOpenPageLightbox?: (pageId: string) => void;
     renderPageNode?: (props: PageNodeRenderProps) => React.ReactNode;
@@ -118,6 +122,8 @@ function CanvasCardNodes(props: {
     meas: ReturnType<typeof useCanvasMeasurements>;
     sel: ReturnType<typeof useCanvasSelection>;
     drag: ReturnType<typeof useCanvasDrag>;
+    copiedKey?: string | null;
+    onCopyText?: (key: string, text: string) => void;
     onHideNode?: (nodeId: string) => void;
     onOpenPageLightbox?: (pageId: string) => void;
     renderPageNode?: (props: PageNodeRenderProps) => React.ReactNode;
@@ -147,8 +153,9 @@ function CanvasCardNodes(props: {
                                 ? sel.selectedMember.memberId
                                 : null
                         }
+                        copiedKey={props.copiedKey}
+                        onCopyText={props.onCopyText}
                         onPointerDown={drag.handleNodePointerDown}
-                        onHoverNode={sel.handleHoverNode}
                         onHideNode={props.onHideNode}
                         onMeasure={meas.handleMeasureClass}
                     />
@@ -169,8 +176,8 @@ function CanvasCardNodes(props: {
                     highlighted: isHighlighted,
                     dimmed: sel.hasAnyHighlight && !isHighlighted,
                     onPointerDown: (e) => drag.handleNodePointerDown(e, page.id),
-                    onMouseEnter: () => sel.handleHoverNode(page.id, null),
-                    onMouseLeave: () => sel.handleHoverNode(null, null),
+                    copiedKey: props.copiedKey,
+                    onCopyText: props.onCopyText,
                     onHideNode: props.onHideNode,
                     onOpenLightbox: props.onOpenPageLightbox,
                     registerElement: meas.getPageRefCallback(page.id),
@@ -242,6 +249,8 @@ function CanvasWorld(props: {
     drag: ReturnType<typeof useCanvasDrag>;
     onToggleGroupCollapse: (groupId: string) => void;
     onUpdateEdgeBendPoints: (edgeKey: string, bendPoints: Point[]) => void;
+    copiedKey?: string | null;
+    onCopyText?: (key: string, text: string) => void;
     onHideNode?: (nodeId: string) => void;
     onOpenPageLightbox?: (pageId: string) => void;
     renderPageNode?: (props: PageNodeRenderProps) => React.ReactNode;
@@ -278,7 +287,6 @@ function CanvasWorld(props: {
                         dimmed={sel.hasAnyHighlight && !isHighlighted}
                         onToggleCollapse={props.onToggleGroupCollapse}
                         onPointerDown={drag.handleGroupPointerDown}
-                        onHoverGroup={sel.setHoveredGroupId}
                         onMeasureCollapsed={meas.handleMeasureCollapsedGroup}
                     />
                 );
@@ -300,7 +308,6 @@ function CanvasWorld(props: {
                 selectedEdgeKey={sel.selectedEdgeKey}
                 hoveredEdgeKey={sel.hoveredEdgeKey}
                 clientToWorld={vp.clientToWorld}
-                onHoverEdge={sel.setHoveredEdgeKey}
                 onSelectEdge={sel.handleSelectEdge}
                 onUpdateBendPoints={props.onUpdateEdgeBendPoints}
                 onStartDragBendPoint={drag.handleStartDragBendPoint}
@@ -315,6 +322,8 @@ function CanvasWorld(props: {
                 meas={meas}
                 sel={sel}
                 drag={drag}
+                copiedKey={props.copiedKey}
+                onCopyText={props.onCopyText}
                 onHideNode={props.onHideNode}
                 onOpenPageLightbox={props.onOpenPageLightbox}
                 renderPageNode={props.renderPageNode}
@@ -325,19 +334,19 @@ function CanvasWorld(props: {
     );
 }
 
-/** Interactive pan/zoom canvas rendering layers, groups, orthogonal edges, cards, and notes. */
-export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(props, ref) {
+function useCanvasControllers(
+    props: CanvasProps,
+    viewportRef: React.RefObject<HTMLDivElement | null>,
+) {
     const {
         diagram,
         view,
-        darkMode,
-        showGrid,
         showLayers = true,
         selectedNodeId,
         topOffsetPx = 0,
+        onToggleGroupCollapse,
+        onHideNode,
     } = props;
-
-    const viewportRef = useRef<HTMLDivElement | null>(null);
     const meas = useCanvasMeasurements({ diagram, view, showLayers });
     const sel = useCanvasSelection({
         edges: diagram.edges,
@@ -347,6 +356,32 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
         selectedNodeId,
         onSelectNode: props.onSelectNode,
     });
+    const sigPopover = useMethodSignaturePopover({
+        viewportRef,
+        classes: diagram.classes,
+        detailLevel: view.detailLevel,
+        hoveredTarget: sel.hoveredTarget,
+    });
+    const { clearHover } = sel;
+    const { closePopover } = sigPopover;
+    const clearHoverAndPopover = useCallback(() => {
+        clearHover();
+        closePopover();
+    }, [clearHover, closePopover]);
+    const handleToggleGroupCollapse = useCallback(
+        (groupId: string) => {
+            clearHoverAndPopover();
+            onToggleGroupCollapse(groupId);
+        },
+        [clearHoverAndPopover, onToggleGroupCollapse],
+    );
+    const handleHideNode = useCallback(
+        (nodeId: string) => {
+            clearHoverAndPopover();
+            onHideNode?.(nodeId);
+        },
+        [clearHoverAndPopover, onHideNode],
+    );
     const vp = useCanvasViewport({
         viewportRef,
         diagram,
@@ -359,6 +394,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
         topOffsetPx,
         onChangeViewport: props.onChangeViewport,
         onFocusSelection: sel.applyFocusSelection,
+        onViewportTransform: clearHoverAndPopover,
     });
     const drag = useCanvasDrag({
         groups: diagram.groups,
@@ -367,6 +403,7 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
         ...vp,
         ...sel,
         selectEdge: sel.handleSelectEdge,
+        clearHover: clearHoverAndPopover,
         onChangeViewport: props.onChangeViewport,
         onMoveNode: props.onMoveNode,
         onMoveNodesBatch: props.onMoveNodesBatch,
@@ -374,6 +411,33 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
         onResizeNote: props.onResizeNote,
         onUpdateEdgeBendPoints: props.onUpdateEdgeBendPoints,
     });
+
+    return {
+        meas,
+        sel,
+        sigPopover,
+        vp,
+        drag,
+        clearHoverAndPopover,
+        handleToggleGroupCollapse,
+        handleHideNode: onHideNode ? handleHideNode : undefined,
+    };
+}
+
+/** Interactive pan/zoom canvas rendering layers, groups, orthogonal edges, cards, and notes. */
+export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(props, ref) {
+    const { diagram, view, darkMode, showGrid, showLayers = true, selectedNodeId } = props;
+    const viewportRef = useRef<HTMLDivElement | null>(null);
+    const {
+        meas,
+        sel,
+        sigPopover,
+        vp,
+        drag,
+        clearHoverAndPopover,
+        handleToggleGroupCollapse,
+        handleHideNode,
+    } = useCanvasControllers(props, viewportRef);
 
     const { fitToScreen, zoomBy, focusNode } = vp;
     const { getMeasuredSizes } = meas;
@@ -404,6 +468,8 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
             className={viewportClasses}
             style={buildViewportGridStyle(showGrid, view.viewport)}
             onPointerDown={drag.handleViewportPointerDown}
+            onMouseOver={sel.handleViewportMouseOver}
+            onMouseLeave={clearHoverAndPopover}
         >
             <CanvasWorld
                 diagram={diagram}
@@ -416,12 +482,24 @@ export const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(prop
                 sel={sel}
                 vp={vp}
                 drag={drag}
-                onToggleGroupCollapse={props.onToggleGroupCollapse}
+                onToggleGroupCollapse={handleToggleGroupCollapse}
                 onUpdateEdgeBendPoints={props.onUpdateEdgeBendPoints}
-                onHideNode={props.onHideNode}
+                copiedKey={props.copiedKey}
+                onCopyText={props.onCopyText}
+                onHideNode={handleHideNode}
                 onOpenPageLightbox={props.onOpenPageLightbox}
                 renderPageNode={props.renderPageNode}
             />
+            {sigPopover.popover ? (
+                <MethodSignaturePopover
+                    key={`${sigPopover.popover.nodeId}:${sigPopover.popover.method.id}`}
+                    popover={sigPopover.popover}
+                    copiedKey={props.copiedKey}
+                    onCopyText={props.onCopyText}
+                    onMouseEnter={sigPopover.handlePopoverMouseEnter}
+                    onMouseLeave={sigPopover.handlePopoverMouseLeave}
+                />
+            ) : null}
             <CanvasHud
                 zoom={view.viewport.zoom}
                 onZoomOut={() => vp.zoomBy(1 / 1.2)}

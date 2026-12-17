@@ -274,6 +274,9 @@
 }
 
 .dg-status-toast {
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
     padding: 3px 8px;
     border-radius: 5px;
     background: rgba(56, 189, 248, 0.14);

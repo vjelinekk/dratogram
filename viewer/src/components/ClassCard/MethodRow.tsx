@@ -1,5 +1,6 @@
 import React from 'react';
 import type { ClassMethod, DetailLevel } from '@core/model/index.js';
+import { CopyButton } from '../CopyButton.js';
 import { VisibilityBadge } from './VisibilityBadge.js';
 
 export interface MethodRowProps {
@@ -8,17 +9,19 @@ export interface MethodRowProps {
     detailLevel: DetailLevel;
     hovered: boolean;
     selected: boolean;
-    onHoverNode: (nodeId: string | null, memberId?: string | null) => void;
+    copiedKey?: string | null;
+    onCopyText?: (key: string, text: string) => void;
 }
 
-/** Single method row with side port anchors, signature, status tag, and note tooltip. */
+/** Single method row with side port anchors, static badge, signature, copy button, and note tooltip. */
 export const MethodRow = React.memo(function MethodRow({
     nodeId,
     method,
     detailLevel,
     hovered,
     selected,
-    onHoverNode,
+    copiedKey,
+    onCopyText,
 }: MethodRowProps): React.ReactElement {
     const statusClass =
         method.status && method.status !== 'unchanged' ? `status-${method.status}` : '';
@@ -30,25 +33,22 @@ export const MethodRow = React.memo(function MethodRow({
     ]
         .filter(Boolean)
         .join(' ');
+    const copyKey = `${nodeId}:method:${method.id}`;
+    const showMeta =
+        Boolean(onCopyText) || (detailLevel === 'all' && Boolean(method.tag || method.note));
 
     return (
-        <div
-            className={rowClasses}
-            data-method-id={method.id}
-            onMouseEnter={(e) => {
-                e.stopPropagation();
-                onHoverNode(nodeId, method.id);
-            }}
-            onMouseLeave={(e) => {
-                e.stopPropagation();
-                onHoverNode(nodeId, null);
-            }}
-        >
+        <div className={rowClasses} data-method-id={method.id}>
             <span className="dg-port-anchor is-left" />
             <span className="dg-port-anchor is-right" />
 
             <div className="dg-method-main">
                 <VisibilityBadge visibility={method.visibility} />
+                {method.isStatic ? (
+                    <span className="dg-method-static-badge" title="Statická metoda">
+                        static
+                    </span>
+                ) : null}
                 <div className="dg-method-sig">
                     <span className="dg-method-name">{method.name}</span>
                     {detailLevel === 'all' ? (
@@ -64,12 +64,21 @@ export const MethodRow = React.memo(function MethodRow({
                 </div>
             </div>
 
-            {detailLevel === 'all' && (method.tag || method.note) ? (
+            {showMeta ? (
                 <div className="dg-method-meta">
-                    {method.tag ? (
+                    {onCopyText ? (
+                        <CopyButton
+                            text={method.name}
+                            copyKey={copyKey}
+                            label={`Kopírovat název metody ${method.name}`}
+                            copied={copiedKey === copyKey}
+                            onCopy={onCopyText}
+                        />
+                    ) : null}
+                    {detailLevel === 'all' && method.tag ? (
                         <span className={`dg-method-tag ${statusClass}`}>{method.tag}</span>
                     ) : null}
-                    {method.note ? (
+                    {detailLevel === 'all' && method.note ? (
                         <span
                             className="dg-method-note-icon"
                             title={method.note}

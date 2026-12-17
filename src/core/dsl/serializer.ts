@@ -88,13 +88,14 @@ function serializeProperty(prop: ClassProperty): string {
 
 function serializeMethod(method: ClassMethod): string {
     const vis = method.visibility ? `${method.visibility} ` : '';
+    const staticPart = method.isStatic ? 'static ' : '';
     const retPart = method.returnType !== undefined ? `: ${method.returnType}` : '';
     const attrs: Array<[string, string]> = [];
     if (method.id !== method.name) attrs.push(['id', formatAttrValue(method.id)]);
     if (method.status !== undefined) attrs.push(['status', method.status]);
     if (method.tag !== undefined) attrs.push(['tag', formatAttrValue(method.tag)]);
     if (method.note !== undefined) attrs.push(['note', formatQuotedString(method.note)]);
-    return `  ${vis}${method.name}(${method.params})${retPart}${formatAttrList(attrs)}`;
+    return `  ${vis}${staticPart}${method.name}(${method.params})${retPart}${formatAttrList(attrs)}`;
 }
 
 function serializeClass(node: ClassNode): string {

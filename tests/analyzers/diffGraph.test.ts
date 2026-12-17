@@ -351,4 +351,42 @@ describe('computeDiffGraph (pure graph diffing & BFS context)', () => {
             'App.TwoHopLogger',
         ]);
     });
+
+    it('marks a method as changed when its static modifier changes', () => {
+        const baseGraph: AnalyzedGraph = {
+            classes: [
+                makeClass({
+                    id: 'App.Factory',
+                    file: 'src/Factory.ts',
+                    methods: [makeMethod({ id: 'create', params: 'raw: string' })],
+                }),
+            ],
+            edges: [],
+        };
+        const headGraph: AnalyzedGraph = {
+            classes: [
+                makeClass({
+                    id: 'App.Factory',
+                    file: 'src/Factory.ts',
+                    methods: [makeMethod({ id: 'create', isStatic: true, params: 'raw: string' })],
+                }),
+            ],
+            edges: [],
+        };
+
+        const diff = computeDiffGraph({
+            baseGraph,
+            headGraph,
+            changedRelPaths: new Set(['src/Factory.ts']),
+            contextDepth: 0,
+        });
+        expect(diff.classes).toHaveLength(1);
+        expect(diff.classes[0].status).toBe('changed');
+        expect(diff.classes[0].methods[0]).toMatchObject({
+            id: 'create',
+            isStatic: true,
+            status: 'changed',
+            tag: 'ZMĚNA',
+        });
+    });
 });

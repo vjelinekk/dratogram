@@ -29,6 +29,7 @@ export function edgeComparisonKey(edge: AnalyzedEdge): string {
 function isMethodChanged(base: AnalyzedMethod, head: AnalyzedMethod): boolean {
     return (
         base.visibility !== head.visibility ||
+        Boolean(base.isStatic) !== Boolean(head.isStatic) ||
         base.params !== head.params ||
         (base.returnType ?? '') !== (head.returnType ?? '') ||
         (base.bodySignature ?? '') !== (head.bodySignature ?? '')

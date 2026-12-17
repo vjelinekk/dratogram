@@ -20,6 +20,7 @@ export interface AnalyzedProperty {
 export interface AnalyzedMethod {
     id: string;
     visibility: Visibility;
+    isStatic?: boolean;
     name: string;
     params: string;
     returnType?: string;

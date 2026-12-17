@@ -147,7 +147,7 @@ function TopBarRightActions(props: {
     return (
         <div className="dg-topbar-group dg-topbar-right">
             {statusMessage ? (
-                <span className="dg-status-toast" role="status">
+                <span className="dg-status-toast" role="status" title={statusMessage}>
                     {statusMessage}
                 </span>
             ) : null}

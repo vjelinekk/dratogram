@@ -7,7 +7,6 @@ export interface EdgeItemProps {
     item: PreparedEdge;
     showHandles: boolean;
     clientToWorld: (clientX: number, clientY: number) => Point;
-    onHoverEdge: (edgeKey: string | null) => void;
     onSelectEdge: (edgeKey: string) => void;
     onUpdateBendPoints: (edgeKey: string, bendPoints: Point[]) => void;
     onStartDragBendPoint: (e: React.PointerEvent, edgeKey: string, bendIndex: number) => void;
@@ -91,7 +90,6 @@ export const EdgeItem = React.memo(function EdgeItem({
     item,
     showHandles,
     clientToWorld,
-    onHoverEdge,
     onSelectEdge,
     onUpdateBendPoints,
     onStartDragBendPoint,
@@ -124,12 +122,7 @@ export const EdgeItem = React.memo(function EdgeItem({
     const labelText = item.edge.label?.trim();
 
     return (
-        <g
-            className={groupClasses}
-            data-edge-key={item.key}
-            onMouseEnter={() => onHoverEdge(item.key)}
-            onMouseLeave={() => onHoverEdge(null)}
-        >
+        <g className={groupClasses} data-edge-key={item.key}>
             <path
                 className="dg-edge-hit"
                 d={item.routed.pathD}

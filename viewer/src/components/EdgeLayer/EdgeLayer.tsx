@@ -21,7 +21,6 @@ export interface EdgeLayerProps {
     selectedEdgeKey: string | null;
     hoveredEdgeKey: string | null;
     clientToWorld: (clientX: number, clientY: number) => Point;
-    onHoverEdge: (edgeKey: string | null) => void;
     onSelectEdge: (edgeKey: string) => void;
     onUpdateBendPoints: (edgeKey: string, bendPoints: Point[]) => void;
     onStartDragBendPoint: (e: React.PointerEvent, edgeKey: string, bendIndex: number) => void;
@@ -33,7 +32,6 @@ export const EdgeLayer = React.memo(function EdgeLayer(props: EdgeLayerProps) {
         selectedEdgeKey,
         hoveredEdgeKey,
         clientToWorld,
-        onHoverEdge,
         onSelectEdge,
         onUpdateBendPoints,
         onStartDragBendPoint,
@@ -89,7 +87,6 @@ export const EdgeLayer = React.memo(function EdgeLayer(props: EdgeLayerProps) {
                     item={item}
                     showHandles={selectedEdgeKey === item.key || hoveredEdgeKey === item.key}
                     clientToWorld={clientToWorld}
-                    onHoverEdge={onHoverEdge}
                     onSelectEdge={onSelectEdge}
                     onUpdateBendPoints={onUpdateBendPoints}
                     onStartDragBendPoint={onStartDragBendPoint}

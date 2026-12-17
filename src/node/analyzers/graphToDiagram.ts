@@ -9,12 +9,7 @@ import type {
     Layer,
     Note,
 } from '../../core/model/index.js';
-import {
-    DEFAULT_LEGEND_CONTENT,
-    DEFAULT_PARAM_MAX_LENGTH,
-    GENERIC_ROOT_SEGMENTS,
-    STANDARD_LAYERS,
-} from './constants.js';
+import { DEFAULT_LEGEND_CONTENT, GENERIC_ROOT_SEGMENTS, STANDARD_LAYERS } from './constants.js';
 import { detectClassLayer } from './layers.js';
 import {
     allocateUniqueId,
@@ -23,7 +18,6 @@ import {
     sanitizeDslText,
     sanitizeIdentSegment,
     sanitizeQualifiedId,
-    truncateParams,
 } from './sanitize.js';
 import type { AnalyzedClass, AnalyzedEdge, AnalyzedGraph, GraphToDiagramOptions } from './types.js';
 
@@ -142,8 +136,9 @@ function buildClassMethods(cls: AnalyzedClass, methodMap: Map<string, string>): 
             id: finalMethodId,
             visibility: method.visibility,
             name: cleanName,
-            params: truncateParams(sanitizeDslText(method.params), DEFAULT_PARAM_MAX_LENGTH),
+            params: sanitizeDslText(method.params),
         };
+        if (method.isStatic) out.isStatic = true;
 
         if (method.returnType !== undefined) {
             let cleanRet = sanitizeDslText(method.returnType);

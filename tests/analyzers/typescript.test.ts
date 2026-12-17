@@ -114,7 +114,7 @@ describe('typeScriptAnalyzer & graphToDiagram', () => {
         ).toBe(true);
     });
 
-    it('converts AnalyzedGraph to a valid round-trip Diagram with groups, truncated params, and Note legenda', async () => {
+    it('converts AnalyzedGraph to a valid round-trip Diagram with groups, full params, and Note legenda', async () => {
         const files = loadFixtureFiles(SAMPLE_ROOT);
         const graph = await typeScriptAnalyzer.analyze(files, { rootDir: SAMPLE_ROOT });
 
@@ -130,8 +130,9 @@ describe('typeScriptAnalyzer & graphToDiagram', () => {
         const frontNode = diagram.classes.find((c) => c.id === 'src.front.OrderService');
         const placeOrder = frontNode?.methods.find((m) => m.name === 'placeOrder');
         expect(placeOrder).toBeDefined();
-        expect(placeOrder!.params.length).toBeLessThanOrEqual(80);
-        expect(placeOrder!.params.endsWith('...')).toBe(true);
+        expect(placeOrder!.params).toBe(
+            'customerId: string, couponCode: string, shippingAddressLineOne: string, shippingCity: string',
+        );
 
         const legend = diagram.notes.find((n) => n.id === 'legenda');
         expect(legend).toBeDefined();
@@ -630,6 +631,49 @@ describe('typeScriptAnalyzer & graphToDiagram', () => {
             expect.arrayContaining(['cli', 'ui', 'hooks', 'node', 'state', 'core', 'model']),
         );
 
+        expect(validateDiagram(diagram).filter((i) => i.severity === 'error')).toEqual([]);
+        expect(parseDiagram(serializeDiagram(diagram))).toEqual(diagram);
+    });
+
+    it('extracts static modifier on TypeScript class methods and preserves long complex params in graphToDiagram', async () => {
+        const virtualRoot = '/virtual/static-and-params';
+        const files: SourceFile[] = [
+            {
+                path: `${virtualRoot}/src/OrderFactory.ts`,
+                relPath: 'src/OrderFactory.ts',
+                content: `
+          export class OrderFactory {
+            public static create(
+              customerId: string,
+              items: Array<{ sku: string; qty: number }>,
+              onDone: (id: string, total: number) => void,
+              metadata: Map<string, string>,
+            ): OrderFactory {
+              onDone(customerId, items.length + metadata.size);
+              return new OrderFactory();
+            }
+            private static helper(): string {
+              return 'ok';
+            }
+            public save(): void {}
+          }
+        `,
+            },
+        ];
+
+        const graph = await typeScriptAnalyzer.analyze(files, { rootDir: virtualRoot });
+        const factory = graph.classes.find((c) => c.title === 'OrderFactory');
+        expect(factory).toBeDefined();
+        expect(factory?.methods.find((m) => m.name === 'create')?.isStatic).toBe(true);
+        expect(factory?.methods.find((m) => m.name === 'helper')?.isStatic).toBe(true);
+        expect(factory?.methods.find((m) => m.name === 'save')?.isStatic).toBeUndefined();
+
+        const diagram = graphToDiagram(graph, { title: 'Static TS' });
+        const createMethod = diagram.classes[0].methods.find((m) => m.name === 'create');
+        expect(createMethod?.isStatic).toBe(true);
+        expect(createMethod?.params.length).toBeGreaterThan(100);
+        expect(createMethod?.params).toContain('metadata: Map<string, string>');
+        expect(createMethod?.params).not.toContain('...');
         expect(validateDiagram(diagram).filter((i) => i.severity === 'error')).toEqual([]);
         expect(parseDiagram(serializeDiagram(diagram))).toEqual(diagram);
     });

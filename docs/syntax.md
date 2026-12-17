@@ -71,7 +71,8 @@ A class body may contain a `props { ... }` block, method signatures, and `note: 
     - Visibility: `+` (public), `-` (private), `#` (protected), `~` (package/internal), or omitted.
     - Supports generics (`Map<string, Item[]>`), nullable (`?Order`), unions (`Order|null`), and multiline types.
 - **Methods:**
-  `[visibility] name(params)[: ReturnType] [[id: <alias>, status: <status>, tag: <label>, note: <string>]]`
+  `[visibility] [static] name(params)[: ReturnType] [[id: <alias>, status: <status>, tag: <label>, note: <string>]]`
+    - Optional `static` keyword marks a static method (a method literally named `static()` remains valid).
     - Method ID defaults to `name`; use `[id: <alias>]` to disambiguate overloads when targeting edges.
     - Balanced `(...)`, `<...>`, `[...]`, `{...}` in parameters and return types may span multiple lines.
 

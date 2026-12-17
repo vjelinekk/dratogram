@@ -75,14 +75,17 @@ describe('phpAnalyzer & graphToDiagram', () => {
             { visibility: '', name: 'Cancelled', type: "'cancelled'" },
         ]);
         const fromString = orderStatus?.methods.find((m) => m.name === 'fromString');
+        const isTerminal = orderStatus?.methods.find((m) => m.name === 'isTerminal');
         expect(fromString).toMatchObject({
             id: 'fromString',
             visibility: '+',
+            isStatic: true,
             name: 'fromString',
             params: 'raw: string',
             returnType: 'self',
         });
         expect(fromString?.bodySignature).toBeTruthy();
+        expect(isTerminal?.isStatic).toBeUndefined();
 
         // Constructor property promotion with aliased import and nullable type
         expect(orderFacade?.props).toEqual([
@@ -219,8 +222,12 @@ describe('phpAnalyzer & graphToDiagram', () => {
         const adminNode = diagram.classes.find((c) => c.id === 'App.Admin.OrderFacade');
         const approveOrder = adminNode?.methods.find((m) => m.name === 'approveOrder');
         expect(approveOrder).toBeDefined();
-        expect(approveOrder!.params.length).toBeLessThanOrEqual(80);
-        expect(approveOrder!.params.endsWith('...')).toBe(true);
+        expect(approveOrder!.params).toBe(
+            'orderId: string, targetStatus: OrderStatus, reviewerIdentifier: string, sendCustomerNotification?: bool',
+        );
+
+        const statusNode = diagram.classes.find((c) => c.id === 'App.Order.OrderStatus');
+        expect(statusNode?.methods.find((m) => m.name === 'fromString')?.isStatic).toBe(true);
 
         const legend = diagram.notes.find((n) => n.id === 'legenda');
         expect(legend).toBeDefined();

@@ -70,6 +70,7 @@ interface DragCallbacks {
     selectGroup: (groupId: string) => void;
     selectEdge: (edgeKey: string) => void;
     clearSelection: () => void;
+    clearHover: () => void;
 }
 
 function moveWithThreshold(
@@ -226,6 +227,7 @@ function useNoteAndBendDragStarters(params: {
         (e: React.PointerEvent, noteId: string) => {
             if (spacePressedRef.current || e.button === 1 || e.button !== 0) return;
             e.stopPropagation();
+            callbacksRef.current.clearHover();
             const pos = notePositions[noteId] ?? { x: 0, y: 0, width: NOTE_DEFAULT_WIDTH };
             dragSessionRef.current = {
                 type: 'note',
@@ -236,13 +238,14 @@ function useNoteAndBendDragStarters(params: {
                 moved: false,
             };
         },
-        [dragSessionRef, spacePressedRef, notePositions],
+        [dragSessionRef, spacePressedRef, notePositions, callbacksRef],
     );
 
     const handleNoteResizePointerDown = useCallback(
         (e: React.PointerEvent, noteId: string, initialWidth: number) => {
             if (e.button !== 0) return;
             e.stopPropagation();
+            callbacksRef.current.clearHover();
             dragSessionRef.current = {
                 type: 'note-resize',
                 noteId,
@@ -250,7 +253,7 @@ function useNoteAndBendDragStarters(params: {
                 startWidth: initialWidth,
             };
         },
-        [dragSessionRef],
+        [dragSessionRef, callbacksRef],
     );
 
     const handleStartDragBendPoint = useCallback(
@@ -261,6 +264,7 @@ function useNoteAndBendDragStarters(params: {
             const targetPt = bendPoints[bendIndex];
             if (!targetPt) return;
 
+            callbacksRef.current.clearHover();
             callbacksRef.current.selectEdge(edgeKey);
             dragSessionRef.current = {
                 type: 'bend',
@@ -282,6 +286,7 @@ function useNodeAndGroupDragStarters(params: {
     dragSessionRef: React.RefObject<DragSession | null>;
     spacePressedRef: React.RefObject<boolean>;
     latestViewportRef: React.RefObject<ViewLayout['viewport']>;
+    callbacksRef: React.RefObject<DragCallbacks>;
     groups: Group[];
     nodePositions: Record<string, Point>;
     setIsPanning: React.Dispatch<React.SetStateAction<boolean>>;
@@ -290,6 +295,7 @@ function useNodeAndGroupDragStarters(params: {
         dragSessionRef,
         spacePressedRef,
         latestViewportRef,
+        callbacksRef,
         groups,
         nodePositions,
         setIsPanning,
@@ -310,6 +316,7 @@ function useNodeAndGroupDragStarters(params: {
             if (!isBackgroundClick && !spacePressedRef.current && !isMiddle) return;
 
             e.preventDefault();
+            callbacksRef.current.clearHover();
             setIsPanning(true);
             dragSessionRef.current = {
                 type: 'pan',
@@ -320,13 +327,14 @@ function useNodeAndGroupDragStarters(params: {
                 startedOnEdge: isEdgeTarget,
             };
         },
-        [dragSessionRef, spacePressedRef, latestViewportRef, setIsPanning],
+        [dragSessionRef, spacePressedRef, latestViewportRef, callbacksRef, setIsPanning],
     );
 
     const handleNodePointerDown = useCallback(
         (e: React.PointerEvent, nodeId: string, memberId?: string) => {
             if (spacePressedRef.current || e.button === 1 || e.button !== 0) return;
             e.stopPropagation();
+            callbacksRef.current.clearHover();
             const startPos = nodePositions[nodeId] ?? { x: 0, y: 0 };
             dragSessionRef.current = {
                 type: 'node',
@@ -338,7 +346,7 @@ function useNodeAndGroupDragStarters(params: {
                 moved: false,
             };
         },
-        [dragSessionRef, spacePressedRef, nodePositions],
+        [dragSessionRef, spacePressedRef, callbacksRef, nodePositions],
     );
 
     const handleGroupPointerDown = useCallback(
@@ -348,6 +356,7 @@ function useNodeAndGroupDragStarters(params: {
             const group = groups.find((g) => g.id === groupId);
             if (!group) return;
 
+            callbacksRef.current.clearHover();
             const memberStartPositions: Record<string, Point> = {};
             for (const memberId of group.members) {
                 if (nodePositions[memberId]) {
@@ -363,7 +372,7 @@ function useNodeAndGroupDragStarters(params: {
                 moved: false,
             };
         },
-        [dragSessionRef, spacePressedRef, groups, nodePositions],
+        [dragSessionRef, spacePressedRef, callbacksRef, groups, nodePositions],
     );
 
     return { handleViewportPointerDown, handleNodePointerDown, handleGroupPointerDown };
@@ -386,6 +395,7 @@ export interface UseCanvasDragParams {
     selectGroup: (groupId: string) => void;
     selectEdge: (edgeKey: string) => void;
     clearSelection: () => void;
+    clearHover: () => void;
 }
 
 /** Pointer drag state machine for pan, node, group batch, note, note resize, and bendPoint drags. */
@@ -403,6 +413,7 @@ export function useCanvasDrag(params: UseCanvasDragParams) {
         dragSessionRef,
         spacePressedRef: params.spacePressedRef,
         latestViewportRef: params.latestViewportRef,
+        callbacksRef,
         groups: params.groups,
         nodePositions: params.nodePositions,
         setIsPanning,

@@ -3,6 +3,7 @@ import { resolveHeaderColor } from '@core/model/index.js';
 import type { ClassNode, DetailLevel, Point } from '@core/model/index.js';
 import type { Size } from '../../geometry/bounds.js';
 import { useElementSize } from '../../hooks/useElementSize.js';
+import { CopyButton } from '../CopyButton.js';
 import { MethodRow } from './MethodRow.js';
 import { VisibilityBadge } from './VisibilityBadge.js';
 
@@ -22,8 +23,9 @@ export interface ClassCardProps {
     dimmed: boolean;
     hoveredMemberId: string | null;
     selectedMemberId: string | null;
+    copiedKey?: string | null;
+    onCopyText?: (key: string, text: string) => void;
     onPointerDown: (e: React.PointerEvent, nodeId: string, memberId?: string) => void;
-    onHoverNode: (nodeId: string | null, memberId?: string | null) => void;
     onHideNode?: (nodeId: string) => void;
     onMeasure: (nodeId: string, measurement: ClassCardMeasurement) => void;
 }
@@ -50,9 +52,12 @@ function ClassCardHeader(props: {
     node: ClassNode;
     headerColor: string;
     headerOnly: boolean;
+    copiedKey?: string | null;
+    onCopyText?: (key: string, text: string) => void;
     onHideNode?: (nodeId: string) => void;
 }): React.ReactElement {
-    const { node, headerColor, headerOnly, onHideNode } = props;
+    const { node, headerColor, headerOnly, copiedKey, onCopyText, onHideNode } = props;
+    const titleCopyKey = `${node.id}:title`;
     return (
         <div
             className={`dg-card-header${headerOnly ? ' is-header-only' : ''}`}
@@ -64,50 +69,116 @@ function ClassCardHeader(props: {
                 </span>
                 {node.kind ? <span className="dg-card-kind-badge">{node.kind}</span> : null}
             </div>
-            {onHideNode ? (
-                <button
-                    type="button"
-                    className="dg-card-hide-btn"
-                    title="Skrýt v pohledu"
-                    aria-label={`Skrýt ${node.title}`}
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onHideNode(node.id);
-                    }}
-                >
-                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <path
-                            d="M2 8s2.4-4 6-4 6 4 6 4-2.4 4-6 4-6-4-6-4Z"
-                            stroke="currentColor"
-                            strokeWidth="1.4"
-                        />
-                        <path
-                            d="M3 13 13 3"
-                            stroke="currentColor"
-                            strokeWidth="1.4"
-                            strokeLinecap="round"
-                        />
-                    </svg>
-                </button>
-            ) : null}
+            <div className="dg-card-header-actions">
+                {onCopyText ? (
+                    <CopyButton
+                        text={node.title}
+                        copyKey={titleCopyKey}
+                        label={`Kopírovat název třídy ${node.title}`}
+                        copied={copiedKey === titleCopyKey}
+                        onCopy={onCopyText}
+                        className="is-on-header"
+                    />
+                ) : null}
+                {onHideNode ? (
+                    <button
+                        type="button"
+                        className="dg-card-hide-btn"
+                        title="Skrýt v pohledu"
+                        aria-label={`Skrýt ${node.title}`}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onHideNode(node.id);
+                        }}
+                    >
+                        <svg
+                            width="13"
+                            height="13"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M2 8s2.4-4 6-4 6 4 6 4-2.4 4-6 4-6-4-6-4Z"
+                                stroke="currentColor"
+                                strokeWidth="1.4"
+                            />
+                            <path
+                                d="M3 13 13 3"
+                                stroke="currentColor"
+                                strokeWidth="1.4"
+                                strokeLinecap="round"
+                            />
+                        </svg>
+                    </button>
+                ) : null}
+            </div>
         </div>
     );
 }
 
-function ClassPropsSection(props: { classProps: ClassNode['props'] }): React.ReactElement {
+function ClassPropsSection(props: {
+    nodeId: string;
+    classProps: ClassNode['props'];
+    copiedKey?: string | null;
+    onCopyText?: (key: string, text: string) => void;
+}): React.ReactElement {
+    const { nodeId, classProps, copiedKey, onCopyText } = props;
     return (
         <div className="dg-card-section">
             <div className="dg-section-label">props</div>
-            {props.classProps.map((prop, index) => (
-                <div key={`${prop.name}-${index}`} className="dg-prop-row">
-                    <VisibilityBadge visibility={prop.visibility} />
-                    <span className="dg-prop-text">
-                        <span>{prop.name}</span>
-                        {prop.type ? <span className="dg-method-return">: {prop.type}</span> : null}
-                    </span>
-                </div>
-            ))}
+            {classProps.map((prop, index) => {
+                const copyKey = `${nodeId}:prop:${prop.name}-${index}`;
+                return (
+                    <div key={`${prop.name}-${index}`} className="dg-prop-row">
+                        <div className="dg-prop-main">
+                            <VisibilityBadge visibility={prop.visibility} />
+                            <span className="dg-prop-text">
+                                <span>{prop.name}</span>
+                                {prop.type ? (
+                                    <span className="dg-method-return">: {prop.type}</span>
+                                ) : null}
+                            </span>
+                        </div>
+                        {onCopyText ? (
+                            <CopyButton
+                                text={prop.name}
+                                copyKey={copyKey}
+                                label={`Kopírovat název vlastnosti ${prop.name}`}
+                                copied={copiedKey === copyKey}
+                                onCopy={onCopyText}
+                            />
+                        ) : null}
+                    </div>
+                );
+            })}
+        </div>
+    );
+}
+
+function ClassFileBar(props: {
+    nodeId: string;
+    fileOrNs: string;
+    copiedKey?: string | null;
+    onCopyText?: (key: string, text: string) => void;
+}): React.ReactElement {
+    const { nodeId, fileOrNs, copiedKey, onCopyText } = props;
+    const copyKey = `${nodeId}:file`;
+    return (
+        <div className="dg-card-file-bar" title={fileOrNs}>
+            <span className="dg-card-file-text">
+                <span>{fileOrNs}</span>
+            </span>
+            {onCopyText ? (
+                <CopyButton
+                    text={fileOrNs}
+                    copyKey={copyKey}
+                    label={`Kopírovat cestu ${fileOrNs}`}
+                    copied={copiedKey === copyKey}
+                    onCopy={onCopyText}
+                />
+            ) : null}
         </div>
     );
 }
@@ -124,8 +195,9 @@ export const ClassCard = React.memo(function ClassCard(props: ClassCardProps) {
         dimmed,
         hoveredMemberId,
         selectedMemberId,
+        copiedKey,
+        onCopyText,
         onPointerDown,
-        onHoverNode,
         onHideNode,
         onMeasure,
     } = props;
@@ -171,23 +243,33 @@ export const ClassCard = React.memo(function ClassCard(props: ClassCardProps) {
                 const row = targetEl?.closest<HTMLElement>('[data-method-id]');
                 onPointerDown(e, node.id, row?.dataset.methodId);
             }}
-            onMouseEnter={() => onHoverNode(node.id, null)}
-            onMouseLeave={() => onHoverNode(null, null)}
         >
             <ClassCardHeader
                 node={node}
                 headerColor={headerColor}
                 headerOnly={headerOnly}
+                copiedKey={copiedKey}
+                onCopyText={onCopyText}
                 onHideNode={onHideNode}
             />
 
-            {showFileBar ? (
-                <div className="dg-card-file-bar" title={fileOrNs}>
-                    <span>{fileOrNs}</span>
-                </div>
+            {showFileBar && fileOrNs ? (
+                <ClassFileBar
+                    nodeId={node.id}
+                    fileOrNs={fileOrNs}
+                    copiedKey={copiedKey}
+                    onCopyText={onCopyText}
+                />
             ) : null}
 
-            {showProps ? <ClassPropsSection classProps={node.props} /> : null}
+            {showProps ? (
+                <ClassPropsSection
+                    nodeId={node.id}
+                    classProps={node.props}
+                    copiedKey={copiedKey}
+                    onCopyText={onCopyText}
+                />
+            ) : null}
 
             {showMethods ? (
                 <div className="dg-card-section">
@@ -199,7 +281,8 @@ export const ClassCard = React.memo(function ClassCard(props: ClassCardProps) {
                             detailLevel={detailLevel}
                             hovered={hoveredMemberId === method.id}
                             selected={selectedMemberId === method.id}
-                            onHoverNode={onHoverNode}
+                            copiedKey={copiedKey}
+                            onCopyText={onCopyText}
                         />
                     ))}
                 </div>

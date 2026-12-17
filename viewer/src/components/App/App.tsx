@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { useCopyFeedback } from '../../hooks/useCopyFeedback.js';
 import { useGlobalShortcuts } from '../../hooks/useGlobalShortcuts.js';
 import { useToast } from '../../hooks/useToast.js';
 import { Canvas, type CanvasHandle } from '../Canvas/Canvas.js';
@@ -34,6 +35,7 @@ export function App(): React.ReactElement {
 
     const canvasRef = useRef<CanvasHandle | null>(null);
     const { statusMessage, showToast } = useToast();
+    const { copiedKey, copyText } = useCopyFeedback(showToast);
     const clearSelection = useCallback(() => setSelectedNodeId(null), []);
 
     const doc = useLayoutDocument({ showToast, onClearSelection: clearSelection });
@@ -107,6 +109,8 @@ export function App(): React.ReactElement {
                 focusNodeId={focusTarget?.id}
                 focusNonce={focusTarget?.nonce}
                 fitNonce={fitNonce}
+                copiedKey={copiedKey}
+                onCopyText={copyText}
                 onOpenPageLightbox={(pageId) => setLightboxPageId(pageId)}
                 {...actions.canvasHandlers}
             />

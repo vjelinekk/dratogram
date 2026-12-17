@@ -72,6 +72,7 @@ function estimateClassNodeSize(node: ClassNode, detailLevel: DetailLevel): NodeD
         const longestMethod = node.methods.reduce((max, method) => {
             const len =
                 (method.visibility ? 3 : 0) +
+                (method.isStatic ? 7 : 0) +
                 method.name.length +
                 2 +
                 (method.tag ? method.tag.length + 4 : 0) +
@@ -95,6 +96,7 @@ function estimateClassNodeSize(node: ClassNode, detailLevel: DetailLevel): NodeD
     for (const method of node.methods) {
         const len =
             (method.visibility ? 3 : 0) +
+            (method.isStatic ? 7 : 0) +
             method.name.length +
             2 +
             method.params.length +

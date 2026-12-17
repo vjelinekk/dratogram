@@ -238,7 +238,8 @@ function extractClassMethod(
 ): void {
     const name = extractPropertyName(member.name, sf);
     const visibility = getMemberVisibility(member, member.name);
-    const groupKey = `${hasStaticModifier(member) ? 'static' : 'inst'}:${name}`;
+    const isStatic = hasStaticModifier(member);
+    const groupKey = `${isStatic ? 'static' : 'inst'}:${name}`;
     const existingGroup = overloadGroups.get(groupKey);
 
     if (member.body && existingGroup && existingGroup.overloads.length > 0) {
@@ -261,6 +262,7 @@ function extractClassMethod(
     methods.push({
         id: methodId,
         visibility,
+        ...(isStatic ? { isStatic: true } : {}),
         name,
         params,
         ...(returnType ? { returnType } : {}),
