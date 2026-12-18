@@ -117,3 +117,7 @@ npm run check          # eslint + prettier check + typecheck (src i viewer) + vi
 npm run format         # přeformátuje repozitář Prettierem (4 mezery)
 npm run lint:fix       # opraví automaticky opravitelné ESLint nálezy
 ```
+
+## Licence
+
+[MIT](LICENSE) — viz také licence přibalených runtime knihoven (zejména `elkjs` pod `EPL-2.0`).

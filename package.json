@@ -2,24 +2,52 @@
     "name": "dratogram",
     "version": "0.1.0",
     "description": "Standalone TypeScript CLI and static single-file HTML diagram generator",
+    "license": "MIT",
+    "author": "Vojtěch Jelínek",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/vjelinekk/dratogram.git"
+    },
+    "homepage": "https://github.com/vjelinekk/dratogram#readme",
+    "bugs": {
+        "url": "https://github.com/vjelinekk/dratogram/issues"
+    },
+    "keywords": [
+        "architecture",
+        "diagram",
+        "class-diagram",
+        "dsl",
+        "cli",
+        "offline-html",
+        "typescript",
+        "php",
+        "code-review"
+    ],
     "type": "module",
     "engines": {
         "node": ">=22.0.0"
     },
+    "files": [
+        "dist",
+        "README.md",
+        "LICENSE"
+    ],
     "bin": {
         "dratogram": "./dist/cli/index.js"
     },
     "scripts": {
+        "clean": "node -e \"import('node:fs').then(f=>f.rmSync('dist',{recursive:true,force:true}))\"",
         "build:viewer": "vite build --config viewer/vite.config.ts",
         "build:cli": "tsc -p tsconfig.json && node -e \"import('node:fs').then(f=>f.chmodSync('dist/cli/index.js',0o755))\"",
-        "build": "npm run build:viewer && npm run build:cli",
+        "build": "npm run clean && npm run build:viewer && npm run build:cli",
         "lint": "eslint .",
         "lint:fix": "eslint . --fix",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "test": "vitest run",
         "typecheck": "tsc --noEmit && tsc -p viewer/tsconfig.json --noEmit",
-        "check": "npm run lint && npm run format:check && npm run typecheck && npm test"
+        "check": "npm run lint && npm run format:check && npm run typecheck && npm test",
+        "prepublishOnly": "npm run build && npm run check"
     },
     "dependencies": {
         "elkjs": "^0.12.2",
